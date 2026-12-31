@@ -12,13 +12,19 @@ const SOUNDS: Partial<Record<Happening, { tones?: Tone[], hiss?: Hiss }>> = {
   bounce: { tones: [{ type: 'triangle', from: 200, to: 620, seconds: 0.16, loud: 0.2 }] },
   takeoff: { hiss: { pitch: 700, seconds: 0.12, loud: 0.25 } },
   boost: { tones: [{ type: 'sine', from: 170, to: 45, seconds: 0.28, loud: 0.6 }], hiss: { pitch: 1800, seconds: 0.09, loud: 0.5 } },
+  skim: { hiss: { pitch: 2400, seconds: 0.12, loud: 0.12 } },
+  skip: { tones: [{ type: 'sine', from: 420, to: 980, seconds: 0.07, loud: 0.25 }], hiss: { pitch: 3000, seconds: 0.06, loud: 0.2 } },
+  fluff: { tones: [SQUAWK], hiss: { pitch: 900, seconds: 0.15, loud: 0.2 } },
+  splash: { hiss: { pitch: 1100, seconds: 0.18, loud: 0.15 } },
+  dunk: { tones: [{ type: 'sine', from: 300, to: 60, seconds: 0.22, loud: 0.5 }], hiss: { pitch: 600, seconds: 0.35, loud: 0.5 } },
+  flap: { hiss: { pitch: 800, seconds: 0.1, loud: 0.15 } },
   mistimed: { tones: [SQUAWK] },
   sloppy: { tones: [THUD, SQUAWK] },
   hit: { tones: [THUD, SQUAWK] },
   fell: { tones: [THUD, SQUAWK] }
 };
 
-/** Rough sounds made in code: wind while flying, and one for each thing that happens */
+/** Rough sounds made in code: wind while flying and as water nears, and one for each thing that happens */
 export class Sound {
   private readonly volume: Volume;
   private context: AudioContext | undefined;
@@ -45,13 +51,13 @@ export class Sound {
     this.wind = undefined;
   }
 
-  /** Once a frame. `speed` is from 0 to 1, and so is `rush`, which is how close a dive is to its moment. */
-  blow (flying: boolean, speed: number, rush: number): void {
+  /** Once a frame. `speed` is from 0 to 1, and so is `rush`, which is how close a dive or skip is to its moment. */
+  blow (blowing: boolean, speed: number, rush: number): void {
     if (this.context === undefined || this.wind === undefined) {
       return;
     }
     const now = this.context.currentTime;
-    const loud = flying ? (0.03 + speed * 0.08 + rush * 0.22) * this.volume.of('effects') : 0;
+    const loud = blowing ? (0.03 + speed * 0.08 + rush * 0.22) * this.volume.of('effects') : 0;
     this.wind.gain.gain.setTargetAtTime(loud, now, 0.03);
     this.wind.filter.frequency.setTargetAtTime(280 + speed * 400 + rush * rush * 1500, now, 0.02);
   }

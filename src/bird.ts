@@ -1,5 +1,5 @@
 import type { Tuning } from './tuning.ts';
-import { BOUNCER, groundAt, LOOP, moverAt, type Course, type Surface } from './world.ts';
+import { BOUNCER, groundAt, LOOP, moverAt, poolAt, type Course, type Pool, type Surface } from './world.ts';
 
 export const HALF = 0.4; // half the bird's width
 export const TALL = 1.3;
@@ -13,8 +13,9 @@ export interface Input {
   jump: boolean;
 }
 
-export type Mode = 'ground' | 'air' | 'climb' | 'fly';
-export type Happening = 'jump' | 'takeoff' | 'land' | 'clean' | 'sloppy' | 'boost' | 'mistimed' | 'bounce' | 'fell' | 'hit' | 'lap';
+export type Mode = 'ground' | 'air' | 'climb' | 'fly' | 'skim' | 'swim' | 'under';
+export type Happening = 'jump' | 'takeoff' | 'land' | 'clean' | 'sloppy' | 'boost' | 'mistimed' | 'bounce' | 'fell' | 'hit' | 'lap' |
+  'skim' | 'skip' | 'fluff' | 'splash' | 'dunk' | 'flap';
 
 export interface Bird {
   x: number; // from 0 to course.length
@@ -37,6 +38,11 @@ export interface Bird {
   coyote: number;
   buffer: number;
   held: boolean; // jump, on the last step
+  press: number; // time since jump was last pressed
+  mash: boolean; // that press came too soon after the one before
+  wet: boolean; // on water, or in the air off it, where it can't gain speed
+  skim: number; // time since it touched down on the water
+  under: number; // time left under it
   laps: number;
   time: number;
   clock: number; // since this lap began, which is what the enemies move by
@@ -48,7 +54,8 @@ export interface Bird {
 export function newBird (): Bird {
   return {
     x: 5, y: 0, vx: 0, vy: 0, facing: 1, mode: 'ground', slope: 0, meter: 0, flight: false, climbLeft: 0, angle: 0,
-    diveTop: 0, pulling: false, pullLeft: 0, ripe: -1, stalled: false, rising: false, coyote: 0, buffer: 0, held: false, laps: 0, time: 0, clock: 0, dazed: 0, safeX: 5, safeY: 0
+    diveTop: 0, pulling: false, pullLeft: 0, ripe: -1, stalled: false, rising: false, coyote: 0, buffer: 0, held: false,
+    press: 9, mash: false, wet: false, skim: 0, under: 0, laps: 0, time: 0, clock: 0, dazed: 0, safeX: 5, safeY: 0
   };
 }
 
@@ -64,6 +71,8 @@ export function step (b: Bird, input: Input, t: Tuning, dt: number, course: Cour
   b.time += dt;
   b.clock += dt;
   b.dazed = Math.max(0, b.dazed - dt);
+  b.mash = pressed ? b.press < t.skipRest : b.mash;
+  b.press = pressed ? 0 : b.press + dt;
   b.buffer = pressed ? t.buffer + dt : Math.max(0, b.buffer - dt);
   b.coyote = b.mode === 'ground' ? t.coyote : Math.max(0, b.coyote - dt);
 
@@ -71,7 +80,9 @@ export function step (b: Bird, input: Input, t: Tuning, dt: number, course: Cour
     jump(b, t, events);
   }
   if (b.mode === 'ground') {
-    onGround(b, input, t, dt, course);
+    onGround(b, input, t, dt, events, course);
+  } else if (onWater(b)) {
+    swim(b, input, pressed, t, dt, events, course);
   } else {
     inAir(b, input, t, dt, events, course);
   }
@@ -124,10 +135,11 @@ function jump (b: Bird, t: Tuning, events: Happening[]): void {
   b.climbLeft = t.climbTime;
   b.meter = b.flight ? 0 : b.meter;
   b.stalled = false;
+  b.wet = false;
   events.push(b.flight ? 'takeoff' : 'jump');
 }
 
-function onGround (b: Bird, input: Input, t: Tuning, dt: number, course: Course): void {
+function onGround (b: Bird, input: Input, t: Tuning, dt: number, events: Happening[], course: Course): void {
   const way = Number(input.right) - Number(input.left);
   const top = input.run || t.alwaysRun > 0 ? t.runSpeed : t.walkSpeed;
   let v = b.vx * Math.cos(b.slope) + b.vy * Math.sin(b.slope); // along the ground
@@ -158,6 +170,11 @@ function onGround (b: Bird, input: Input, t: Tuning, dt: number, course: Course)
   const under = support(course, b.x, b.y + 0.15);
   const reach = Math.abs(b.vx) * dt * 2 + 0.05; // follow the ground down this far
   const climbs = under ? b.vx * Math.tan(under.slope) : 0;
+  const pool = under ? undefined : poolAt(course, b.x);
+  if (pool && b.y - pool.y < 0.5) {
+    touchWater(b, pool, t, events);
+    return;
+  }
   if (!under || b.y - under.y > reach || b.vy - climbs > t.crestLaunch) {
     b.mode = 'air';
     b.rising = false;
@@ -205,8 +222,8 @@ function inAir (b: Bird, input: Input, t: Tuning, dt: number, events: Happening[
       b.vy *= t.jumpCut;
       b.rising = false;
     }
-    const hanging = input.jump && Math.abs(b.vy) < t.hangSpeed;
-    b.vy -= (b.vy > 0 ? t.gravityUp : t.gravityDown) * (hanging ? t.hangGravity : 1) * dt;
+    const hanging = input.jump && !b.wet && Math.abs(b.vy) < t.hangSpeed;
+    b.vy -= gravity(b, t) * (hanging ? t.hangGravity : 1) * dt;
     const fastest = input.jump && !b.flight ? Math.min(t.flutterFall, t.maxFall) : t.maxFall;
     if (b.vy < -fastest) {
       b.vy = toward(b.vy, -fastest, t.gravityDown * 1.5 * dt);
@@ -216,6 +233,8 @@ function inAir (b: Bird, input: Input, t: Tuning, dt: number, events: Happening[
   move(b, input, t, dt, events, course);
 }
 
+const gravity = (b: Bird, t: Tuning): number => b.wet ? t.skipGravity : b.vy > 0 ? t.gravityUp : t.gravityDown;
+
 function steer (b: Bird, way: number, input: Input, t: Tuning, dt: number): void {
   if (Math.abs(b.vx) > t.runSpeed) {
     b.vx = toward(b.vx, Math.sign(b.vx) * t.runSpeed, t.airOverspeed * dt);
@@ -223,7 +242,7 @@ function steer (b: Bird, way: number, input: Input, t: Tuning, dt: number): void
   if (way === 0) {
     return;
   }
-  const top = input.run || t.alwaysRun > 0 ? t.runSpeed : t.walkSpeed;
+  const top = b.wet ? t.swimSpeed : input.run || t.alwaysRun > 0 ? t.runSpeed : t.walkSpeed;
   if (b.vx * way < 0) {
     b.vx = toward(b.vx, 0, t.airBrake * dt);
   } else if (Math.abs(b.vx) < top) {
@@ -316,6 +335,7 @@ function move (b: Bird, input: Input, t: Tuning, dt: number, events: Happening[]
       b.vy = Math.sqrt(2 * t.gravityUp * (input.jump || b.buffer > 0 ? t.bounceHeld : t.bounceHeight));
       b.mode = 'air';
       b.rising = false;
+      b.wet = false;
       b.buffer = 0;
       events.push('bounce');
       return;
@@ -324,6 +344,11 @@ function move (b: Bird, input: Input, t: Tuning, dt: number, events: Happening[]
   const under = support(course, b.x, Math.max(fromY, b.y) + 0.15);
   if (under && b.y <= under.y && b.vy <= b.vx * Math.tan(under.slope) + 0.001) {
     land(b, under, t, events);
+    return;
+  }
+  const pool = poolAt(course, b.x);
+  if (pool && b.vy <= 0 && b.y <= pool.y && fromY >= pool.y - 1) {
+    touchWater(b, pool, t, events);
   }
 }
 
@@ -345,6 +370,137 @@ function land (b: Bird, on: Surface, t: Tuning, events: Happening[]): void {
   b.mode = 'ground';
   b.flight = false;
   b.rising = false;
+  b.wet = false;
+}
+
+const BANK = 0.8; // the highest bank it can climb out onto
+const FLOAT = 0.55; // how deep the feet hang while paddling
+const DEEP = 1.1; // how much deeper a dunk goes
+
+export const onWater = ({ mode }: Bird): boolean => mode === 'skim' || mode === 'swim' || mode === 'under';
+
+/** Comes down on water, or runs onto it: too hard and it goes under, quick and it skims, slow and it paddles. */
+function touchWater (b: Bird, pool: Pool, t: Tuning, events: Happening[]): void {
+  const hard = !b.wet && -b.vy > t.splashHard; // a skip always comes down gently
+  b.vy = 0;
+  b.slope = 0;
+  b.coyote = 0;
+  b.rising = b.flight = b.stalled = false;
+  b.wet = true;
+  if (hard) {
+    b.mode = 'under';
+    b.under = t.dunkTime;
+    b.vx *= t.dunkKeep;
+    events.push('dunk');
+  } else if (Math.abs(b.vx) < t.skimSpeed) {
+    b.mode = 'swim';
+    events.push('splash');
+  } else {
+    b.mode = 'skim';
+    b.skim = 0;
+    b.y = pool.y;
+    b.buffer = 0;
+    if (b.press <= t.skipWindow && !b.mash) {
+      skip(b, t, events);
+    } else {
+      events.push('skim');
+    }
+  }
+}
+
+/** Off the water like a flat stone. Each is lower and slower than the last. */
+function skip (b: Bird, t: Tuning, events: Happening[]): void {
+  const share = Math.min(1.25, Math.abs(b.vx) / t.runSpeed);
+  b.vy = Math.sqrt(2 * t.skipGravity * t.skipHeight * share);
+  b.vx *= t.skipKeep;
+  b.mode = 'air';
+  b.press = 9; // used up
+  b.buffer = 0;
+  events.push('skip');
+}
+
+function swim (b: Bird, input: Input, pressed: boolean, t: Tuning, dt: number, events: Happening[], course: Course): void {
+  const way = Number(input.right) - Number(input.left);
+  b.meter = Math.max(0, b.meter - dt / t.runupDrain);
+  if (b.mode === 'skim') {
+    b.skim += dt;
+    if (pressed) {
+      if (b.skim <= t.skipWindow && !b.mash) {
+        skip(b, t, events);
+        return;
+      }
+      b.vx *= t.skipMiss;
+      b.buffer = 0;
+      events.push('fluff');
+    }
+    b.vx -= b.vx * Math.min(1, t.skimDrag * dt);
+    if (b.vx * way < 0) {
+      b.vx = toward(b.vx, 0, t.airBrake * dt);
+    }
+    if (Math.abs(b.vx) < t.skimSpeed) {
+      b.mode = 'swim';
+    }
+  } else if (b.mode === 'under') {
+    b.under -= dt;
+    b.buffer = 0;
+    b.vx = toward(b.vx, 0, t.swimAccel * dt);
+    if (b.under <= 0) {
+      b.mode = 'swim';
+    }
+  } else if (b.buffer > 0) {
+    b.vy = Math.sqrt(2 * t.skipGravity * t.flapHeight);
+    b.mode = 'air';
+    b.buffer = 0;
+    events.push('flap');
+    return;
+  } else {
+    b.vx = toward(b.vx, t.swimSpeed * way, t.swimAccel * dt);
+    b.facing = way === 0 ? b.facing : way > 0 ? 1 : -1;
+  }
+
+  const fromX = b.x;
+  b.x += b.vx * dt;
+  walls(b, fromX, t, course);
+  const over = groundAt(course, b.x);
+  const bank = over && over.y <= b.y + BANK ? over : support(course, b.x, b.y + 0.15);
+  const pool = poolAt(course, b.x);
+  if (bank) {
+    b.y = bank.y;
+    b.slope = bank.slope;
+    b.mode = 'ground';
+    b.wet = false;
+  } else if (!pool) {
+    b.mode = 'air';
+  } else if (b.mode === 'under') {
+    b.y = pool.y - FLOAT - DEEP * Math.sin(Math.PI * Math.min(1, b.under / Math.max(dt, t.dunkTime)));
+  } else if (b.mode === 'swim') {
+    b.y = toward(b.y, pool.y - FLOAT, 2 * dt);
+  }
+}
+
+/** Seconds until it comes down on water in a way it could skip from. */
+function untilWater (b: Bird, t: Tuning, course: Course): number | undefined {
+  const pool = poolAt(course, b.x);
+  if (!pool || b.mode === 'ground' || onWater(b) || b.vy >= 0 || Math.abs(b.vx) < t.skimSpeed) {
+    return undefined;
+  }
+  const high = Math.max(0, b.y - pool.y);
+  const g = b.mode === 'fly' ? 0 : gravity(b, t);
+  const down = Math.sqrt(b.vy * b.vy + 2 * g * high);
+  return !b.wet && down > t.splashHard ? undefined : g > 0 ? (down + b.vy) / g : high / -b.vy;
+}
+
+/** How close it is to the moment to skip, from 0 to 1, for the cues that lead up to it. */
+export function skipNear (b: Bird, t: Tuning, course: Course): number {
+  if (b.mode === 'skim') {
+    return b.skim <= t.skipWindow ? 1 : 0;
+  }
+  return Math.max(0, 1 - (untilWater(b, t, course) ?? 1) / 0.3);
+}
+
+/** Whether pressing jump right now would skip. */
+export function canSkip (b: Bird, t: Tuning, course: Course): boolean {
+  return b.mode === 'skim' ? b.skim <= t.skipWindow : (untilWater(b, t, course) ?? 9) <= t.skipWindow;
 }
 
 /** The highest thing to stand on that is no higher than `below`. */
@@ -382,8 +538,9 @@ function walls (b: Bird, fromX: number, t: Tuning, course: Course): void {
   // The ends of the ground are walls to anything lower than them.
   const ground = groundAt(course, b.x);
   const before = groundAt(course, fromX);
+  const step = onWater(b) ? BANK : nudge;
   if (ground && b.y < ground.y - 0.2 && (!before || Math.abs(before.y - ground.y) > 1)) {
-    if (ground.y - b.y <= nudge) {
+    if (ground.y - b.y <= step) {
       b.y = ground.y;
       b.vy = Math.max(0, b.vy);
     } else {
@@ -415,6 +572,7 @@ function enemies (b: Bird, input: Input, t: Tuning, events: Happening[], course:
       }
       b.mode = 'air';
       b.rising = false;
+      b.wet = false;
       return;
     }
   }

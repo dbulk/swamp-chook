@@ -5,11 +5,15 @@ export interface Box { x: number; y: number; w: number; h: number } // y is the 
 /** A moving enemy. Its place depends only on the time since the run began, so it can be learned. */
 export interface Mover extends Box { dx: number; dy: number; period: number; phase: number }
 
+/** Water in a gap between banks, with y its surface. The bird swims on it and can't fall through. */
+export interface Pool { x: number; w: number; y: number }
+
 export interface Course {
   name: string;
   length: number;
   pit: number; // fall below this and you're put back
   ground: readonly (readonly Point[])[]; // stretches solid all the way down, with gaps between
+  pools?: readonly Pool[];
   boxes: readonly Box[];
   bouncers: readonly Point[]; // the middle of the bottom
   movers: readonly Mover[];
@@ -20,14 +24,17 @@ export const BOUNCER = { half: 0.7, high: 1 };
 
 export const LOOP: Course = {
   name: 'Playground',
-  length: 320,
+  length: 450,
   pit: -14,
   ground: [
   [[-30, 0], [45, 0], [60, 4], [70, 4], [85, 0], [100, 0]],
   [[104, 0], [128, 0]],
   [[137, 0], [150, 0], [165, 8], [166, 8], [180, 2], [190, 0], [205, 0], [228, 14], [240, 14]],
-  [[240, -6], [250, -6], [264, -4], [280, 0], [350, 0]]
+  [[240, -6], [250, -6], [264, -4], [280, 0], [325, 0]],
+  [[333, 0], [365, 0]],
+  [[415, 0], [480, 0]]
 ],
+  pools: [{ x: 325, w: 8, y: -0.1 }, { x: 365, w: 50, y: -0.1 }], // run left from the start to get here quickly
   boxes: [
   { x: 34, y: 2.4, w: 6, h: 0.6 },
   { x: 43, y: 5.4, w: 6, h: 0.6 },
@@ -36,7 +43,8 @@ export const LOOP: Course = {
   { x: 111, y: 3.2, w: 5, h: 1 },
   { x: 194, y: 0, w: 2, h: 2.6 },
   { x: 268, y: 6, w: 8, h: 0.6 },
-  { x: 284, y: 10, w: 8, h: 0.6 }
+  { x: 284, y: 10, w: 8, h: 0.6 },
+  { x: 396, y: -0.6, w: 3, h: 1.1 } // a log in the lake
 ],
   bouncers: [[90, 0], [121, 0], [132.5, -3], [184, 1.2], [300, 0], [306, 0]],
   movers: []
@@ -84,6 +92,10 @@ export const COURSES: readonly Course[] = [STRETCH, LOOP];
 export function moverAt (m: Mover, clock: number): Box {
   const turn = Math.sin((clock / m.period + m.phase) * Math.PI * 2);
   return { x: m.x + m.dx * turn, y: m.y + m.dy * turn, w: m.w, h: m.h };
+}
+
+export function poolAt (course: Course, x: number): Pool | undefined {
+  return course.pools?.find(pool => x >= pool.x && x < pool.x + pool.w);
 }
 
 export interface Surface { y: number; slope: number } // slope is in radians, up to the right

@@ -17,6 +17,13 @@ Dave, 30 December 2026:
 - **It will have powerups,** as great platformers do. Later, along with how well simulated players use them. Dave, 30 December 2026.
 - **Simulated players of different skill** measure the levels, compared against Dave's own recorded runs. They judge how hard, fair and learnable a level is, not whether it's fun. Dave, 30 December 2026.
 - **The name,** and with it the pūkeko.
+- **No boss fights.** Each part of the game ends in a level that keeps moving, such as a chase or an escape, won by flying well. That keeps it fast and suits speed running. Dave, 30 December 2026.
+- **Water, land and air** each get a part of the game. Dave, same day.
+- **Swimming stays on the surface,** with no diving, and is slower than running. Skill makes it quicker: a running start from the bank carries onto the water. A sharp landing is worse than on land, as the bird goes under for a moment and comes up slow. A clean one skims.
+- **Skims can be kept going with tight timing** and subtle cues. It's a place to grow skill. Dave, same day.
+- **No taking off from water,** only a feeble flap, enough for a low log or lily pad. Dave, same day.
+- **A variety of enemies,** scattered through the levels, and variety in the levels that end each part. Dave, same day.
+- **About 8 to 10 levels** is the aim. Dave, same day.
 
 ## Proposed
 
@@ -42,6 +49,8 @@ It began as a gray-box playground, and Dave found it good enough to build on (30
 - Flying too slowly stalls, and only a dive gets out of it.
 - Speed above a run fades unless it's earned again.
 
+- On water, running in or landing gently at speed skims, until it slows to a paddle. Pressing jump within 0.07 seconds of touching down skips, each one lower and slower. Late costs speed, and mashing does nothing. A ripple closes in under the bird and the wind rises as the moment comes. No speed can be gained until it's back on land. Dave likes it so far (30 December 2026), but hasn't skipped yet, so the timing is still untested by a person.
+
 What we found out:
 
 - Every shortcut so far was found by a bot: holding up, landing and taking off again, and one boost followed by jumping to the end. When the rules change, look for the next one.
@@ -49,6 +58,9 @@ What we found out:
 
 ## Still open
 
+- The story. Leaning towards rescuing eggs or chicks from predators, grounded in real pūkeko. Mating and raiding kūmara were the other ideas, and could be jokes along the way. Whether chicks give powers is open too: one for each level looked like too many.
+- Which enemies. Claude's list: kāhu (swamp harrier), stoat, eel, magpie, hedgehog, possum, goose. Check what each really does before leaning on it. For the endings: outrunning a stoat, escaping an eel, and catching the kāhu in the air.
+- What order water, land and air come in.
 - How a dive powerup teaches the pull as well as the dive. Claude's suggestion: a slam where you hit the ground, and a stronger wave if you pull out just above it, so the best use of the powerup is the expert move.
 - Which way the art goes. There is a pūkeko model already, made for the splash.
 - What's in the way, and what gets bounced on. Sheep are the obvious one.

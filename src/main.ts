@@ -1,6 +1,6 @@
 import { choose, el, link } from '@dbulk/game-shell';
 import { Shell, type Content } from '@dbulk/game-shell/shell';
-import { ripeness, type Input } from './bird.ts';
+import { ripeness, skipNear, type Input } from './bird.ts';
 import { Controls } from './controls.ts';
 import { Loop } from './loop.ts';
 import { Run } from './run.ts';
@@ -126,9 +126,11 @@ export class GameElement extends Shell {
       this.restart();
     }
     this.draw(elapsed);
-    const { bird } = this.run;
+    const { bird, course } = this.run;
     if (this.state === 'playing') {
-      this.sound.blow(bird.mode === 'fly', Math.min(1, Math.hypot(bird.vx, bird.vy) / this.tuning.flyMax), ripeness(bird, this.tuning));
+      const skip = bird.mode === 'skim' ? 0 : skipNear(bird, this.tuning, course);
+      this.sound.blow(bird.mode === 'fly' || skip > 0, Math.min(1, Math.hypot(bird.vx, bird.vy) / this.tuning.flyMax),
+        Math.max(ripeness(bird, this.tuning), skip * 0.6));
     }
   }
 
