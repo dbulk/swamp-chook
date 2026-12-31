@@ -20,13 +20,13 @@ export function playtest (): void {
   game.playtest = {
     began: (run) => {
       ({ bird, course: { name: course } } = run);
-      recorder.begin(run.bird, tuning);
+      recorder.begin(run.bird, tuning, run.thief?.seed);
     },
     ended: (run, finished) => { recorder.end(run.course.name, run.bird, tuning, finished); },
     stepped: (input) => { recorder.add(input); },
-    status: ({ bird: { vx, vy, y, mode, stalled }, perfect, pulls, falls }) => plain ? '' :
+    status: ({ thief, bird: { x, off, vx, vy, y, mode, stalled }, perfect, pulls, falls }) => plain ? '' :
       `\nSpeed ${Math.hypot(vx, vy).toFixed(1)}, height ${y.toFixed(1)}, ${stalled && mode === 'fly' ? 'stalled' : mode}
-Pulls ${perfect} perfect of ${pulls}, falls ${falls}${tuning.gameSpeed < 1 ? '\nSlow motion' : ''}`
+Pulls ${perfect} perfect of ${pulls}${pulls > 0 ? `, last ${Math.abs(1000 * off).toFixed(0)} ms ${off < 0 ? 'early' : 'late'}` : ''}, falls ${falls}${thief ? `\nThief ${(thief.x - x).toFixed(0)} ahead, speed ${thief.speed.toFixed(1)}` : ''}${tuning.gameSpeed < 1 ? '\nSlow motion' : ''}`
   };
   window.addEventListener('pagehide', () => {
     if (bird !== undefined) {
@@ -37,6 +37,7 @@ Pulls ${perfect} perfect of ${pulls}, falls ${falls}${tuning.gameSpeed < 1 ? '\n
     tuning.showExpert = 0;
     return;
   }
+  game.view.debug = true;
   const panel = buildPanel(tuning);
   document.body.append(panel);
   const show = (shown: boolean): void => {

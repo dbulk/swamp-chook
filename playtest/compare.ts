@@ -1,7 +1,8 @@
 // Plays your recorded runs again and says how they went. `npm run runs` reads playtest/runs/, and `npm run runs dave` Dave's first ones.
+import { defaults } from '../src/tuning.ts';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { unpack, type Recording } from '../src/recorder.ts';
-import { LOOP, STRETCH } from '../src/world.ts';
+import { COURSES, STRETCH } from '../src/world.ts';
 import { mean, Measure, median, timing } from './measure.ts';
 
 const folder = new URL(`./${process.argv[2] ?? 'runs'}/`, import.meta.url);
@@ -9,7 +10,7 @@ const files = existsSync(folder) ? readdirSync(folder).filter(f => f.endsWith('.
 const done: { run: Recording; m: Measure }[] = [];
 for (const file of files) {
   const run = JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as Recording;
-  const course = [STRETCH, LOOP].find(c => c.name === run.course);
+  const course = COURSES.find(c => c.name === run.course);
   if (!course) {
     continue;
   }
@@ -18,7 +19,7 @@ for (const file of files) {
   for (const [keys, steps] of run.inputs) {
     const input = unpack(keys);
     for (let i = 0; i < steps; i++) {
-      m.step(b, input, run.tuning, course);
+      m.step(b, input, { ...defaults(), ...run.tuning }, course);
     }
   }
   const same = Math.hypot(b.x - run.end.x, b.y - run.end.y) < 0.001;

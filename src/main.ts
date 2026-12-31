@@ -3,6 +3,7 @@ import { Shell, type Content } from '@dbulk/game-shell/shell';
 import { ripeness, skipNear, type Input } from './bird.ts';
 import { Controls } from './controls.ts';
 import { Loop } from './loop.ts';
+import { showReport } from './report.ts';
 import { Run } from './run.ts';
 import { Sound } from './sound.ts';
 import styles from './styles.ts';
@@ -32,7 +33,7 @@ export class GameElement extends Shell {
     (name) => { this.chosen = COURSES.find((course) => course.name === name) ?? COURSES[0]; });
   private run = new Run(this.chosen, this.tuning);
   private readonly controls = new Controls();
-  private readonly view = new View(this.tuning);
+  readonly view = new View(this.tuning);
   private readonly fill = el('span');
   private readonly meter = el('span', { className: 'meter' }, this.fill);
   private readonly words = el('span');
@@ -68,8 +69,8 @@ export class GameElement extends Shell {
   }
 
   protected helpContent (): Content {
-    return ['Get to the white line. How you get there is up to you.',
-      'Arrow keys or WASD to move, Shift to run, Space to jump, R to start again. Or use a gamepad.'];
+    return ['Get to the white line, or catch the thief before it reaches its den. How you get there is up to you.',
+      'Arrow keys or WASD to move, Space to jump, R to start again. Or use a gamepad.'];
   }
 
   protected creditsContent (): Content {
@@ -115,7 +116,25 @@ export class GameElement extends Shell {
     for (const event of this.run.step(input, dt)) {
       this.sound.play(event);
       this.view.show(event, this.run.bird);
+      if (event === 'again') {
+        this.view.settle(this.run);
+        this.lookBack();
+      }
     }
+  }
+
+  /** How the last chase went. The next has been set up, and starts when this closes. */
+  private lookBack (): void {
+    const { last, report } = this.run;
+    if (last === undefined || report === undefined) {
+      return;
+    }
+    const share = `${(100 * (last.far ?? 1)).toFixed(0)}% of the way`;
+    const thief = report.course.chase?.kind ?? 'thief';
+    this.interrupt(last.caught ? 'Got the egg!' : `The ${thief} got away`, [
+      last.caught ? `${thief[0].toUpperCase()}${thief.slice(1)} caught in ${seconds(last.time)}, ${share}${last.medal === 'gold' ? '\n🥇 Gold!' : last.medal === 'silver' ? '\n🥈 Silver! Gold is by 40%' : '\n🥉 Bronze! Silver is by 60%'}${last.best ? ' Your best yet!' : ''}` : 'It reached its den, egg and all.',
+      showReport(report, last.caught === true)
+    ], last.caught ? 'Chase Again' : 'Try Again', { countIn: false });
   }
 
   private frame (elapsed: number): void {
@@ -144,7 +163,8 @@ export class GameElement extends Shell {
       seconds(run.time),
       medals && `Gold ${medals.gold}, silver ${medals.silver}, bronze ${medals.bronze}`,
       best && `Best ${seconds(best.time)}`,
-      finished && `Finished in ${seconds(finished.time)}${finished.medal ? `: ${finished.medal}` : ''}`,
+      run.over > 0 && finished && (finished.caught ? 'Got it!' : 'It got away'),
+      finished && finished.caught === undefined && `Finished in ${seconds(finished.time)}${finished.medal ? `: ${finished.medal}` : ''}`,
       this.playtest?.status(run)
     ].filter(Boolean).join('\n');
   }

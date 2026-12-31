@@ -22,7 +22,6 @@ const key = (type: string, code: string): void => {
 test('held keys run, and letting go stops', () => {
   const element = play();
   key('keydown', 'ArrowRight');
-  key('keydown', 'ShiftLeft');
   wait(1);
   const { x, vx } = element.run.bird;
   assert.ok(x > 10 && vx > 10);

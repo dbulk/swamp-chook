@@ -8,4 +8,9 @@ header { padding: calc(8 * var(--px)) calc(10 * var(--px)); }
 .meter { display: block; width: calc(160 * var(--px)); height: calc(10 * var(--px)); margin-bottom: calc(6 * var(--px)); border: 1px solid #222; border-radius: calc(5 * var(--px)); overflow: hidden; }
 .meter span { display: block; height: 100%; background: #3a4a78; transform-origin: left; }
 .meter.full span { background: #c8452f; }
+dialog:has(.report) { width: min(calc(860 * var(--px)), calc(100% - calc(24 * var(--px)))); }
+.report canvas { display: block; width: 100%; height: min(calc(400 * var(--px)), 52cqh); border-radius: calc(14 * var(--px)); touch-action: none; }
+.awards { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(8 * var(--px)); margin: calc(12 * var(--px)) 0 calc(16 * var(--px)); }
+.awards span { padding: calc(6 * var(--px)) calc(14 * var(--px)); border-radius: calc(20 * var(--px)); background: #ffd23f; color: #2a1d4a; font-weight: 800; }
+.awards span:nth-child(even) { background: #8df0d2; }
 `;

@@ -5,7 +5,7 @@ import { defaults } from '../src/tuning.ts';
 import type { Course } from '../src/world.ts';
 
 const DT = 1 / 240;
-const none: Input = { left: false, right: false, up: false, down: false, run: false, jump: false };
+const none: Input = { left: false, right: false, up: false, down: false, jump: false };
 const t = defaults();
 const lake = (w: number): Course => ({
   name: 'Lake', length: 400, pit: -14, ground: [[[-30, 0], [40, 0]], [[40 + w, 0], [430, 0]]],
@@ -21,7 +21,7 @@ function cross (course: Course, jump: (b: Bird, i: number) => boolean, b = newBi
   let skimmed = b.x;
   let i = 0;
   for (; i < limit / DT && b.x < far; i++) {
-    events.push(...step(b, { ...none, right: true, run: true, jump: jump(b, i) }, t, DT, course));
+    events.push(...step(b, { ...none, right: true, jump: jump(b, i) }, t, DT, course));
     if (b.mode === 'skim') {
       skimmed = b.x;
     }

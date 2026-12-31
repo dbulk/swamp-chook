@@ -1,12 +1,27 @@
+import { CHASES } from './levels.ts';
+import type { KindName } from './thief.ts';
+
 /** Courses wrap, so running right brings you round again. Heights go up. */
 export type Point = readonly [x: number, y: number];
-export interface Box { x: number; y: number; w: number; h: number } // y is the bottom
+export interface Box { x: number; y: number; w: number; h: number; sinks?: number } // y is the bottom, and sinks is how long it holds you up
 
 /** A moving enemy. Its place depends only on the time since the run began, so it can be learned. */
 export interface Mover extends Box { dx: number; dy: number; period: number; phase: number }
 
 /** Water in a gap between banks, with y its surface. The bird swims on it and can't fall through. */
-export interface Pool { x: number; w: number; y: number }
+export interface Pool { x: number; w: number; y: number; flow?: number } // flow carries the bird along, in blocks a second
+/** Air that carries anything flying or falling in it upwards */
+export interface Lift extends Box { up: number }
+/** Drawn over the bird and the thief, to hide them. Nothing else notices it. */
+export interface Cover extends Box { of: 'log' | 'reeds' }
+
+/** A thief to catch before it reaches its den. At each fork it takes one of the ways, given by height, lowest first. */
+export interface Chase {
+  kind: KindName;
+  speed: number; // on the flat, whatever the bird does. This is how hard the level is
+  den: number;
+  forks: readonly { from: number; to: number; ways: readonly number[] }[];
+}
 
 export interface Course {
   name: string;
@@ -14,6 +29,11 @@ export interface Course {
   pit: number; // fall below this and you're put back
   ground: readonly (readonly Point[])[]; // stretches solid all the way down, with gaps between
   pools?: readonly Pool[];
+  spikes?: readonly Box[]; // hurt from any side
+  lifts?: readonly Lift[];
+  covers?: readonly Cover[];
+  ducks?: readonly Mover[]; // to bounce off, and harmless
+  chase?: Chase;
   boxes: readonly Box[];
   bouncers: readonly Point[]; // the middle of the bottom
   movers: readonly Mover[];
@@ -87,7 +107,7 @@ export const STRETCH: Course = {
 };
 
 /** The first is the one to begin with */
-export const COURSES: readonly Course[] = [STRETCH, LOOP];
+export const COURSES: readonly Course[] = [STRETCH, LOOP, ...CHASES];
 
 export function moverAt (m: Mover, clock: number): Box {
   const turn = Math.sin((clock / m.period + m.phase) * Math.PI * 2);
@@ -98,7 +118,7 @@ export function poolAt (course: Course, x: number): Pool | undefined {
   return course.pools?.find(pool => x >= pool.x && x < pool.x + pool.w);
 }
 
-export interface Surface { y: number; slope: number } // slope is in radians, up to the right
+export interface Surface { y: number; slope: number; box?: number } // slope is in radians, up to the right
 
 export function groundAt (course: Course, x: number): Surface | undefined {
   for (const piece of course.ground) {
