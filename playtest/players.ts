@@ -4,15 +4,8 @@ import { isMainThread, parentPort, Worker, workerData } from 'node:worker_thread
 import { defaults } from '../src/tuning.ts';
 import { STRETCH } from '../src/world.ts';
 import { mean, median, timing } from './measure.ts';
-import { playRun, type Skill } from './player.ts';
+import { PLAYERS, playRun, type Skill } from './player.ts';
 
-export const PLAYERS: Record<string, Skill> = {
-  'first go': { reaction: 0.35, shake: 0.12, sight: 0.6 },
-  novice: { reaction: 0.3, shake: 0.08, sight: 0.8 },
-  regular: { reaction: 0.25, shake: 0.05, sight: 1 },
-  skilled: { reaction: 0.2, shake: 0.03, sight: 1.2 },
-  expert: { reaction: 0.2, shake: 0.015, sight: 1.5 }
-};
 type Job = [name: string, skill: Skill, seed: number];
 type Result = { name: string; finished: boolean; seconds: number; flying: number; counts: Record<string, number>; pulls: number[]; trouble: number[] };
 

@@ -2,7 +2,7 @@ import type { Input } from './bird.ts';
 
 const KEYS: Partial<Record<string, keyof Input>> = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
-  ShiftLeft: 'run', ShiftRight: 'run', KeyX: 'run', KeyJ: 'run', Space: 'jump', KeyZ: 'jump', KeyK: 'jump'
+  Space: 'jump', KeyZ: 'jump', KeyK: 'jump'
 };
 const PAUSE = 9; // buttons on a gamepad
 const RESTART = 8;
@@ -45,7 +45,7 @@ export class Controls {
     const [x = 0, y = 0] = pad?.axes ?? [];
     this.pad = {
       left: x < -0.4 || on(14), right: x > 0.4 || on(15), up: y < -0.5 || on(12), down: y > 0.5 || on(13),
-      jump: on(0, 1), run: on(2, 3, 5, 7)
+      jump: on(0, 1)
     };
     const before = this.padButtons;
     this.padButtons = { pause: on(PAUSE), restart: on(RESTART) };
@@ -55,7 +55,7 @@ export class Controls {
   read (): Input {
     const is = (action: keyof Input): boolean =>
       this.tapped.has(action) || this.pad[action] === true || [...this.held].some(code => KEYS[code] === action);
-    const input = { left: is('left'), right: is('right'), up: is('up'), down: is('down'), run: is('run'), jump: is('jump') };
+    const input = { left: is('left'), right: is('right'), up: is('up'), down: is('down'), jump: is('jump') };
     this.tapped.clear();
     return input;
   }

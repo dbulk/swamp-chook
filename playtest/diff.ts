@@ -1,4 +1,5 @@
 // Where your finished runs lose time to the expert ghost, and how you fly. Run with node, and `dave` for Dave's first ones.
+import { defaults } from '../src/tuning.ts';
 import { readdirSync, readFileSync } from 'node:fs';
 import { EXPERT } from '../src/expert.ts';
 import { unpack, type Recording } from '../src/recorder.ts';
@@ -41,7 +42,7 @@ for (const file of readdirSync(folder).sort()) {
       wasDown = input.down && b.mode === 'fly';
       s.top = Math.max(s.top, b.y);
       s.walk += b.mode === 'ground' && Math.abs(b.vx) < 14 ? 1 / 240 : 0;
-      m.step(b, input, run.tuning, STRETCH);
+      m.step(b, input, { ...defaults(), ...run.tuning }, STRETCH);
     }
   }
   all.push(spent);

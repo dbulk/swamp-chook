@@ -5,7 +5,7 @@ import { defaults, type Tuning } from '../src/tuning.ts';
 import { STRETCH, type Course } from '../src/world.ts';
 
 const make = (keys: string): Input => ({
-  left: false, right: keys.includes('r'), up: keys.includes('u'), down: keys.includes('d'), run: true, jump: keys.includes('j')
+  left: false, right: keys.includes('r'), up: keys.includes('u'), down: keys.includes('d'), jump: keys.includes('j')
 });
 const CHOICES = ['r', 'rj', 'j', 'jd', 'ju', ''].map(make);
 const HOLD = 12; // steps each choice lasts, a twentieth of a second

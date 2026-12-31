@@ -10,7 +10,7 @@ export function sky (t: Tuning, pilot: Pilot): number {
   let far = 0;
   for (let i = 0; i < 30 / dt; i++) {
     const x = b.x;
-    step(b, { left: false, right: false, up: false, down: false, run: true, jump: true, ...pilot(b, i * dt) }, t, dt);
+    step(b, { left: false, right: false, up: false, down: false, jump: true, ...pilot(b, i * dt) }, t, dt);
     far += (b.x - x + 320) % 320;
   }
   return (b.y - 5000) / far;

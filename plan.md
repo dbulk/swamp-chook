@@ -11,6 +11,7 @@ Dave, 30 December 2026:
 - **Hard at first, then easy, then speed running.** Getting better means the player's own skill, not upgrades.
 - **Staying in the air takes timing.** Holding buttons must never fly you through a level. Dave, after first playing it: holding right, jump and up gave an easy wave with a slow descent.
 - **No puzzles** to carry the game.
+- **It always runs.** There's no run key and no walking, as it's more of a race than a platformer. Dave, 31 December 2026.
 - **Phones can be given up** for the feel. It needs a keyboard or a gamepad.
 - **Players discover the moves, unguided.** Down stays the dive, and nothing tells you that diving then pulling up is the fast way. Finding it should be gratifying. Dave, 30 December 2026, after 11 recorded runs (best 25.7 s, against 16.8 s for the expert bot) in which he never dived.
 - **Powerups may nudge towards a move,** such as one that makes a dive shake the ground and hurt enemies. Dave's idea, same day, details open.
@@ -18,11 +19,12 @@ Dave, 30 December 2026:
 - **Simulated players of different skill** measure the levels, compared against Dave's own recorded runs. They judge how hard, fair and learnable a level is, not whether it's fun. Dave, 30 December 2026.
 - **The name,** and with it the pūkeko.
 - **No boss fights.** Each part of the game ends in a level that keeps moving, such as a chase or an escape, won by flying well. That keeps it fast and suits speed running. Dave, 30 December 2026.
-- **Water, land and air** each get a part of the game. Dave, same day.
+- **Levels mix land, water and air,** and the mix shifts: not much water in the first few, a lot in the middle, and big gaps in the last ones, where a fall costs the most time. Dave, same day.
 - **Swimming stays on the surface,** with no diving, and is slower than running. Skill makes it quicker: a running start from the bank carries onto the water. A sharp landing is worse than on land, as the bird goes under for a moment and comes up slow. A clean one skims.
 - **Skims can be kept going with tight timing** and subtle cues. It's a place to grow skill. Dave, same day.
 - **No taking off from water,** only a feeble flap, enough for a low log or lily pad. Dave, same day.
 - **A variety of enemies,** scattered through the levels, and variety in the levels that end each part. Dave, same day.
+- **The bird is the aunt,** and she's rescuing eggs. She nodded off, and they went. She isn't to be called a babysitter. Pūkeko raise chicks as a group. Dave, same day.
 - **About 8 to 10 levels** is the aim. Dave, same day.
 
 ## Proposed
@@ -58,11 +60,34 @@ What we found out:
 
 ## Still open
 
-- The story. Leaning towards rescuing eggs or chicks from predators, grounded in real pūkeko. Mating and raiding kūmara were the other ideas, and could be jokes along the way. Whether chicks give powers is open too: one for each level looked like too many.
+- **Every level as a chase.** Dave likes this so far (30 December 2026), but it isn't settled or tried. A different thief has an egg in each level and runs ahead with it. You snatch it back with one touch, with no fight. Catching it early is teased but really hard, and gets much easier as the level goes on, so it's likely by the end. It can get away, and then you lose and start the level again. Endless tries and no lives, which Dave has settled on.
+  - The thief starts in sight. Dave, after playing a first one that slowly tired: it was too easy, obviously slowing down, and too far off.
+  - **The thief runs its own race.** Its speed never depends on where you are. It bolts with the egg at the start, the same every time, then keeps its own pace, a little quicker or slower by chance, and slower uphill. Dodging only ever costs it ground. Dave, 31 December 2026: letting you get close and then dashing off felt fake. Versions that tired, sprinted or waited depending on you all had that problem. It may get out of sight if you fall a lot.
+  - **Different thieves move differently.** Dave, same day. The stoat darts, leaps, brakes so you shoot past, and doubles back. The eel is quicker than you on water, where it can sink, and slower on land. The magpie flies up and down, soars and drops. How each dodges depends on whether you come from above, level or below, with a crouch first that gives it away. It changes ways if you get onto its own.
+  - After a fall you start again a little before the hole, not where you last stood. Dave, same day.
+  - Levels have more height, with up to four ways one above the other. Dave, same day.
+  - Claude's suggestion: your record is how soon you caught it.
+  - The thief reacts to you in where it goes and when it dodges, with random choices so it can't be predicted. Dave, 31 December. Each try has a seed, so it can be played again exactly.
+  - Dave's first targets for where it's caught: a perfect player no sooner than about 33% of the way, one as good but with human reactions at 50 to 60%, and a decent one at about 90%. Test with simulated players.
+  - A level is closer to a minute than 30 seconds, so that starting over costs something. Dave, same day. If that's a decent player's minute, it's about 800 blocks, twice the test stretch.
+  - No enemies apart from the thief, as it's really a race. Falls, spikes and other threats set you back and never end the try, though losing the time is as good as death for anyone but a very good player. This replaces the scattered enemies above.
+  - Each chase ends with a replay of how it went: both paths, speed and the thief's lead. It has to be fun and like a game, not like office charts. Dave, same day.
+  - They're in the game as Stoat, River (the eel's) and Magpie, in gray boxes, from easiest to hardest. `npm run chase` tries them with bots.
+  - **How hard:** a new player gets through a level in a few tries, with a few more on each later level, and sometimes by luck. Coming back later, they beat the first one first go. Dave, same day. This replaces the percentages above as the target.
+  - **Difficulty is about which tricks you know,** not how steady your hands are: swoops, clean landings, and skipping on water later. Someone nearly perfect who knows none of them can only just catch the thief. Someone who knows them all finds it easy. That's what makes mastering the controls mean something. The current direction, from 31 December 2026.
+  - So a clean landing lets you take off again at once, and a rough one nearly stops you. `npm run tricks` races players with equal hands who know swoops, landings, both or neither.
+  - **A swoop pays by how precise it is,** early or late, and is never all or nothing. Being roughly right helps a little, and the big gains are in the last few milliseconds. Dave, same day, after catching the eel a third of the way in. Half the boost is 35 ms off for now. Of Dave's first 32 recorded swoops, 8 were within 50 ms and 16 within 100 ms.
+  - **The stoat is about right as the first level,** at a speed of 14.4, as long as later levels get significantly harder. An early impression from a handful of tries (31 December 2026), so it may well move.
+  - **Some luck seems good.** How quick the thief is varies from try to try, so someone can get through the first level by luck, before mastering any tricks. That spreads the learning over more of the game, so later levels aren't all grind. Leaning this way for now. For scale: in Dave's winning run, the gap at 25 seconds would have been anywhere from 3 to 26 blocks against most stoats.
+  - **Each level's difficulty is one number,** the thief's `speed` in `src/levels.ts`, set by racing it against Dave's recorded runs. Real balance needs people: four or five, watched with `?plain`.
+  - A catch gets a medal, so an easy level still has something to chase: gold by 40% of the way, silver by 60%, bronze after. Claude's idea, which Dave agreed to try.
+  - Dave caught an easier version at 68% on his first try, feels near a beginner, and runs about as fast as the regular bot. Trust his runs over the bots'.
+  - If every level is a chase, whether each part still needs its own kind of ending.
+- The rest of the story: who took the eggs, and whether they hatch at the end, which Dave leans towards. Mating and raiding kūmara could be jokes along the way.
 - Which enemies. Claude's list: kāhu (swamp harrier), stoat, eel, magpie, hedgehog, possum, goose. Check what each really does before leaning on it. For the endings: outrunning a stoat, escaping an eel, and catching the kāhu in the air.
-- What order water, land and air come in.
 - How a dive powerup teaches the pull as well as the dive. Claude's suggestion: a slam where you hit the ground, and a stronger wave if you pull out just above it, so the best use of the powerup is the expert move.
 - Which way the art goes. There is a pūkeko model already, made for the splash.
 - What's in the way, and what gets bounced on. Sheep are the obvious one.
+- **Levels need to be far more interesting,** and get harder. Dave, same day, after playing the three thieves. Claude's idea is places you'd remember, with one big idea to a level. The river is the first try: rapids, a hollow log, reeds, ducks to bounce off, a great waterfall, a jetty that gives way, rising air over hot mud, and a flood. Dave hasn't played it yet. The stoat's and magpie's levels are still plain.
 - How many levels, and how they're made: by hand, in an editor, or in code.
 - Whether there are other birds that handle differently. Only after one feels great.

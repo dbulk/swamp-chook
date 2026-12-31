@@ -6,9 +6,7 @@ export const SLIDERS = {
     showExpert: [1, 0, 1, 1, '1 = the expert ghost, on the test stretch']
   },
   Running: {
-    walkSpeed: [6, 1, 15, 0.1, 'top speed without run held'],
     runSpeed: [15, 4, 30, 0.1, 'top speed with run held'],
-    alwaysRun: [0, 0, 1, 1, '1 = no need to hold run'],
     accel: [20, 2, 100, 0.5, 'speeding up'],
     friction: [16, 0, 100, 0.5, 'slowing down with nothing held'],
     skid: [67, 5, 200, 1, 'slowing down when turning back'],
@@ -48,7 +46,7 @@ export const SLIDERS = {
   Flying: {
     flyGravity: [30, 5, 90, 0.5, 'speed gained diving and lost climbing'],
     flyDrag: [0.014, 0, 0.06, 0.001, 'speed always being lost'],
-    flyMax: [30, 10, 60, 0.5, 'fastest dive'],
+    flyMax: [40, 10, 60, 0.5, 'fastest dive'],
     glideAngle: [12, 0, 30, 0.5, 'sink with nothing held, degrees'],
     diveAngle: [48, 10, 85, 1, 'steepest dive'],
     pullAngle: [20, 10, 85, 1, 'steepest climb'],
@@ -57,16 +55,32 @@ export const SLIDERS = {
     pullDrag: [0.005, 0, 0.1, 0.001, 'extra speed lost while pulling up'],
     stallSpeed: [6, 1, 20, 0.1, 'slower than this and it stalls'],
     stallEnd: [11, 1, 25, 0.1, 'speed needed to come out of a stall, with down held'],
-    pullBoost: [10, 0, 15, 0.1, 'speed from pulling out while it is ripe'],
+    pullBoost: [18, 0, 30, 0.1, 'speed from pulling out at the perfect moment'],
     boostDepth: [2, 0.5, 15, 0.1, 'how far down a dive is ripe, when the bird turns gold'],
-    boostWindow: [0.1, 0.02, 1, 0.01, 'how long it stays ripe'],
-    boostMiss: [0, 0, 1, 0.01, 'share of the boost for pulling early or late'],
+    boostAt: [0.05, 0, 0.3, 0.005, 'the perfect moment to pull up, this long after a dive is deep enough'],
+    boostSoft: [0.035, 0.005, 0.3, 0.005, 'this far off, early or late, gets half the boost. Nearer gets much more'],
     pullTime: [1.2, 0.05, 2, 0.01, 'how long one press of up pulls for']
   },
   Landing: {
     hardLanding: [11, 1, 40, 0.5, 'hitting harder than this after flying is sloppy'],
-    cleanMeter: [0.3, 0, 1, 0.05, 'run-up you have back after a clean landing'],
-    hardKeep: [0.35, 0, 1, 0.01, 'speed kept after a sloppy one']
+    cleanMeter: [1, 0, 1, 0.05, 'run-up you have back after a clean landing. With 1 you can take off again at once'],
+    hardKeep: [0.1, 0, 1, 0.01, 'speed kept after a sloppy one']
+  },
+  Thief: {
+    headStart: [9, 0, 100, 1, 'blocks ahead it starts, in sight'],
+    bolt: [25, 0, 100, 1, 'blocks it gains by bolting at the start'],
+    boltFor: [5, 0.5, 20, 0.5, 'seconds that lasts'],
+    thieves: [1, 0.5, 2, 0.01, 'how quick they all are. Each level sets its own from there'],
+    moods: [0.12, 0, 0.5, 0.01, 'how much quicker or slower it goes by chance'],
+    moodLasts: [3, 0.5, 20, 0.5, 'about how many seconds before that changes'],
+    hills: [0.4, 0, 1, 0.05, 'how much going uphill slows it'],
+    wary: [0.5, 0, 1, 0.05, 'how often it takes the way furthest from you, and not just any'],
+    jinkNear: [2.5, 0, 20, 0.5, 'how close you get before it dodges'],
+    jinkSoon: [0.3, 0, 2, 0.05, 'seconds ahead it sees you coming, so it dodges sooner if you are quick'],
+    tell: [0.12, 0, 1, 0.01, 'how long it crouches first'],
+    jinkRest: [1.8, 0, 10, 0.1, 'about how long before it can dodge again'],
+    spooked: [9, 0, 40, 0.5, 'how close you get on its way before it changes to another'],
+    settle: [1.4, 0, 10, 0.1, 'time before it can change again']
   },
   Water: {
     skimSpeed: [8, 1, 20, 0.1, 'slower than this and it settles into a paddle'],

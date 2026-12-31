@@ -21,9 +21,15 @@ function load (slot: string): Partial<Tuning> | undefined {
   }
 }
 
+function changes (tuning: Tuning): Partial<Tuning> {
+  const original = defaults();
+  return Object.fromEntries(Object.entries(tuning).filter(([k, v]) => v !== original[k as keyof Tuning]));
+}
+
 function save (slot: string, tuning: Tuning): void {
   try {
-    localStorage.setItem(KEY + slot, JSON.stringify(tuning));
+    // Only what was changed, so a new default gets through
+    localStorage.setItem(KEY + slot, JSON.stringify(changes(tuning)));
   } catch {
     // It still works, but forgets on closing.
   }
@@ -44,7 +50,7 @@ export function buildPanel (tuning: Tuning): HTMLElement {
       }
     }
     shown.forEach(show => { show(); });
-    save('now', tuning);
+    save('changed', tuning);
   };
 
   for (const [title, group] of Object.entries(SLIDERS)) {
@@ -86,15 +92,14 @@ export function buildPanel (tuning: Tuning): HTMLElement {
     button(`Use ${slot}`, self => {
       const saved = load(slot);
       if (saved) {
-        use(saved);
+        use({ ...original, ...saved });
       } else {
         flash(self, 'Empty');
       }
     });
   }
   button('Copy changes', self => {
-    const changed = Object.fromEntries(Object.entries(tuning).filter(([k, v]) => v !== original[k as keyof Tuning]));
-    const text = JSON.stringify(changed, null, 2);
+    const text = JSON.stringify(changes(tuning), null, 2);
     navigator.clipboard.writeText(text).then(() => { flash(self, 'Copied'); }, () => { prompt('Copy this:', text); });
   });
   button('Paste', self => {
@@ -108,6 +113,6 @@ export function buildPanel (tuning: Tuning): HTMLElement {
     }
   });
   button('Reset all', () => { use(original); });
-  use(load('now') ?? {});
+  use(load('changed') ?? {});
   return panel;
 }

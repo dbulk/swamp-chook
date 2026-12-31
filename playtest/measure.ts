@@ -9,20 +9,19 @@ export class Measure {
   seconds = 0;
   flying = 0; // seconds with wings out or climbing
   counts: Partial<Record<Happening, number>> = {};
-  pulls: number[] = []; // seconds each pull was after the middle of its window; early is negative
+  pulls: number[] = []; // seconds each pull was from perfect; early is negative
   trouble: number[] = []; // where it fell or was hit
 
   /** Steps the bird, and notes what happened. */
   step (b: Bird, input: Input, t: Tuning, course: Course): Happening[] {
-    const { x, vy, y, diveTop, ripe, mode } = b;
+    const { x, mode } = b;
     const events = step(b, input, t, DT, course);
     this.seconds += DT;
     this.flying += mode === 'fly' || mode === 'climb' ? DT : 0;
     for (const event of events) {
       this.counts[event] = (this.counts[event] ?? 0) + 1;
       if (event === 'boost' || event === 'mistimed') {
-        const since = ripe >= 0 ? ripe : -(t.boostDepth - (diveTop - y)) / Math.max(1, -vy);
-        this.pulls.push(since - t.boostWindow / 2);
+        this.pulls.push(b.off);
       }
       if (event === 'fell' || event === 'hit') {
         this.trouble.push(x);

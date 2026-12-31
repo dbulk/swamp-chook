@@ -8,11 +8,11 @@ import { defaults } from '../src/tuning.ts';
 import { COURSES, STRETCH } from '../src/world.ts';
 
 const DT = 1 / 240;
-const none: Input = { left: false, right: false, up: false, down: false, run: false, jump: false };
+const none: Input = { left: false, right: false, up: false, down: false, jump: false };
 
 function finish (run: Run): void {
   for (let i = 0; i < 90 / DT && run.finished === undefined; i++) {
-    run.step({ ...none, right: true, run: true, jump: i % 113 < 84 }, DT);
+    run.step({ ...none, right: true, jump: i % 127 < 94 }, DT);
   }
 }
 
@@ -39,19 +39,25 @@ test('medals go by the time', () => {
 });
 
 // If the rules or the stretch change on purpose, these runs no longer fit, and this test goes.
-test('the first runs Dave recorded still play the same', () => {
+// Falls now start again somewhere else, and swoops give a different boost, so runs with either are left out.
+test('the first runs Dave recorded without a fall or a swoop still play the same', () => {
   const folder = new URL('../playtest/dave/', import.meta.url);
   const files = readdirSync(folder);
   assert.equal(files.length, 11);
+  let same = 0;
   for (const file of files) {
     const { course: name, start, inputs, tuning, end } = JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as Recording;
     const course = COURSES.find((found) => found.name === name);
     const bird = { ...start };
+    let changed = false;
     for (const [keys, steps] of inputs) {
       for (let i = 0; i < steps; i++) {
-        step(bird, unpack(keys), tuning, DT, course);
+        const events = step(bird, unpack(keys), { ...defaults(), ...tuning }, DT, course);
+        changed ||= events.some((event) => ['fell', 'boost', 'mistimed'].includes(event));
       }
     }
-    assert.ok(Math.hypot(bird.x - end.x, bird.y - end.y) < 0.001, file);
+    same += Number(!changed);
+    assert.ok(changed || Math.hypot(bird.x - end.x, bird.y - end.y) < 0.001, file);
   }
+  assert.equal(same, 3);
 });
