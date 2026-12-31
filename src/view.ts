@@ -1,11 +1,12 @@
 import { el, reducedMotion } from '@dbulk/game-shell';
-import { HALF, isRipe, ripeness, TALL, type Bird, type Happening } from './bird.ts';
+import { canSkip, HALF, isRipe, onWater, ripeness, skipNear, TALL, type Bird, type Happening } from './bird.ts';
 import { EXPERT } from './expert.ts';
 import { SAMPLE, type Dot, type Run } from './run.ts';
 import type { Tuning } from './tuning.ts';
-import { BOUNCER, moverAt, STRETCH } from './world.ts';
+import { BOUNCER, moverAt, poolAt, STRETCH, type Course } from './world.ts';
 
-const TRAILS: Record<Bird['mode'], string> = { ground: '#777', air: '#3c78b4', climb: '#c07800', fly: '#1d9a5b' };
+const TRAILS: Record<Bird['mode'], string> = { ground: '#777', air: '#3c78b4', climb: '#c07800', fly: '#1d9a5b', skim: '#00a5b8', swim: '#2f6f9f', under: '#1b3f66' };
+const SPRAY: Partial<Record<Happening, number>> = { skim: 4, skip: 8, fluff: 5, splash: 4, dunk: 14, flap: 4 }; // drops
 const PUFF = 0.45; // seconds one lasts
 
 /** Draws a run in gray boxes, on a canvas that fills its place */
@@ -18,6 +19,7 @@ export class View {
   private stride = 0;
   private snap = 0; // time left of the wings snapping open
   private kick = 0;
+  private drops: { x: number, y: number, vx: number, vy: number, age: number }[] = [];
   private puffs: { x: number, y: number, vx: number, vy: number, age: number }[] = [];
 
   constructor (tuning: Tuning) {
@@ -29,9 +31,15 @@ export class View {
     this.camera.x = this.birdX = run.bird.x;
     this.camera.y = run.bird.y + 3;
     this.puffs = [];
+    this.drops = [];
   }
 
   show (event: Happening, { x, y, vx }: Bird): void {
+    const drops = SPRAY[event] ?? 0;
+    for (let i = 0; i < drops; i++) {
+      const across = i / Math.max(1, drops - 1) - 0.5;
+      this.drops.push({ x, y, vx: vx * 0.3 + across * 6, vy: (event === 'dunk' ? 9 : 5) * (1 - Math.abs(across)), age: 0 });
+    }
     if (event === 'boost') {
       this.snap = 0.25;
       this.kick = reducedMotion() ? 0 : 1;
@@ -86,7 +94,8 @@ export class View {
       c.arc(sx(x + vx * age), sy(y + vy * age), scale * (0.12 + age * 0.6), 0, Math.PI * 2);
       c.fill();
     }
-    this.drawBird(bird, sx(bird.x), sy(bird.y), scale, elapsed);
+    this.drawBird(bird, course, sx(bird.x), sy(bird.y), scale, elapsed);
+    this.drawWater(run, sx, sy, scale, high, elapsed);
   }
 
   private follow ({ bird, course }: Run, elapsed: number): void {
@@ -100,7 +109,7 @@ export class View {
     const speed = Math.hypot(bird.vx, bird.vy);
     camera.across += (tuning.zoom + tuning.zoomSpeed * Math.max(0, speed - tuning.walkSpeed) - camera.across) * ease(1.5);
     camera.x += (bird.x + bird.vx * tuning.lookAhead - camera.x) * ease(tuning.camX);
-    const up = bird.mode === 'ground' ? 3 : 1 + Math.max(-4, bird.vy * 0.15);
+    const up = bird.mode === 'ground' || onWater(bird) ? 3 : 1 + Math.max(-4, bird.vy * 0.15);
     camera.y += (bird.y + up - camera.y) * ease(tuning.camY);
   }
 
@@ -160,6 +169,31 @@ export class View {
     c.stroke();
   }
 
+  /** Over the bird, so it sits in it. A ripple closes in under the bird as the moment to skip comes. */
+  private drawWater ({ bird, course }: Run, sx: (x: number) => number, sy: (y: number) => number, scale: number, high: number, elapsed: number): void {
+    const { context: c, tuning } = this;
+    c.fillStyle = '#4f93b080';
+    for (const { x, w, y } of course.pools ?? []) {
+      for (const turn of [-course.length, 0, course.length]) {
+        c.fillRect(sx(x + turn), sy(y), w * scale, Math.max(0, high - sy(y)));
+      }
+    }
+    const pool = poolAt(course, bird.x);
+    const near = skipNear(bird, tuning, course);
+    if (pool && near > 0) {
+      c.strokeStyle = `rgb(255 255 255 / ${near * 0.8})`;
+      c.lineWidth = scale * 0.06;
+      c.beginPath();
+      c.ellipse(sx(bird.x), sy(pool.y), scale * (0.3 + (1 - near) * 1.5), scale * 0.12, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+    c.fillStyle = '#eaf6fb';
+    this.drops = this.drops.filter((drop) => (drop.age += elapsed) < PUFF);
+    for (const { x, y, vx, vy, age } of this.drops) {
+      c.fillRect(sx(x + vx * age), sy(y + vy * age - 12 * age * age), scale * 0.12, scale * 0.12);
+    }
+  }
+
   private drawTrail (dots: Dot[], alpha: number, sx: (x: number) => number, sy: (y: number) => number, wide: number, ratio: number): void {
     const { context: c } = this;
     c.globalAlpha = alpha;
@@ -186,7 +220,7 @@ export class View {
     }
   }
 
-  private drawBird (bird: Bird, x: number, y: number, scale: number, elapsed: number): void {
+  private drawBird (bird: Bird, course: Course, x: number, y: number, scale: number, elapsed: number): void {
     const { context: c, tuning, snap } = this;
     const { mode, vx, vy } = bird;
     const flying = mode === 'fly';
@@ -200,17 +234,17 @@ export class View {
     c.strokeStyle = '#b5563c';
     c.beginPath();
     for (const leg of [0, Math.PI]) {
-      const swing = mode === 'ground' ? Math.sin(this.stride + leg) * Math.min(0.45, Math.abs(vx) * 0.08) : -0.5 - leg * 0.05;
+      const swing = mode === 'ground' || mode === 'skim' ? Math.sin(this.stride + leg) * Math.min(0.45, Math.abs(vx) * 0.08) : -0.5 - leg * 0.05;
       c.moveTo(-0.05 * scale, 0);
       c.lineTo((swing - 0.05) * scale, (flying ? 0.25 : 0.5) * scale);
     }
     c.stroke();
-    c.fillStyle = tuning.showGold > 0 && isRipe(bird, tuning) ? '#ffc400' : flying && bird.stalled ? '#999' : '#3a4a78';
+    c.fillStyle = tuning.showGold > 0 && (isRipe(bird, tuning) || canSkip(bird, tuning, course)) ? '#ffc400' : flying && bird.stalled ? '#999' : '#3a4a78';
     c.fillRect(-0.45 * scale, -0.45 * scale, 0.9 * scale, 0.5 * scale);
     c.fillRect(0.2 * scale, -0.8 * scale, 0.28 * scale, 0.5 * scale);
     c.fillStyle = '#c8452f';
     c.fillRect(0.46 * scale, -0.72 * scale, 0.2 * scale, 0.14 * scale);
-    const flapping = mode === 'climb' || (mode === 'air' && vy < 0 && !bird.flight);
+    const flapping = mode === 'climb' || mode === 'skim' || (mode === 'air' && vy < 0 && !bird.flight);
     if (flying || flapping) {
       const tremble = ripeness(bird, tuning) ** 2 * Math.sin(bird.time * 130) * 0.22;
       const beat = flapping ? Math.sin(bird.time * 45) * 0.5 : snap > 0 ? 0.7 : -0.15 + tremble;

@@ -2,7 +2,7 @@
 export const SLIDERS = {
   Practice: {
     gameSpeed: [1, 0.3, 1, 0.05, 'slow motion, to feel what mastery is like. Below 1 a run does not count'],
-    showGold: [0, 0, 1, 1, '1 = flash gold at the moment to pull up'],
+    showGold: [0, 0, 1, 1, '1 = flash gold at the moment to pull up, or to skip on water'],
     showExpert: [1, 0, 1, 1, '1 = the expert ghost, on the test stretch']
   },
   Running: {
@@ -67,6 +67,22 @@ export const SLIDERS = {
     hardLanding: [11, 1, 40, 0.5, 'hitting harder than this after flying is sloppy'],
     cleanMeter: [0.3, 0, 1, 0.05, 'run-up you have back after a clean landing'],
     hardKeep: [0.35, 0, 1, 0.01, 'speed kept after a sloppy one']
+  },
+  Water: {
+    skimSpeed: [8, 1, 20, 0.1, 'slower than this and it settles into a paddle'],
+    skimDrag: [0.8, 0, 4, 0.05, 'how quickly a skim runs out'],
+    skipWindow: [0.07, 0.01, 0.3, 0.005, 'how far either side of touching down a press still skips'],
+    skipRest: [0.25, 0, 1, 0.01, 'presses closer together than this are mashing, and do nothing'],
+    skipHeight: [1.2, 0.2, 5, 0.05, 'a skip at running speed. Slower is lower'],
+    skipGravity: [30, 10, 100, 1, 'lower = skips and flaps hang longer'],
+    skipKeep: [0.88, 0.3, 1, 0.01, 'share of speed each skip keeps'],
+    skipMiss: [0.75, 0, 1, 0.01, 'share kept when a press is late'],
+    splashHard: [10, 1, 40, 0.5, 'hitting water harder than this puts it under'],
+    dunkTime: [0.6, 0, 3, 0.05, 'how long it stays under'],
+    dunkKeep: [0.15, 0, 1, 0.01, 'speed kept going under'],
+    swimSpeed: [4.5, 0.5, 15, 0.1, 'paddling'],
+    swimAccel: [10, 1, 60, 0.5, 'speeding up and slowing down while paddling'],
+    flapHeight: [1.1, 0, 5, 0.05, 'the feeble flap out of the water']
   },
   Camera: {
     zoom: [29, 12, 60, 1, 'blocks across the screen'],
