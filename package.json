@@ -1,13 +1,16 @@
 {
-  "name": "game-template",
+  "name": "swamp-chook",
   "version": "0.0.0",
-  "description": "Tap 1 to 9 in order, as fast as you can",
+  "description": "A swamp hen that runs, jumps and very nearly flies",
   "scripts": {
     "start": "vite",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "node --test test/*.test.ts",
-    "build": "npm run typecheck && vite build"
+    "build": "npm run typecheck && vite build",
+    "players": "node playtest/players.ts",
+    "expert": "node playtest/expert.ts",
+    "runs": "node playtest/compare.ts"
   },
   "type": "module",
   "author": "Dave Bulkin",

@@ -1,17 +1,29 @@
 import type { Volume } from '@dbulk/game-shell';
-import type { GameEvent } from './game.ts';
+import type { Happening } from './bird.ts';
 
-const VOLUME = 0.08;
+interface Tone { type: OscillatorType, from: number, to: number, seconds: number, loud: number }
+interface Hiss { pitch: number, seconds: number, loud: number }
 
-const tones: Record<GameEvent, { pitch: number, seconds: number }> = {
-  right: { pitch: 459, seconds: 0.06 },
-  wrong: { pitch: 160, seconds: 0.15 },
-  won: { pitch: 690, seconds: 0.3 }
+const SQUAWK: Tone = { type: 'sawtooth', from: 620, to: 300, seconds: 0.16, loud: 0.1 };
+const THUD: Tone = { type: 'sine', from: 120, to: 40, seconds: 0.2, loud: 0.5 };
+
+const SOUNDS: Partial<Record<Happening, { tones?: Tone[], hiss?: Hiss }>> = {
+  jump: { tones: [{ type: 'triangle', from: 260, to: 420, seconds: 0.09, loud: 0.12 }] },
+  bounce: { tones: [{ type: 'triangle', from: 200, to: 620, seconds: 0.16, loud: 0.2 }] },
+  takeoff: { hiss: { pitch: 700, seconds: 0.12, loud: 0.25 } },
+  boost: { tones: [{ type: 'sine', from: 170, to: 45, seconds: 0.28, loud: 0.6 }], hiss: { pitch: 1800, seconds: 0.09, loud: 0.5 } },
+  mistimed: { tones: [SQUAWK] },
+  sloppy: { tones: [THUD, SQUAWK] },
+  hit: { tones: [THUD, SQUAWK] },
+  fell: { tones: [THUD, SQUAWK] }
 };
 
+/** Rough sounds made in code: wind while flying, and one for each thing that happens */
 export class Sound {
   private readonly volume: Volume;
   private context: AudioContext | undefined;
+  private noise: AudioBuffer | undefined;
+  private wind: { gain: GainNode, filter: BiquadFilterNode } | undefined;
 
   constructor (volume: Volume) {
     this.volume = volume;
@@ -19,7 +31,10 @@ export class Sound {
 
   /** Browsers only allow sound after a click or key press, so call this from one */
   unlock (): void {
-    this.context ??= new AudioContext();
+    if (this.context === undefined) {
+      this.context = new AudioContext();
+      this.makeWind(this.context);
+    }
     this.context.resume().catch(() => { }); // closed while the browser was still holding sound back
   }
 
@@ -27,18 +42,65 @@ export class Sound {
   close (): void {
     void this.context?.close();
     this.context = undefined;
+    this.wind = undefined;
   }
 
-  play (event: GameEvent): void {
-    const volume = this.volume.of('effects');
-    if (volume === 0 || this.context === undefined) {
+  /** Once a frame. `speed` is from 0 to 1, and so is `rush`, which is how close a dive is to its moment. */
+  blow (flying: boolean, speed: number, rush: number): void {
+    if (this.context === undefined || this.wind === undefined) {
       return;
     }
-    const { pitch, seconds } = tones[event];
-    const oscillator = new OscillatorNode(this.context, { type: 'square', frequency: pitch });
-    const gain = new GainNode(this.context, { gain: VOLUME * volume });
-    oscillator.connect(gain).connect(this.context.destination);
-    oscillator.start();
-    oscillator.stop(this.context.currentTime + seconds);
+    const now = this.context.currentTime;
+    const loud = flying ? (0.03 + speed * 0.08 + rush * 0.22) * this.volume.of('effects') : 0;
+    this.wind.gain.gain.setTargetAtTime(loud, now, 0.03);
+    this.wind.filter.frequency.setTargetAtTime(280 + speed * 400 + rush * rush * 1500, now, 0.02);
+  }
+
+  play (event: Happening): void {
+    const sound = SOUNDS[event];
+    const volume = this.volume.of('effects');
+    if (this.context === undefined || sound === undefined || volume === 0) {
+      return;
+    }
+    const now = this.context.currentTime;
+    for (const { type, from, to, seconds, loud } of sound.tones ?? []) {
+      const oscillator = new OscillatorNode(this.context, { type, frequency: from });
+      oscillator.frequency.setValueAtTime(from, now);
+      oscillator.frequency.exponentialRampToValueAtTime(to, now + seconds);
+      oscillator.connect(this.fade(this.context, seconds, loud * volume));
+      oscillator.start();
+      oscillator.stop(now + seconds);
+    }
+    if (sound.hiss !== undefined && this.noise !== undefined) {
+      const { pitch, seconds, loud } = sound.hiss;
+      const source = new AudioBufferSourceNode(this.context, { buffer: this.noise });
+      source.connect(new BiquadFilterNode(this.context, { type: 'bandpass', frequency: pitch }))
+        .connect(this.fade(this.context, seconds, loud * volume));
+      source.start(0, Math.random());
+      source.stop(now + seconds);
+    }
+  }
+
+  private makeWind (context: AudioContext): void {
+    const { sampleRate } = context;
+    this.noise = new AudioBuffer({ length: sampleRate * 2, sampleRate });
+    const data = this.noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    const source = new AudioBufferSourceNode(context, { buffer: this.noise, loop: true });
+    const filter = new BiquadFilterNode(context, { type: 'bandpass', Q: 1.5 });
+    const gain = new GainNode(context, { gain: 0 });
+    source.connect(filter).connect(gain).connect(context.destination);
+    source.start();
+    this.wind = { gain, filter };
+  }
+
+  private fade (context: AudioContext, seconds: number, loud: number): GainNode {
+    const gain = new GainNode(context, { gain: loud });
+    gain.gain.setValueAtTime(loud, context.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + seconds);
+    gain.connect(context.destination);
+    return gain;
   }
 }

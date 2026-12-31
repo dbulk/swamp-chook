@@ -1,103 +1,155 @@
-import { el, link, reducedMotion } from '@dbulk/game-shell';
+import { choose, el, link } from '@dbulk/game-shell';
 import { Shell, type Content } from '@dbulk/game-shell/shell';
-import { COUNT, Game } from './game.ts';
-import { seeded } from './random.ts';
+import { ripeness, type Input } from './bird.ts';
+import { Controls } from './controls.ts';
+import { Loop } from './loop.ts';
+import { Run } from './run.ts';
 import { Sound } from './sound.ts';
 import styles from './styles.ts';
+import { defaults } from './tuning.ts';
+import { View } from './view.ts';
+import { COURSES, type Course } from './world.ts';
 
-const formatScore = (score: number): string => score.toLocaleString();
-const formatTime = (seconds: number): string => `${seconds.toFixed(1)} s`;
+const REPO = 'https://github.com/dbulk/swamp-chook';
 
-const REPO = 'https://github.com/dbulk/game-template';
+const seconds = (time: number): string => `${time.toFixed(2)} s`;
 
-const credits = (): Content => [
-  el('p', {}, 'Made by ', link('Dave Bulkin', 'https://dave.bulkin.net'),
-    '\nCode on ', link('GitHub', REPO), ', under the ', link('MIT license', `${REPO}/blob/main/LICENSE`))
-];
+/** What the tools for playtesting add. See playtest.ts. */
+export interface Playtest {
+  began: (run: Run) => void
+  ended: (run: Run, finished: boolean) => void
+  stepped: (input: Input) => void
+  status: (run: Run) => string
+}
 
-class GameElement extends Shell {
+export class GameElement extends Shell {
+  /** What the sliders change while playtesting */
+  readonly tuning = defaults();
+  playtest: Playtest | undefined;
   protected readonly sound = new Sound(this.volume);
-  private game = new Game(seeded(Date.now()));
-  private request = 0; // the next frame, while it's playing
-  private lastFrame = 0;
-  private readonly time = el('p', { className: 'time' });
-  private readonly board = el('div', { className: 'board' });
+  private chosen: Course = COURSES[0];
+  protected readonly choices = choose('Course', COURSES.map(({ name }) => [name, name] as const), this.chosen.name,
+    (name) => { this.chosen = COURSES.find((course) => course.name === name) ?? COURSES[0]; });
+  private run = new Run(this.chosen, this.tuning);
+  private readonly controls = new Controls();
+  private readonly view = new View(this.tuning);
+  private readonly fill = el('span');
+  private readonly meter = el('span', { className: 'meter' }, this.fill);
+  private readonly words = el('span');
+  private readonly loop = new Loop((dt) => { this.step(dt); }, (elapsed) => { this.frame(elapsed); });
+  private owed = 0; // part of a step, in slow motion
 
   constructor () {
-    super({
-      name: 'Game Template',
-      prefix: 'game-template:',
-      styles,
-      scores: { board: 'main', format: formatScore }
-    });
-    this.page.append(this.time, this.board);
-    this.drawBoard();
+    super({ name: 'Swamp Chook', prefix: 'swamp-chook:', styles, countIn: true });
+    this.page.append(el('div', { className: 'field' }, this.view.canvas, el('p', { className: 'status' }, this.meter, this.words)));
   }
 
   protected newGame (): void {
-    this.game = new Game(seeded(Date.now()));
-    this.drawBoard();
+    this.playtest?.ended(this.run, false);
+    this.run = new Run(this.chosen, this.tuning);
+    this.run.onBegin = () => { this.playtest?.began(this.run); };
+    this.run.onEnd = (finished) => { this.playtest?.ended(this.run, finished); };
+    this.run.onBegin();
+    this.view.settle(this.run);
   }
 
   protected setPlaying (playing: boolean): void {
-    this.board.classList.toggle('covered', !playing); // no planning ahead while the clock is stopped
-    cancelAnimationFrame(this.request);
     if (playing) {
-      this.lastFrame = performance.now();
-      this.request = requestAnimationFrame(this.frame);
+      this.loop.start();
+    } else {
+      this.loop.stop();
+      this.controls.clear();
+      this.sound.blow(false, 0, 0);
     }
+  }
+
+  protected startCount (): void {
+    this.draw(0);
   }
 
   protected helpContent (): Content {
-    return [`Tap 1 to ${COUNT} in order, as fast as you can.`];
+    return ['Get to the white line. How you get there is up to you.',
+      'Arrow keys or WASD to move, Shift to run, Space to jump, R to start again. Or use a gamepad.'];
   }
 
   protected creditsContent (): Content {
-    return credits();
+    return [el('p', {}, 'Made by ', link('Dave Bulkin', 'https://dave.bulkin.net'),
+      '\nCode on ', link('GitHub', REPO), ', under the ', link('MIT license', `${REPO}/blob/main/LICENSE`))];
   }
 
   protected pauseContent (): Content {
-    return [];
+    return this.helpContent();
   }
 
-  private drawBoard (): void {
-    this.board.replaceChildren(...this.game.numbers.map((number) => {
-      const button = this.button(String(number), () => { this.tap(number, button); });
-      return button;
-    }));
-    this.showTime();
+  protected keyDown (event: KeyboardEvent): void {
+    if (this.controls.down(event.code, event.repeat)) {
+      event.preventDefault(); // no scrolling
+    } else if (event.code === 'KeyP') {
+      this.pause();
+    } else if (event.code === 'KeyR' && this.state === 'playing') {
+      this.restart();
+    }
   }
 
-  private readonly frame = (now: number): void => {
-    this.game.step(Math.max(0, now - this.lastFrame) / 1000);
-    this.lastFrame = now;
-    this.showTime();
-    this.request = requestAnimationFrame(this.frame);
-  };
+  protected listen (signal: AbortSignal): void {
+    window.addEventListener('keyup', ({ code }) => { this.controls.up(code); }, { signal });
+    window.addEventListener('blur', () => { this.controls.clear(); }, { signal });
+  }
 
-  private tap (number: number, button: HTMLButtonElement): void {
-    this.sound.unlock();
-    const event = this.game.tap(number);
-    if (event === null) {
+  private restart (): void {
+    this.run.restart();
+    this.view.settle(this.run);
+  }
+
+  private step (dt: number): void {
+    this.owed += this.tuning.gameSpeed;
+    if (this.owed < 1) {
       return;
     }
-    this.sound.play(event);
-    if (event === 'wrong') {
-      if (!reducedMotion()) {
-        button.animate({ translate: ['0', '-6px', '6px', '0'] }, 150);
-      }
-      return;
+    this.owed -= 1;
+    if (this.tuning.gameSpeed < 1) {
+      this.run.counted = false;
     }
-    button.ariaDisabled = 'true';
-    if (event === 'won') {
-      const { score, time } = this.game;
-      this.finish(`You scored ${formatScore(score)}`, { score, note: `In ${formatTime(time)}.` });
+    const input = this.controls.read();
+    this.playtest?.stepped(input);
+    for (const event of this.run.step(input, dt)) {
+      this.sound.play(event);
+      this.view.show(event, this.run.bird);
     }
   }
 
-  private showTime (): void {
-    this.time.textContent = formatTime(this.game.time);
+  private frame (elapsed: number): void {
+    const { pause, restart } = this.controls.poll();
+    if (pause) {
+      this.pause();
+    } else if (restart) {
+      this.restart();
+    }
+    this.draw(elapsed);
+    const { bird } = this.run;
+    if (this.state === 'playing') {
+      this.sound.blow(bird.mode === 'fly', Math.min(1, Math.hypot(bird.vx, bird.vy) / this.tuning.flyMax), ripeness(bird, this.tuning));
+    }
+  }
+
+  private draw (elapsed: number): void {
+    const { run } = this;
+    this.view.draw(run, elapsed);
+    this.fill.style.transform = `scaleX(${run.bird.meter})`;
+    this.meter.classList.toggle('full', run.bird.meter >= 1);
+    const { finished, best, course: { medals } } = run;
+    this.words.textContent = [
+      seconds(run.time),
+      medals && `Gold ${medals.gold}, silver ${medals.silver}, bronze ${medals.bronze}`,
+      best && `Best ${seconds(best.time)}`,
+      finished && `Finished in ${seconds(finished.time)}${finished.medal ? `: ${finished.medal}` : ''}`,
+      this.playtest?.status(run)
+    ].filter(Boolean).join('\n');
   }
 }
 
-customElements.define('template-game', GameElement);
+customElements.define('swamp-chook', GameElement);
+
+if (import.meta.env?.DEV) { // left out of the build
+  void import('./playtest.ts').then(({ playtest }) => { playtest(); });
+}
