@@ -40,7 +40,8 @@ export function look (element: HTMLElement): { title: string, text: string, clic
     title: heading?.ariaLabel ?? heading?.getAttribute('aria-label') ?? heading?.textContent ?? '',
     text: panel?.textContent ?? '',
     click (label) {
-      const button = [...root.querySelectorAll('button')].find(({ textContent }) => textContent === label);
+      const button = [...root.querySelectorAll('button')].find((found) =>
+        found.textContent === label && found.closest('dialog:not([open])') === null); // a closed one keeps its buttons
       if (button === undefined) {
         throw new Error(`There's no button ${label}`);
       }

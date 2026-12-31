@@ -1,0 +1,102 @@
+/** Courses wrap, so running right brings you round again. Heights go up. */
+export type Point = readonly [x: number, y: number];
+export interface Box { x: number; y: number; w: number; h: number } // y is the bottom
+
+/** A moving enemy. Its place depends only on the time since the run began, so it can be learned. */
+export interface Mover extends Box { dx: number; dy: number; period: number; phase: number }
+
+export interface Course {
+  name: string;
+  length: number;
+  pit: number; // fall below this and you're put back
+  ground: readonly (readonly Point[])[]; // stretches solid all the way down, with gaps between
+  boxes: readonly Box[];
+  bouncers: readonly Point[]; // the middle of the bottom
+  movers: readonly Mover[];
+  medals?: { gold: number; silver: number; bronze: number }; // seconds
+}
+
+export const BOUNCER = { half: 0.7, high: 1 };
+
+export const LOOP: Course = {
+  name: 'Playground',
+  length: 320,
+  pit: -14,
+  ground: [
+  [[-30, 0], [45, 0], [60, 4], [70, 4], [85, 0], [100, 0]],
+  [[104, 0], [128, 0]],
+  [[137, 0], [150, 0], [165, 8], [166, 8], [180, 2], [190, 0], [205, 0], [228, 14], [240, 14]],
+  [[240, -6], [250, -6], [264, -4], [280, 0], [350, 0]]
+],
+  boxes: [
+  { x: 34, y: 2.4, w: 6, h: 0.6 },
+  { x: 43, y: 5.4, w: 6, h: 0.6 },
+  { x: 53, y: 8.4, w: 8, h: 0.6 },
+  { x: 66, y: 11.4, w: 12, h: 0.6 },
+  { x: 111, y: 3.2, w: 5, h: 1 },
+  { x: 194, y: 0, w: 2, h: 2.6 },
+  { x: 268, y: 6, w: 8, h: 0.6 },
+  { x: 284, y: 10, w: 8, h: 0.6 }
+],
+  bouncers: [[90, 0], [121, 0], [132.5, -3], [184, 1.2], [300, 0], [306, 0]],
+  movers: []
+};
+
+/** A safe way along the ground and a quicker one through the air. */
+export const STRETCH: Course = {
+  name: 'Test stretch',
+  length: 380,
+  pit: -14,
+  ground: [
+    [[-30, 0], [62, 0]],
+    [[68, 0], [100, 0]],
+    [[107, 0], [125, 5], [130, 5], [145, 0], [150, 0]],
+    [[175, 0], [232, 0], [250, 8], [252, 8]],
+    [[258, -4], [276, -4], [296, 0], [320, 0]],
+    [[335, 0], [410, 0]]
+  ],
+  boxes: [
+    { x: 80, y: 0, w: 2, h: 2.4 },
+    { x: 92, y: 0, w: 2, h: 3 },
+    { x: 122, y: 8.5, w: 3, h: 2.5 }, // under it on foot, or through the slot above
+    { x: 122, y: 16.5, w: 3, h: 30 },
+    { x: 155, y: -1, w: 5, h: 1 },
+    { x: 165, y: -1, w: 5, h: 1 },
+    { x: 196, y: 4, w: 22, h: 8 }, // over the top, or land and run through
+    { x: 325, y: -1, w: 5, h: 1 }
+  ],
+  bouncers: [[72, 0], [303, 0]],
+  movers: [
+    { x: 162, y: 3, w: 1.4, h: 1.4, dx: 0, dy: 3, period: 2.2, phase: 0 },
+    { x: 186, y: 0, w: 1.4, h: 1.2, dx: 5, dy: 0, period: 3, phase: 0.25 },
+    { x: 222, y: 0, w: 1.4, h: 1.2, dx: 5, dy: 0, period: 2.6, phase: 0.6 },
+    { x: 160, y: 13, w: 1.6, h: 1.6, dx: 0, dy: 4, period: 3.2, phase: 0.3 },
+    { x: 262, y: 8, w: 1.6, h: 1.6, dx: 0, dy: 4, period: 2.8, phase: 0 },
+    { x: 280, y: 6, w: 1.6, h: 1.6, dx: 4, dy: 3, period: 3.4, phase: 0.5 },
+    { x: 312, y: 0, w: 1.4, h: 1.2, dx: 4, dy: 0, period: 2.4, phase: 0 }
+  ],
+  medals: { gold: 21, silver: 27, bronze: 36 }
+};
+
+/** The first is the one to begin with */
+export const COURSES: readonly Course[] = [STRETCH, LOOP];
+
+export function moverAt (m: Mover, clock: number): Box {
+  const turn = Math.sin((clock / m.period + m.phase) * Math.PI * 2);
+  return { x: m.x + m.dx * turn, y: m.y + m.dy * turn, w: m.w, h: m.h };
+}
+
+export interface Surface { y: number; slope: number } // slope is in radians, up to the right
+
+export function groundAt (course: Course, x: number): Surface | undefined {
+  for (const piece of course.ground) {
+    for (let i = 1; i < piece.length; i++) {
+      const [x0, y0] = piece[i - 1];
+      const [x1, y1] = piece[i];
+      if (x >= x0 && x < x1) {
+        return { y: y0 + (y1 - y0) * (x - x0) / (x1 - x0), slope: Math.atan2(y1 - y0, x1 - x0) };
+      }
+    }
+  }
+  return undefined;
+}
