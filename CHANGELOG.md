@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Northland has its farm: an inlet and hills, a kūmara patch, sheep and a woolshed to run over. The bush and the beach are still to come
 - The stoat is a stoat now, with your egg in his mouth and a smug look back at you
 - She's a pūkeko now, not a few boxes: she runs, flaps, glides, dives and lands on her face
 - Thieves get off to a faster start, so catching one early takes some skill

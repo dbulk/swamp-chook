@@ -27,6 +27,7 @@ Dave, 30 December 2026:
 - **The bird is the aunt,** and she's rescuing eggs. She nodded off, and they went. She isn't to be called a babysitter. Pūkeko raise chicks as a group. Dave, same day.
 - **She is dignified, and not amused.** Her look starts from the Pūkeko Games bird, as the game's own copy with open wings, in `art/pukeko/`. Dave, December 31.
 - **The stoat is smug.** He carries the egg in his mouth and looks back over his shoulder, and the look drops as he crouches before a dodge. In level 10 he's gone gray in the face and wears her feather. Claude's idea, which sounded right to Dave, December 31. His model is in `art/stoat/`.
+- **The levels look like vintage New Zealand travel posters,** flat shapes in few colors, each level its own. Dave liked painted first, then saw some posters and leaned toward those, December 31. So there's a little painted mist in the distance too. Skies are light, as she is dark. Sheep are drawn in 2D, which is fine with Dave either way.
 - **About 10 levels, set in real New Zealand places,** getting harder all the way: 1 to 3 mostly land, with perhaps a little water in 3, then 4 to 6 mostly water, 7 to 9 big gaps where falling hurts, and 10 the hardest mix of water and gaps. Each is decorated, and has obstacles, to suit its place. See [The journey](#the-journey).
 
 ## Proposed
@@ -117,7 +118,6 @@ What we found out:
 - The rest of the story: who took the eggs, and whether they hatch at the end, which Dave leans towards. Mating and raiding kūmara could be jokes along the way.
 - Which enemies. Claude's list: kāhu (swamp harrier), stoat, eel, magpie, hedgehog, possum, goose. Check what each really does before leaning on it. For the endings: outrunning a stoat, escaping an eel, and catching the kāhu in the air.
 - How a dive powerup teaches the pull as well as the dive. Claude's suggestion: a slam where you hit the ground, and a stronger wave if you pull out just above it, so the best use of the powerup is the expert move.
-- Which way the art goes. There is a pūkeko model already, made for the splash.
 - What's in the way, and what gets bounced on. Sheep are the obvious one.
 - **Levels need to be far more interesting,** and get harder. Dave, same day, after playing the three thieves. Claude's idea is places you'd remember, with one big idea to a level. The river is the first try: rapids, a hollow log, reeds, ducks to bounce off, a great waterfall, a jetty that gives way, rising air over hot mud, and a flood. Dave hasn't played it yet. The stoat's and magpie's levels are still plain.
 - How many levels, and how they're made: by hand, in an editor, or in code.

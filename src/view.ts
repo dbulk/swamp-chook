@@ -2,8 +2,10 @@ import { el, reducedMotion } from '@dbulk/game-shell';
 import { Aunt } from './aunt.ts';
 import { canSkip, HALF, isRipe, onWater, ripeness, skipNear, TALL, type Bird, type Happening } from './bird.ts';
 import { EXPERT } from './expert.ts';
+import { NorthlandScene } from './northland-scene.ts';
 import { Robber } from './robber.ts';
 import { SAMPLE, type Dot, type Run, PERFECT } from './run.ts';
+import type { Scene } from './scene.ts';
 import { crouching, type KindName } from './thief.ts';
 import type { Tuning } from './tuning.ts';
 import { beatAt, BOUNCER, boxesAt, groundAt, lineAt, moverAt, poolAt, STRETCH, ventAt, waterAt, type Course } from './world.ts';
@@ -16,7 +18,10 @@ const FEATHERED: Partial<Record<KindName, readonly [wing: string, body: string, 
   gull: ['#23262b', '#ffffff', '#ffffff'], kahu: ['#5a3d26', '#8a6138', '#5a3d26'], kea: ['#4f6b2c', '#6f8a3a', '#55702f'], falcon: ['#4a3a30', '#c9a77c', '#3d3029']
 };
 
-/** Draws a run in gray boxes, on a canvas that fills its place */
+/** The levels that have their art. The rest are gray boxes. */
+const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene() };
+
+/** Draws a run on a canvas that fills its place */
 export class View {
   readonly canvas = el('canvas', { role: 'img', ariaLabel: 'A swamp hen running through a course of gaps, ledges and moving blocks' });
   private readonly context = this.canvas.getContext('2d') as CanvasRenderingContext2D;
@@ -27,6 +32,7 @@ export class View {
   private birdY = 0;
   private aunt: Aunt | undefined; // or a few boxes, where WebGL isn't to be had
   private robber: Robber | undefined; // the same
+  private scene: { name: string, scene: Scene | undefined } = { name: '', scene: undefined };
   private stride = 0;
   private snap = 0; // time left of the wings snapping open
   private kick = 0;
@@ -46,6 +52,10 @@ export class View {
 
   /** Goes straight to the bird, for a new run */
   settle (run: Run): void {
+    const { name } = run.course;
+    if (this.scene.name !== name) {
+      this.scene = { name, scene: SCENES[name]?.() };
+    }
     this.camera.x = this.birdX = run.bird.x;
     this.birdY = run.bird.y;
     this.camera.y = run.bird.y + 3;
@@ -53,8 +63,10 @@ export class View {
     this.drops = [];
   }
 
-  show (event: Happening, { x, y, vx, off, entry }: Bird): void {
+  show (event: Happening, bird: Bird): void {
+    const { x, y, vx, off, entry } = bird;
     this.aunt?.happen(event);
+    this.scene.scene?.happen?.(event, bird);
     if (event === 'boost' || event === 'mistimed' || event === 'skip') {
       const timed = Math.abs(off) <= PERFECT ? 'Perfect!' : off < 0 ? 'early' : 'late';
       this.word = { text: event === 'skip' && entry === 'glide' ? `Glide! ${timed}` : timed, x, y, age: 0 };
@@ -92,13 +104,22 @@ export class View {
     const sy = (y: number): number => high * 0.55 - (y - camera.y) * scale;
     const left = camera.x - wide / 2 / scale;
     const right = camera.x + wide / 2 / scale;
-    c.fillStyle = '#d9dcdf';
-    c.fillRect(0, 0, wide, high);
-    this.drawGrid(sx, sy, left, right, wide, high);
+    const { scene } = this.scene;
+    if (scene) {
+      const place = { c, sx, sy, scale, left, right, wide, high, camera, time: bird.clock };
+      scene.back(place);
+      scene.land(place, course, boxesAt(course, bird.clock));
+    } else {
+      c.fillStyle = '#d9dcdf';
+      c.fillRect(0, 0, wide, high);
+      this.drawGrid(sx, sy, left, right, wide, high);
+    }
 
     for (const turn of [-course.length, 0, course.length]) { // it wraps, so the ends show each other
       if (turn + course.length + 40 >= left && turn - 40 <= right) {
-        this.drawCourse(run, (x) => sx(x + turn), sy, scale, high);
+        if (!scene) {
+          this.drawCourse(run, (x) => sx(x + turn), sy, scale, high);
+        }
         this.drawTrail(run.lastTrail, 0.35, (x) => sx(x + turn), sy, wide, ratio);
         this.drawTrail(run.trail, 0.8, (x) => sx(x + turn), sy, wide, ratio);
       }
