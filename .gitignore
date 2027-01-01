@@ -3,4 +3,4 @@ node_modules/
 .vscode/
 /playtest/runs/
 /art/reference/
-/art/pukeko/pukeko.args.json
+/art/*/*.args.json

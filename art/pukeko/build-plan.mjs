@@ -257,6 +257,6 @@ const idle = Array.from({ length: 12 }, (_, k) => ({ ...stand, sink: 3 * K * (1 
 // ------------------------------------------------------------------ write
 const plan = { schema: 'layered-plan-v1', frame: { up: '+z', front: '+y', note: '1 unit = 1 m; a pukeko, facing +y' }, joints: {}, segments, dials: {}, palette: PALETTE, rig, clips: { walk, idle } };
 writeFileSync(new URL('pukeko.args.json', import.meta.url), JSON.stringify({ as: 'creature', title: 'The aunt (Swamp Chook)', spec: { plan } }));
-const spots = {}; for (const [n, { at }] of Object.entries(joints)) for (const [S, m] of n.includes('$S') ? [['R', 1], ['L', -1]] : [['', 1]]) spots[n.replace('$S', S)] = [at[0] * m, at[1], at[2]].map((x) => Math.round(x * 1e5) / 1e5);
-writeFileSync(new URL('rig.json', import.meta.url), JSON.stringify({ colors: COLORS, codes, joints: spots }));
+const soles = []; for (const [S, m] of [['R', 1], ['L', -1]]) for (const n of ['toeBase$S', 'toeInEnd$S', 'toeMidEnd$S', 'toeOutEnd$S']) { const { at } = joints[n] ?? toeJoints[n]; soles.push([`toes${S}`, [at[0] * m, at[1], at[2]].map((x) => Math.round(x * 1e5) / 1e5)]); }
+writeFileSync(new URL('rig.json', import.meta.url), JSON.stringify({ ref: 'sk_4doczf2imv', far: '^(arm|fore|hand|thigh|shin|tarsus|toes|toe.*Tip)L$', colors: COLORS, codes, soles }));
 console.log('segments', segments.length);

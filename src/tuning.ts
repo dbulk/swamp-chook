@@ -119,7 +119,8 @@ export const SLIDERS = {
   },
   Look: {
     size: [1.4, 0.6, 4, 0.05, 'how many blocks long she is drawn. What she bumps into stays the same'],
-    bold: [1, 0, 1.5, 0.05, '0 = a real pūkeko, higher = bigger head, eyes, feet and wings']
+    thief: [1.9, 0.6, 4, 0.05, 'the same for the stoat, from his nose to his rump'],
+    bold: [1, 0, 1.5, 0.05, '0 = real proportions, higher = bigger heads, eyes, feet and wings']
   },
   Camera: {
     zoom: [29, 12, 60, 1, 'blocks across the screen'],

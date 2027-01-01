@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The stoat is a stoat now, with your egg in his mouth and a smug look back at you
 - She's a pūkeko now, not a few boxes: she runs, flaps, glides, dives and lands on her face
 - Thieves get off to a faster start, so catching one early takes some skill
 - Ten levels, from Northland to Milford Sound, in plain shapes for now, with geysers, caves, ice, swells, a ferry and ten thieves

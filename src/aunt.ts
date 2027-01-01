@@ -1,6 +1,6 @@
 import { ripeness, type Bird, type Happening } from './bird.ts';
-import { blend, MIDDLE, Model, SPAN, turn, type Pose } from './model.ts';
-import { legAt, OPEN, POSES, type PoseName } from './poses.ts';
+import { blend, MIDDLE, Model, SPAN, type Pose } from './model.ts';
+import { AUNT, auntSizes, legAt, OPEN, POSES, type PoseName } from './poses.ts';
 import type { Tuning } from './tuning.ts';
 import { groundAt, type Course } from './world.ts';
 
@@ -26,7 +26,7 @@ export class Aunt {
   private brief: { name: PoseName, left: number } = { name: 'land', left: 0 }; // a pose held for a moment
 
   constructor () {
-    this.model = new Model();
+    this.model = new Model(AUNT);
   }
 
   happen (event: Happening): void {
@@ -80,19 +80,19 @@ export class Aunt {
     for (const [side, offset] of [['R', 0], ['L', 0.5]] as const) {
       const leg = legAt(this.stride + offset);
       const paddle = Math.sin(bird.time * 9 + offset * Math.PI * 2) * 24 * this.paddling;
-      ['thigh', 'shin', 'tarsus', 'toes'].forEach((bone, i) => turn(shown, bone + side, leg[i] * this.running + (i === 0 || i === 2 ? paddle : 0)));
+      ['thigh', 'shin', 'tarsus', 'toes'].forEach((bone, i) => AUNT.turn(shown, bone + side, leg[i] * this.running + (i === 0 || i === 2 ? paddle : 0)));
     }
-    turn(shown, 'neck1', Math.sin(this.stride * Math.PI * 4) * 3 * this.running);
+    AUNT.turn(shown, 'neck1', Math.sin(this.stride * Math.PI * 4) * 3 * this.running);
     const beat = bird.time * 34;
-    turn(shown, 'arm', -Math.sin(beat - 0.5) * 9 * this.flapping, -Math.sin(beat) * 52 * this.flapping);
-    turn(shown, 'fore', 0, Math.cos(beat) * 9 * this.flapping);
-    turn(shown, 'hand', 0, Math.cos(beat) * 20 * this.flapping, (Math.sin(beat) - 1) * 8 * this.flapping);
-    turn(shown, 'hand', 0, ripeness(bird, tuning) ** 2 * Math.sin(bird.time * 130) * 14); // the sign that it's time to pull up
+    AUNT.turn(shown, 'arm', -Math.sin(beat - 0.5) * 9 * this.flapping, -Math.sin(beat) * 52 * this.flapping);
+    AUNT.turn(shown, 'fore', 0, Math.cos(beat) * 9 * this.flapping);
+    AUNT.turn(shown, 'hand', 0, Math.cos(beat) * 20 * this.flapping, (Math.sin(beat) - 1) * 8 * this.flapping);
+    AUNT.turn(shown, 'hand', 0, ripeness(bird, tuning) ** 2 * Math.sin(bird.time * 130) * 14); // the sign that it's time to pull up
 
     const tilt = mode === 'fly' ? bird.angle : mode === 'ground' ? bird.slope * bird.facing : between(vy * 0.02, -0.4, 0.4);
     this.tilt += (tilt - this.tilt) * ease(30, elapsed);
     const size = SPAN * metre * scale;
-    const picture = this.model.draw(shown, between(Math.ceil(size / 32) * 32, 64, 1024), { open: this.open, bold: tuning.bold, planted: this.planted, tint });
+    const picture = this.model.draw(shown, between(Math.ceil(size / 32) * 32, 64, 1024), { sizes: auntSizes(tuning.bold, this.open), planted: this.planted, tint });
     const pivot = (mode === 'ground' ? 0 : PIVOT) * metre * scale;
     c.save();
     c.translate(x, y - pivot);
