@@ -117,6 +117,10 @@ export const SLIDERS = {
     surf: [24, 0, 80, 1, 'how hard the front of a swell pushes a paddling bird'],
     flapHeight: [1.1, 0, 5, 0.05, 'the feeble flap out of the water']
   },
+  Look: {
+    size: [1.4, 0.6, 4, 0.05, 'how many blocks long she is drawn. What she bumps into stays the same'],
+    bold: [1, 0, 1.5, 0.05, '0 = a real pūkeko, higher = bigger head, eyes, feet and wings']
+  },
   Camera: {
     zoom: [29, 12, 60, 1, 'blocks across the screen'],
     zoomSpeed: [0.6, 0, 2, 0.05, 'how much speed zooms it out'],

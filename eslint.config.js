@@ -14,5 +14,9 @@ export default defineConfig(
       '@stylistic/quotes': ['error', 'single'],
       '@stylistic/space-before-function-paren': ['error', 'always']
     }
+  },
+  {
+    files: ['art/**/*.js', 'art/**/*.mjs'],
+    languageOptions: { globals: { console: 'readonly', document: 'readonly', location: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', window: 'readonly' } }
   }
 );

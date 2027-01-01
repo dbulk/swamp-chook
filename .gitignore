@@ -2,3 +2,5 @@ node_modules/
 /dist/
 .vscode/
 /playtest/runs/
+/art/reference/
+/art/pukeko/pukeko.args.json
