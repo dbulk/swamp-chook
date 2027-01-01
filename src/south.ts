@@ -89,7 +89,7 @@ export const FRANZ: Course = {
   movers: [],
   chase: {
     kind: 'kea',
-    speed: 16.4, lead: 120, leadFor: 25,
+    speed: 16, lead: 120, leadFor: 25,
     den: 845,
     plays: [80, 196, 412, 590, 744],
     forks: [
@@ -138,7 +138,7 @@ export const AORAKI: Course = {
   movers: [],
   chase: {
     kind: 'falcon',
-    speed: 16.5,
+    speed: 16,
     den: 850,
     line: CLIMB,
     forks: [{ from: 222, to: 284, ways: [38, 42.5, 47] }]
@@ -173,7 +173,7 @@ export const MILFORD: Course = {
   movers: [],
   chase: {
     kind: 'old stoat',
-    speed: 13.7,
+    speed: 13.1,
     lead: 45,
     den: 845,
     forks: [

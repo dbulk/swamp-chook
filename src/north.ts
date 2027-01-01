@@ -64,7 +64,7 @@ export const WAITOMO: Course = {
   dark: [[105, 220, 0.35], [220, 340, 0.55], [340, 400, 0.7], [400, 730, 0.5], [730, 775, 0.25]],
   chase: {
     kind: 'possum',
-    speed: 11, lead: 120, leadFor: 25,
+    speed: 10.8, lead: 120, leadFor: 25,
     den: 840,
     forks: [
       { from: 252, to: 311, ways: [UNDER, UNDER + 5] },
@@ -167,7 +167,7 @@ export const TAUPO: Course = {
   movers: [],
   chase: {
     kind: 'rat',
-    speed: 10.7, lead: 120, leadFor: 25,
+    speed: 11.2, lead: 120, leadFor: 25,
     den: 848,
     forks: [{ from: 238, to: 298, ways: [0, 4] }, { from: 352, to: 396, ways: [0, 4.5] }]
   }

@@ -42,7 +42,7 @@ export const NORTHLAND: Course = {
   movers: [],
   chase: {
     kind: 'stoat',
-    speed: 11.2, lead: 140, leadFor: 25,
+    speed: 11.5, lead: 140, leadFor: 25,
     den: 840,
     forks: [
       { from: 342, to: 428, ways: [LOW, LOW + 4.5, LOW + 9, LOW + 13.5] },

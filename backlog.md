@@ -24,7 +24,6 @@ What to do next on Swamp Chook, in order. This is the game's only task list unti
 
 ## Small things
 
-- Every level's thief speed was worked out with simulated players who never jumped what was in their way, which is fixed now. Run `npm run difficulty` again and set the speeds from it. Waitomo is already set by the fixed ones
 - `screenshot.webp` is a gray box. Take a new cover once there's art
 - The start screen has no logo or backdrop of its own yet
 - A gamepad hasn't been tried
