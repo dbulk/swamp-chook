@@ -1,0 +1,257 @@
+import type { Bird, Happening } from './bird.ts';
+import type { Box, Course } from './world.ts';
+
+/** Where the camera is, for what's drawn in a level */
+export interface Place {
+  c: CanvasRenderingContext2D;
+  sx: (x: number) => number;
+  sy: (y: number) => number;
+  scale: number; // pixels in a block
+  left: number; // in blocks, what's in view
+  right: number;
+  wide: number; // in pixels
+  high: number;
+  camera: { x: number, y: number };
+  time: number; // on the clock that moves things
+}
+
+/** How a level looks. Without one, it's gray boxes. */
+export interface Scene {
+  back: (place: Place) => void; // everything behind the course
+  land: (place: Place, course: Course, boxes: readonly Box[]) => void;
+  happen?: (event: Happening, bird: Bird) => void;
+}
+
+type Paint = (c: CanvasRenderingContext2D, wide: number, high: number) => void;
+type Color = string;
+const SIZE = 1000; // pixels high that layers are painted at, whatever the screen's
+const TILE = 2.6; // how many times as wide as that, before they repeat
+
+export interface Layer {
+  paint: Paint; // on a picture that's `high` tall, and repeats across
+  far: number; // how much it moves with the camera: 0 for the sky, 1 for the ground
+  top: number; // where it starts, as a share of the screen's height
+  high: number;
+  below?: Color; // under it, down to the bottom
+}
+
+/** Layers of distance, each painted once and then slid along */
+export class Backdrop {
+  private readonly painted: { layer: Layer, tile: HTMLCanvasElement }[];
+
+  constructor (layers: readonly Layer[]) {
+    this.painted = layers.map(layer => {
+      const tile = document.createElement('canvas');
+      tile.width = SIZE * TILE;
+      tile.height = Math.ceil(SIZE * layer.high);
+      const c = tile.getContext('2d') as CanvasRenderingContext2D;
+      layer.paint(c, tile.width, tile.height);
+      return { layer, tile };
+    });
+  }
+
+  /** @param share how much of it shows, as one gives way to another */
+  draw ({ c, wide, high, camera, scale }: Place, share = 1): void {
+    if (share <= 0) {
+      return;
+    }
+    const across = Math.round(high * TILE);
+    c.globalAlpha = share;
+    for (const { layer: { far, top, high: tall, below }, tile } of this.painted) {
+      const y = Math.round(high * top + Math.max(-0.3, Math.min(0.3, camera.y * scale / high * far * 0.3)) * high);
+      const start = -Math.round(((camera.x * scale * far) % across + across) % across);
+      for (let x = start; x < wide; x += across) {
+        c.drawImage(tile, x, y, across, tall * high);
+      }
+      if (below !== undefined && y + tall * high < high) {
+        c.fillStyle = below;
+        c.fillRect(0, y + tall * high - 1, wide, high);
+      }
+    }
+    c.globalAlpha = 1;
+  }
+}
+
+/** Draws something so that what's cut off at one end of a layer goes on at the other */
+export function around (c: CanvasRenderingContext2D, draw: () => void): void {
+  for (const turn of [-1, 0, 1]) {
+    c.save();
+    c.translate(turn * c.canvas.width, 0);
+    draw();
+    c.restore();
+  }
+}
+
+/** A hill with the sun on its left
+ * @param skew from -1 to 1, how much longer its right side is than its left */
+export function hill (c: CanvasRenderingContext2D, x: number, foot: number, wide: number, tall: number, light: Color, dark: Color, skew = 0): void {
+  around(c, () => {
+    const at = (t: number): [number, number] => [x + t * wide * (1 + Math.sign(t) * skew), foot - tall * (0.5 + 0.5 * Math.cos(Math.PI * t)) ** 0.9];
+    c.fillStyle = light;
+    c.beginPath();
+    for (let t = -1; t <= 1.001; t += 0.05) {
+      c.lineTo(...at(Math.min(1, t)));
+    }
+    c.fill();
+    const lean = 0.12 + skew * 0.12;
+    c.fillStyle = dark;
+    c.beginPath();
+    c.moveTo(x, foot - tall);
+    c.bezierCurveTo(x + wide * 0.02, foot - tall * 0.72, x + wide * (lean + 0.2), foot - tall * 0.62, x + wide * lean, foot - tall * 0.34);
+    c.quadraticCurveTo(x + wide * (lean - 0.06), foot - tall * 0.16, x + wide * (lean + 0.14), foot);
+    for (let t = 1; t >= -0.001; t -= 0.05) {
+      c.lineTo(...at(Math.max(0, t)));
+    }
+    c.fill();
+  });
+}
+
+/** Bush seen from far off: a row of rounded tops */
+export function bush (c: CanvasRenderingContext2D, x: number, foot: number, wide: number, tall: number, color: Color, random: () => number): void {
+  const tops = Array.from({ length: Math.ceil(wide / (tall * 0.45)) }, () => tall * (0.38 + random() * 0.3));
+  around(c, () => {
+    c.fillStyle = color;
+    c.beginPath();
+    tops.forEach((top, i) => {
+      const at = i * tall * 0.45;
+      const r = top * Math.min(1, 0.5 + 2 * Math.min(at, wide - at) / wide);
+      c.moveTo(x + at + r, foot - r * 0.7);
+      c.ellipse(x + at, foot - r * 0.7, r, r, 0, 0, Math.PI * 2);
+    });
+    c.fill();
+  });
+}
+
+/** A round-topped tree, lit from the left */
+export function tree (c: CanvasRenderingContext2D, x: number, foot: number, tall: number, [light, mid, dark, trunk]: readonly [Color, Color, Color, Color]): void {
+  around(c, () => {
+    c.fillStyle = trunk;
+    c.fillRect(x - tall * 0.03, foot - tall * 0.45, tall * 0.06, tall * 0.45);
+    const blobs: readonly [number, number, number][] = [[-0.22, 0.5, 0.2], [0.2, 0.48, 0.21], [0, 0.66, 0.28], [-0.1, 0.44, 0.17], [0.13, 0.75, 0.19]];
+    for (const [color, dx, dy, grow] of [[dark, 0.03, -0.03, 1], [mid, -0.02, 0.02, 0.88], [light, -0.075, 0.075, 0.5]] as const) {
+      c.fillStyle = color;
+      c.beginPath();
+      for (const [bx, by, r] of blobs) {
+        c.moveTo(x + (bx + dx + r * grow) * tall, foot - (by + dy) * tall);
+        c.arc(x + (bx + dx) * tall, foot - (by + dy) * tall, r * grow * tall, 0, Math.PI * 2);
+      }
+      c.fill();
+    }
+  });
+}
+
+/** A cabbage tree: bare trunks that fork, each with a ball of long leaves */
+export function cabbageTree (c: CanvasRenderingContext2D, x: number, foot: number, tall: number, leaves: Color, shine: Color, trunk: Color): void {
+  around(c, () => {
+    const heads: readonly [number, number, number][] = [[-0.2, 0.66, 0.19], [0.17, 0.72, 0.19], [-0.01, 0.86, 0.21]];
+    c.strokeStyle = trunk;
+    c.lineCap = 'round';
+    for (const [dx, up] of heads) {
+      c.lineWidth = tall * 0.045;
+      c.beginPath();
+      c.moveTo(x, foot);
+      c.lineTo(x, foot - tall * 0.38);
+      c.quadraticCurveTo(x + dx * tall * 0.3, foot - tall * 0.5, x + dx * tall, foot - up * tall);
+      c.stroke();
+    }
+    for (const [dx, up, r] of heads) {
+      for (const [color, from, to, size] of [[leaves, 0, 17, 1], [shine, 7, 13, 0.85]] as const) {
+        c.fillStyle = color;
+        c.beginPath();
+        for (let i = from; i < to; i++) {
+          const way = -0.45 * Math.PI + i / 17 * Math.PI * 2;
+          const [px, py] = [x + dx * tall, foot - up * tall];
+          const [ex, ey] = [px + Math.cos(way) * r * size * tall, py + Math.sin(way) * r * size * tall + Math.abs(Math.cos(way)) * r * 0.25 * tall];
+          const [nx, ny] = [-Math.sin(way) * r * 0.13 * tall, Math.cos(way) * r * 0.13 * tall];
+          c.moveTo(px + nx, py + ny);
+          c.quadraticCurveTo((px + ex) / 2 + nx, (py + ey) / 2 + ny - r * 0.12 * tall, ex, ey);
+          c.quadraticCurveTo((px + ex) / 2 - nx, (py + ey) / 2 - ny, px - nx, py - ny);
+        }
+        c.fill();
+      }
+    }
+  });
+}
+
+/** Mist that gathers toward the bottom of a layer */
+export function mist (c: CanvasRenderingContext2D, wide: number, from: number, to: number, [r, g, b]: readonly [number, number, number], most: number): void {
+  const fade = c.createLinearGradient(0, from, 0, to);
+  fade.addColorStop(0, `rgb(${r} ${g} ${b} / 0)`);
+  fade.addColorStop(1, `rgb(${r} ${g} ${b} / ${most})`);
+  c.save();
+  c.globalCompositeOperation = 'source-atop';
+  c.fillStyle = fade;
+  c.fillRect(0, from, wide, to - from);
+  c.restore();
+}
+
+/** A frond that arches out from (x, y), and droops */
+function frond (c: CanvasRenderingContext2D, x: number, y: number, way: number, long: number): void {
+  const [dx, rise] = [Math.cos(way) * long, Math.sin(way) * long];
+  const at = (t: number): [number, number] => [x + dx * t, y - rise * t * 1.5 + long * 0.75 * t * t];
+  c.moveTo(x, y);
+  for (let i = 1; i <= 9; i++) { // its leaflets, like teeth along the top, then back along the bottom
+    const [px, py] = at(i / 9);
+    const size = long * 0.17 * Math.sin(Math.PI * Math.min(1, i / 9 * 0.85 + 0.15));
+    c.lineTo(px - dx * 0.05, py - size);
+    c.lineTo(px, py);
+  }
+  for (let i = 9; i >= 1; i--) {
+    const [px, py] = at(i / 9);
+    const size = long * 0.17 * Math.sin(Math.PI * Math.min(1, i / 9 * 0.85 + 0.15));
+    c.lineTo(px, py + size * 0.9);
+    c.lineTo(px - dx * 0.07, py);
+  }
+}
+
+/** The crown of a tree fern, or a fern on the ground with only the fronds that go up */
+export function fern (c: CanvasRenderingContext2D, x: number, y: number, long: number, back: Color, front: Color, low = false): void {
+  for (const [color, ways] of [[back, [0.15, 0.85, 1.35, 1.8, 2.3, 3]], [front, [0.45, 1.1, 2.05, 2.7]]] as const) {
+    c.fillStyle = color;
+    c.beginPath();
+    for (const way of ways) {
+      frond(c, x, y, low ? 0.5 + way * 0.68 : way, long * (0.85 + 0.15 * Math.sin(way * 9)));
+    }
+    c.fill();
+  }
+}
+
+/** A tree fern */
+export function ponga (c: CanvasRenderingContext2D, x: number, foot: number, tall: number, back: Color, front: Color, trunk: Color): void {
+  c.fillStyle = trunk;
+  c.beginPath();
+  c.moveTo(x - tall * 0.045, foot);
+  c.quadraticCurveTo(x - tall * 0.02, foot - tall * 0.5, x - tall * 0.025, foot - tall);
+  c.lineTo(x + tall * 0.025, foot - tall);
+  c.quadraticCurveTo(x + tall * 0.03, foot - tall * 0.5, x + tall * 0.05, foot);
+  c.fill();
+  fern(c, x, foot - tall, tall * 0.62, back, front);
+}
+
+/** A kauri's trunk, straight up with hardly a taper, and its bark coming off in flakes */
+export function kauri (c: CanvasRenderingContext2D, x: number, foot: number, top: number, wide: number, [light, mid, dark]: readonly [Color, Color, Color]): void {
+  const side = (way: number, share: number): void => {
+    c.lineTo(x + way * wide * 0.56 * share, foot);
+    c.quadraticCurveTo(x + way * wide * 0.5 * share, foot - wide * 0.5, x + way * wide * 0.48 * share, foot - wide * 1.2);
+    c.lineTo(x + way * wide * 0.44 * share, top);
+  };
+  const half = (from: number, to: number, color: Color): void => {
+    c.fillStyle = color;
+    c.beginPath();
+    side(from, 1);
+    c.lineTo(x + to * wide * 0.44, top);
+    c.lineTo(x + to * wide * 0.48, foot - wide * 1.2);
+    c.quadraticCurveTo(x + to * wide * 0.5, foot - wide * 0.5, x + to * wide * 0.56, foot);
+    c.fill();
+  };
+  half(-1, 1, mid);
+  half(1, 0.3, dark);
+  half(-1, -0.62, light);
+  for (let i = 0, y = foot - wide * 0.7; y > top + wide * 0.2; i++, y -= wide * 0.37) {
+    const chance = Math.abs(Math.sin(i * 91.7 + x * 0.013) * 9173) % 1;
+    c.fillStyle = i % 2 ? light : dark;
+    c.beginPath();
+    c.ellipse(x + (chance - 0.5) * wide * 0.6, y, wide * (0.05 + chance * 0.07), wide * 0.03, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+}
