@@ -1,0 +1,245 @@
+import { brambles, duck, ends, fence, flat, pads, rocks, slabs } from './pieces.ts';
+import type { Box, Course, Vent } from './world.ts';
+
+/** Under a low roof, where shallow swoops pay. `levels/02-waitomo.md` has the thinking behind it. */
+export const WAITOMO: Course = {
+  name: 'Waitomo Caves',
+  length: 900,
+  pit: -42,
+  ground: [
+    [[-30, 0], [100, 0], [150, -4], [405, -4]],
+    flat(405, 670, -28),
+    flat(678, 712, -28),
+    flat(720, 930, -28)
+  ],
+  roofs: [
+    [[90, 20], [130, 7], [160, 6], [340, 6], [352, 1], [392, 1], [400, 10], [510, 10]],
+    [[510, -19], [530, -18], [550, -20], [575, -18], [600, -20], [625, -18], [650, -19], [730, -19], [765, -21]]
+  ],
+  boxes: [
+    ...ends(840),
+    { x: 88, y: 20, w: 2, h: 200 }, // the cliff over the way in
+    { x: 60, y: 0, w: 2, h: 1.8 },
+    { x: 160, y: -4, w: 1.5, h: 1.8 }, { x: 195, y: -4, w: 1.5, h: 1.8 },
+    ...[230, 272, 314].map((x): Box => ({ x, y: 1, w: 2, h: 6, soft: true })),
+    { x: 510, y: -19, w: 2, h: 60 }, // the far wall, over its arch
+    { x: 690, y: -23, w: 2, h: 5, soft: true },
+    { x: 765, y: -22, w: 10, h: 120 },
+    ...slabs(-23.5, [790, 804], [812, 828])
+  ],
+  spikes: [],
+  bouncers: [[38, 0], [783, -28]],
+  movers: [],
+  dark: [[105, 220, 0.35], [220, 340, 0.55], [340, 400, 0.7], [400, 730, 0.5], [730, 775, 0.25]],
+  chase: {
+    kind: 'possum',
+    speed: 12.8,
+    den: 840,
+    forks: [
+      { from: 222, to: 336, ways: [-4, 1.5] },
+      { from: 655, to: 728, ways: [-28, -22.5] },
+      { from: 788, to: 830, ways: [-28, -23.5] }
+    ]
+  }
+};
+
+const geyser = (x: number, y: number, phase: number): Vent => ({ x: x - 2, y, w: 4, h: 18, press: true, beat: { period: 4, on: 1.6, phase } });
+const bubble = (x: number, phase: number): Vent => ({ x: x - 1.5, y: -2, w: 3, h: 7, reach: 3, beat: { period: 2, on: 0.8, phase } });
+
+/** Geysers on a beat to ride, and a first taste of skipping. `levels/03-rotorua.md` */
+export const ROTORUA: Course = {
+  name: 'Rotorua',
+  length: 900,
+  pit: -10,
+  ground: [
+    [[-30, 0], [195, 0], [235, 10], [241, 10], [285, 0], [292, 0]],
+    flat(314, 336),
+    flat(358, 392),
+    flat(406, 418),
+    [[438, 0], [455, 0], [500, 12], [506, 12], [545, 2], [591, 2]],
+    flat(599, 631, 2),
+    flat(639, 671, 2),
+    flat(679, 711, 2),
+    [[719, 2], [745, 2], [800, 17], [930, 17]]
+  ],
+  pools: [{ x: 392, w: 14, y: -0.1 }, { x: 418, w: 20, y: -0.1 }],
+  boxes: [
+    ...ends(840),
+    fence(60, 0),
+    ...slabs(13, [214, 236], [244, 268]),
+    ...pads(0, 0.5, 4, 294, 301, 308, 338, 345, 352),
+    ...pads(2, 0.5, 3, 593.5, 633.5, 673.5, 713.5),
+    ...slabs(4.5, [290, 304], [312, 326], [334, 348]),
+    ...slabs(9, [300, 318], [326, 342]),
+    ...slabs(9.2, [583, 603], [623, 643], [663, 683], [703, 723])
+  ],
+  spikes: [...brambles(0, 372), ...brambles(2, 560)],
+  vents: [
+    geyser(150, 0, 9.7), geyser(166, 0, 10.77), geyser(182, 0, 11.83),
+    bubble(299.5, 0), bubble(343.5, 1),
+    geyser(450, 0, 1),
+    ...[575, 615, 655, 695, 735].map((x, i) => geyser(x, 2, 2 + i * 1.82)),
+    geyser(760, 5, 3)
+  ],
+  bouncers: [],
+  movers: [],
+  chase: {
+    kind: 'hedgehog',
+    speed: 14.55,
+    den: 840,
+    forks: [
+      { from: 207, to: 268, ways: [0, 13] },
+      { from: 290, to: 356, ways: [0, 4.5, 9] },
+      { from: 580, to: 724, ways: [2, 9.2] }
+    ]
+  }
+};
+
+const buoys = (...at: number[]): [number, number][] => at.map((x) => [x, -0.8]);
+
+/** Skipping pays most on the smooth water. `levels/04-taupo.md` */
+export const TAUPO: Course = {
+  name: 'Lake Taupō',
+  length: 910,
+  pit: -14,
+  ground: [
+    flat(-30, 70),
+    [[110, 0], [122, 5], [128, 5], [140, 0]],
+    flat(200, 220),
+    flat(300, 324),
+    flat(414, 456),
+    [[606, 0], [626, 8], [632, 8], [652, 0]],
+    flat(717, 737),
+    flat(802, 818),
+    flat(838, 940)
+  ],
+  pools: [
+    { x: 70, w: 40, y: -0.1 },
+    { x: 140, w: 60, y: -0.1, glass: true },
+    { x: 220, w: 80, y: -0.1, glass: true },
+    { x: 324, w: 90, y: -0.1 },
+    { x: 456, w: 150, y: -0.1, glass: true },
+    { x: 652, w: 35, y: -0.1 }, { x: 687, w: 30, y: -0.1, glass: true },
+    { x: 737, w: 35, y: -0.1 }, { x: 772, w: 30, y: -0.1, glass: true },
+    { x: 818, w: 20, y: -0.1, flow: 3 }
+  ],
+  boxes: [
+    ...ends(848),
+    { x: 54, y: 3.4, w: 24, h: 0.8 }, // the boatshed
+    { x: 240, y: 3.4, w: 58, h: 0.6 }, // the jetty
+    ...pads(0.3, 0.5, 5, 340, 352, 378, 396),
+    ...slabs(4.5, [356, 368], [380, 394]),
+    ...pads(0.3, 0.5, 4, 826)
+  ],
+  ducks: [duck(346, 2, 0), duck(372, 3, 0.4), duck(404, 2, 0.7), duck(668, 2.5, 0.2), duck(754, 2.5, 0.5)],
+  bouncers: buoys(94, 166, 190, 246, 272, 292, 334, 362, 388, 408, 482, 508, 534, 560, 586, 678, 706, 763, 790),
+  movers: [],
+  chase: {
+    kind: 'rat',
+    speed: 13.25,
+    den: 848,
+    forks: [{ from: 238, to: 298, ways: [0, 4] }, { from: 352, to: 396, ways: [0, 4.5] }]
+  }
+};
+
+const LAKE = -0.1;
+const SPA = -6;
+const GORGE = -30;
+const DAM = -36;
+const END = -42;
+/** The river carries you, and a skip keeps the speed of the water it touched. `levels/05-waikato.md` */
+export const WAIKATO: Course = {
+  name: 'Waikato River',
+  length: 905,
+  pit: -60,
+  ground: [
+    flat(-30, 55),
+    flat(125, 150, SPA),
+    flat(158, 180, SPA),
+    flat(235, 265, SPA),
+    [[400, GORGE], [412, GORGE], [426, GORGE + 5], [432, GORGE + 5], [446, GORGE], [480, GORGE]],
+    flat(590, 660, GORGE),
+    flat(800, 935, END)
+  ],
+  pools: [
+    { x: 55, w: 35, y: LAKE, flow: 2 },
+    { x: 90, w: 35, y: SPA - 0.1, flow: 6 },
+    { x: 150, w: 8, y: SPA - 0.1 },
+    { x: 180, w: 22, y: SPA - 0.1, flow: 5 }, { x: 202, w: 7, y: SPA - 0.1, flow: -1 }, { x: 209, w: 26, y: SPA - 0.1, flow: 6 },
+    { x: 265, w: 20, y: SPA - 0.1, flow: 8 }, { x: 285, w: 20, y: SPA - 0.1, flow: 12 }, { x: 305, w: 20, y: SPA - 0.1, flow: 16 },
+    { x: 325, w: 30, y: GORGE - 0.1, flow: 10 }, { x: 355, w: 45, y: GORGE - 0.1, flow: 6 },
+    { x: 480, w: 35, y: GORGE - 0.1, flow: 9 }, { x: 515, w: 7, y: GORGE - 0.1, flow: -1 }, { x: 522, w: 35, y: GORGE - 0.1, flow: 9 },
+    { x: 557, w: 7, y: GORGE - 0.1, flow: -1 }, { x: 564, w: 26, y: GORGE - 0.1, flow: 9 },
+    { x: 660, w: 20, y: GORGE - 0.1, flow: 9 },
+    { x: 680, w: 32, y: DAM - 0.1, flow: 12 }, { x: 712, w: 8, y: DAM - 0.1, flow: -1 }, { x: 720, w: 32, y: DAM - 0.1, flow: 12 },
+    { x: 752, w: 8, y: DAM - 0.1, flow: -1 }, { x: 760, w: 40, y: DAM - 0.1, flow: 12 }
+  ],
+  boxes: [
+    ...ends(845),
+    ...slabs(4.5, [80, 104]), // the gate bridge
+    ...rocks(SPA, 3, 199),
+    ...slabs(SPA + 3, [272, 288]), ...slabs(SPA + 5, [296, 322]), // a ledge, then the footbridge
+    ...slabs(GORGE + 9, [436, 450], [458, 474]),
+    ...pads(GORGE + 4, 0.22, 4.4, ...Array.from({ length: 16 }, (_, i) => 484 + i * 5)), // the wharf
+    ...slabs(GORGE + 9, [496, 510], [522, 538], [548, 564]),
+    { x: 612, y: GORGE + 3, w: 28, h: 0.8 }, // the roof of the hollow log
+    ...rocks(DAM, 3, 709, 749),
+    ...slabs(DAM + 5, [724, 738], [764, 778])
+  ],
+  spikes: [...brambles(SPA, 142), ...brambles(GORGE, 418, 600), ...brambles(END, 820)],
+  lifts: [{ x: 337, y: GORGE, w: 14, h: 22, up: 16 }, { x: 452, y: GORGE, w: 12, h: 14, up: 14 }],
+  covers: [{ x: 165, y: SPA, w: 15, h: 2.6, of: 'reeds' }, { x: 612, y: GORGE, w: 28, h: 3.8, of: 'log' }],
+  ducks: [duck(190, SPA + 2, 0), duck(222, SPA + 3, 0.5)],
+  bouncers: [[40, 0]],
+  movers: [],
+  chase: {
+    kind: 'catfish',
+    speed: 16.3,
+    den: 845,
+    forks: [
+      { from: 78, to: 104, ways: [0, 4.5] },
+      { from: 434, to: 474, ways: [GORGE, GORGE + 9] },
+      { from: 484, to: 564, ways: [GORGE, GORGE + 4, GORGE + 9] },
+      { from: 722, to: 778, ways: [DAM, DAM + 5] }
+    ]
+  }
+};
+
+const ferry = { speed: 4, until: 55 };
+/** The sea moves, and a ferry crosses it. `levels/06-cook-strait.md` */
+export const STRAIT: Course = {
+  name: 'Cook Strait',
+  length: 910,
+  pit: -14,
+  ground: [
+    flat(-30, 70),
+    [[130, 0], [180, 5], [200, 5]],
+    flat(700, 715),
+    flat(775, 790),
+    flat(830, 940)
+  ],
+  pools: [
+    { x: 70, w: 60, y: -0.1 },
+    { x: 200, w: 130, y: -0.1, swell: { high: 1.2, long: 36, speed: 11 } },
+    { x: 330, w: 230, y: -0.1, swell: { high: 0.7, long: 36, speed: 11 } },
+    { x: 560, w: 140, y: -0.1, swell: { high: 1.8, long: 36, speed: 11 } },
+    { x: 715, w: 60, y: -0.1, flow: 3, swell: { high: 1, long: 60, speed: -6 } },
+    { x: 790, w: 40, y: -0.1 }
+  ],
+  boxes: [
+    ...ends(850),
+    { x: 262, y: -1.6, w: 8, h: 1.9, travels: ferry }, // the stern step
+    { x: 270, y: -1.6, w: 56, h: 2.4, travels: ferry }, // the car deck
+    { x: 284, y: 4.4, w: 36, h: 0.6, travels: ferry }, // the top deck
+    { x: 274, y: 2.6, w: 4, h: 0.5, travels: ferry } // and the way up to it
+  ],
+  spikes: brambles(0, 148),
+  lifts: [
+    { x: 205, y: 6, w: 195, h: 80, up: 0, along: -9 },
+    { x: 400, y: 6, w: 200, h: 80, up: 0, along: 4 },
+    { x: 600, y: 6, w: 95, h: 80, up: 0, along: -9 }
+  ],
+  bouncers: [[116, -0.8]],
+  movers: [],
+  chase: { kind: 'gull', speed: 13.3, den: 850, forks: [{ from: 330, to: 560, ways: [0, 5] }] }
+};

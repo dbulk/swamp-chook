@@ -3,7 +3,7 @@ import { defaults } from '../src/tuning.ts';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { unpack, type Recording } from '../src/recorder.ts';
 import { COURSES, STRETCH } from '../src/world.ts';
-import { mean, Measure, median, timing } from './measure.ts';
+import { mean, Measure, median, newBird, timing } from './measure.ts';
 
 const folder = new URL(`./${process.argv[2] ?? 'runs'}/`, import.meta.url);
 const files = existsSync(folder) ? readdirSync(folder).filter(f => f.endsWith('.json')).sort() : [];
@@ -14,7 +14,7 @@ for (const file of files) {
   if (!course) {
     continue;
   }
-  const b = { ...run.start };
+  const b = { ...newBird(), ...run.start };
   const m = new Measure();
   for (const [keys, steps] of run.inputs) {
     const input = unpack(keys);

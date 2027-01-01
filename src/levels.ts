@@ -1,3 +1,6 @@
+import { ROTORUA, STRAIT, TAUPO, WAIKATO, WAITOMO } from './north.ts';
+import { NORTHLAND } from './northland.ts';
+import { AORAKI, FRANZ, MILFORD, PUNAKAIKI } from './south.ts';
 import type { Box, Course, Mover, Point } from './world.ts';
 
 const slabs = (y: number, ...spans: [from: number, to: number][]): Box[] => spans.map(([from, to]) => ({ x: from, y: y - 0.6, w: to - from, h: 0.6 }));
@@ -187,5 +190,5 @@ export const MAGPIE: Course = {
   }
 };
 
-/** From the easiest to the hardest */
-export const CHASES: readonly Course[] = [STOAT, RIVER, MAGPIE];
+/** The ten levels, in order, then the first tries at a chase */
+export const CHASES: readonly Course[] = [NORTHLAND, WAITOMO, ROTORUA, TAUPO, WAIKATO, STRAIT, PUNAKAIKI, FRANZ, AORAKI, MILFORD, STOAT, RIVER, MAGPIE];

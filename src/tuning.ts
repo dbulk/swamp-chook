@@ -61,6 +61,17 @@ export const SLIDERS = {
     boostSoft: [0.035, 0.005, 0.3, 0.005, 'this far off, early or late, gets half the boost. Nearer gets much more'],
     pullTime: [1.2, 0.05, 2, 0.01, 'how long one press of up pulls for']
   },
+  Ice: {
+    iceDrag: [3, 0, 40, 0.1, 'how fast speed above the top is lost'],
+    iceFriction: [3, 0, 100, 0.5, 'slowing down with nothing held'],
+    iceSkid: [25, 5, 200, 1, 'slowing down when turning back']
+  },
+  Geysers: {
+    ventPress: [0.25, 0, 1, 0.01, 'how long before reaching one a press still counts'],
+    ventBoost: [8, 0, 30, 0.5, 'speed from riding one just as it goes off'],
+    ventSoft: [0.15, 0.01, 1, 0.01, 'this long after that, you get half of it'],
+    ventHop: [3, 0, 10, 0.1, 'how high it knocks you without a press']
+  },
   Landing: {
     hardLanding: [11, 1, 40, 0.5, 'hitting harder than this after flying is sloppy'],
     cleanMeter: [1, 0, 1, 0.05, 'run-up you have back after a clean landing. With 1 you can take off again at once'],
@@ -85,17 +96,25 @@ export const SLIDERS = {
   Water: {
     skimSpeed: [8, 1, 20, 0.1, 'slower than this and it settles into a paddle'],
     skimDrag: [0.8, 0, 4, 0.05, 'how quickly a skim runs out'],
-    skipWindow: [0.07, 0.01, 0.3, 0.005, 'how far either side of touching down a press still skips'],
+    skipWindow: [0.1, 0.01, 0.3, 0.005, 'how far either side of touching down a press still skips'],
+    skipSoft: [0.025, 0.005, 0.3, 0.005, 'this far off, early or late, is halfway between the best skip and the worst'],
     skipRest: [0.25, 0, 1, 0.01, 'presses closer together than this are mashing, and do nothing'],
     skipHeight: [1.2, 0.2, 5, 0.05, 'a skip at running speed. Slower is lower'],
     skipGravity: [30, 10, 100, 1, 'lower = skips and flaps hang longer'],
-    skipKeep: [0.88, 0.3, 1, 0.01, 'share of speed each skip keeps'],
+    skipBest: [1.08, 0.5, 1.5, 0.01, 'what a perfect skip does to your speed. Over 1 is quicker'],
+    skipTop: [20, 5, 40, 0.5, 'the fastest that skips can make you. Above it a perfect one only holds your speed'],
+    skipWorst: [0.84, 0.3, 1, 0.01, 'and what the sloppiest one does'],
     skipMiss: [0.75, 0, 1, 0.01, 'share kept when a press is late'],
-    splashHard: [10, 1, 40, 0.5, 'hitting water harder than this puts it under'],
+    skipLand: [3, 0, 20, 0.5, 'speed a perfect first skip adds, however it came to the water'],
+    skipGlide: [7, 0, 20, 0.5, 'the same after gliding in, which is harder'],
+    splashHard: [10, 1, 40, 0.5, 'coming down harder than this is no glide, and puts it under without a skip'],
     dunkTime: [0.6, 0, 3, 0.05, 'how long it stays under'],
     dunkKeep: [0.15, 0, 1, 0.01, 'speed kept going under'],
     swimSpeed: [4.5, 0.5, 15, 0.1, 'paddling'],
     swimAccel: [10, 1, 60, 0.5, 'speeding up and slowing down while paddling'],
+    glassKeep: [0.06, 0, 0.3, 0.01, 'how much more of its speed a skip keeps on smooth water'],
+    glassTop: [26, 5, 40, 0.5, 'the fastest that skips can make you there'],
+    surf: [24, 0, 80, 1, 'how hard the front of a swell pushes a paddling bird'],
     flapHeight: [1.1, 0, 5, 0.05, 'the feeble flap out of the water']
   },
   Camera: {

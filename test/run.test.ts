@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { step, type Input } from '../src/bird.ts';
+import { newBird, step, type Input } from '../src/bird.ts';
 import { unpack, type Recording } from '../src/recorder.ts';
 import { medalFor, Run } from '../src/run.ts';
 import { defaults } from '../src/tuning.ts';
@@ -48,7 +48,7 @@ test('the first runs Dave recorded without a fall or a swoop still play the same
   for (const file of files) {
     const { course: name, start, inputs, tuning, end } = JSON.parse(readFileSync(new URL(file, folder), 'utf8')) as Recording;
     const course = COURSES.find((found) => found.name === name);
-    const bird = { ...start };
+    const bird = { ...newBird(), ...start };
     let changed = false;
     for (const [keys, steps] of inputs) {
       for (let i = 0; i < steps; i++) {
