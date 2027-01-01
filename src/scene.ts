@@ -21,6 +21,7 @@ export interface Scene {
   back: (place: Place) => void; // everything behind the course
   land: (place: Place, course: Course, boxes: readonly Box[]) => void;
   happen?: (event: Happening, bird: Bird) => void;
+  front?: (place: Place, course: Course) => void; // drawn over her and the thief
   water?: (x: number) => string; // what it looks like from in front, so see-through
 }
 
@@ -76,7 +77,7 @@ export class Backdrop {
 
 /** Draws something so that what's cut off at one end of a layer goes on at the other */
 export function around (c: CanvasRenderingContext2D, draw: () => void): void {
-  for (const turn of [-1, 0, 1]) {
+  for (const turn of c.canvas.isConnected ? [0] : [-1, 0, 1]) { // only a backdrop's own canvas joins up, not the one on the page
     c.save();
     c.translate(turn * c.canvas.width, 0);
     draw();
@@ -326,5 +327,63 @@ export function bough ({ c, sx, sy, scale }: Place, x: number, y: number, w: num
     c.beginPath();
     c.roundRect(sx(x + from), sy(y + h), w * scale, tall * scale, Math.min(tall, 0.25) * scale);
     c.fill();
+  }
+}
+
+/** Blackberry, which pricks */
+export function bramble ({ c, sx, sy, scale, left, right }: Place, x: number, y: number, w: number, h: number): void {
+  if (x > right || x + w < left) {
+    return;
+  }
+  c.lineCap = 'round';
+  for (let i = 0; i < 7; i++) {
+    const [from, lean] = [x + w * (0.1 + i * 0.13), i % 2 ? 0.5 : -0.5];
+    c.strokeStyle = i % 3 ? '#7a2f4d' : '#a0476a';
+    c.lineWidth = 0.1 * scale;
+    c.beginPath();
+    c.moveTo(sx(from), sy(y - 0.05));
+    c.quadraticCurveTo(sx(from), sy(y + h * 1.3), sx(from + lean), sy(y + h * (0.35 + i * 0.06)));
+    c.stroke();
+    c.fillStyle = '#7a2f4d';
+    c.beginPath(); // thorns
+    for (const [dx, up] of [[0, 0.45], [lean * 0.25, 0.8], [lean * 0.7, 0.75]]) {
+      c.moveTo(sx(from + dx - 0.1), sy(y + h * up));
+      c.lineTo(sx(from + dx), sy(y + h * up + 0.28));
+      c.lineTo(sx(from + dx + 0.1), sy(y + h * up));
+    }
+    c.fill();
+  }
+}
+
+/** A fence, end on */
+export function post ({ c, sx, sy }: Place, x: number, y: number, w: number, h: number): void {
+  for (const [from, to, color] of [[0, 1, '#8a6a52'], [0, 0.6, '#e9dcb4']] as const) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(sx(x + from * w), sy(y - 0.15));
+    c.lineTo(sx(x + from * w), sy(y + h - 0.12));
+    c.lineTo(sx(x + (from + to) / 2 * w), sy(y + h + 0.06));
+    c.lineTo(sx(x + to * w), sy(y + h - 0.12));
+    c.lineTo(sx(x + to * w), sy(y - 0.15));
+    c.fill();
+  }
+}
+
+/** Heaped white clouds with flat bottoms */
+export function clouds (c: CanvasRenderingContext2D, wide: number, high: number, random: () => number): void {
+  for (let i = 0; i < 7; i++) { // heaped white clouds
+    const [x, y, r] = [wide * (i + random() * 0.6) / 7, high * (0.25 + random() * 0.5), high * (0.06 + random() * 0.06)];
+    around(c, () => {
+      for (const [color, drop] of [['#ffffffb0', 0.25], ['#ffffff', 0]] as const) {
+        c.fillStyle = color;
+        c.beginPath();
+        for (const [dx, up, size] of [[-1.7, 0, 0.7], [-0.8, 0.05, 1.05], [0.35, 0.1, 1.5], [1.5, 0, 0.95], [2.3, 0, 0.5]]) {
+          c.moveTo(x + (dx + size) * r, y - (up - drop) * r);
+          c.arc(x + dx * r, y - (up - drop) * r, size * r, Math.PI, 0);
+        }
+        c.roundRect(x - 2.9 * r, y - r * 0.35 + drop * r, 6.1 * r, r * 0.5, r * 0.25);
+        c.fill();
+      }
+    });
   }
 }

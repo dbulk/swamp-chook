@@ -40,9 +40,10 @@ Who they are, for their poses now and for the story and cutscenes later. Add eac
 | The aunt, a pūkeko | Dignified, not amused. She nodded off and the eggs went, and she isn't a babysitter | A half-shut eye. It only pops open when she crashes |
 | The stoat (Northland) | Smug, and having a lovely time | Looks back over his shoulder with a smirk, which drops as he crouches to dodge |
 | The old stoat (Milford Sound) | The same one, older and much better at it | Gray in the face, and wearing the feather he took from her |
+| The hedgehog (Rotorua) | Grumpy, and in no hurry. Takes being chased as an insult | Scowls. Balances the egg on his prickles, and curls up in a huff and rolls, with the egg still on top. Claude's idea, for Dave to agree |
 | The possum (Waitomo) | Greedy and a bit dim | Hugs the egg with both arms. Surprised every time he finds she's still behind him, and baffled when it's gone |
 
-Dave agreed to all of these on December 31, 2026.
+Dave agreed to all but the hedgehog on December 31, 2026.
 
 ## Proposed
 
@@ -77,6 +78,7 @@ A first draft to argue with, going from north to south. The shape is above. The 
 | 10 | Milford Sound / Piopiotahi | Water and gaps | The stoat again, much better | Waterfalls, sheer cliffs, the fiord below |
 
 - 3, 4 and 5 are next to each other: the hot ground, then the lake, then the river that runs out of it.
+- **Be tactful about anything Māori: neither conspicuously ignore it nor make fun of it.** Dave, January 1, 2027. How Claude is reading that, for Dave to change: springs, geysers, mountains and lakes are shown as beautiful, and the silliness belongs to the animals. Names are spelled right. The credits say plainly whose home a place is. No carvings, marae or sacred places as scenery, and nothing invented that looks like them, so Rotorua's valley and the mountains at its end are made up.
 - Some of these places matter a great deal to Māori, Aoraki above all, so the climb shouldn't end on the summit. Check names, spelling and what's appropriate, and include them in the review by someone who knows te ao Māori.
 - Each level has a full design in `levels/`, written by Claude's agents from `levels/brief.md`. Hardly any of it has been played.
 - Working guesses, which Dave has no strong feelings about yet. Look at each again when its level is built:

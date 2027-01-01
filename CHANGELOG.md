@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rotorua has its art: hot springs, geysers, redwoods, mud, a warm stream, and a view over a lake to the mountains
+- The hedgehog is a hedgehog now, and a cross one, with your egg balanced on his prickles even when he curls up and rolls
 - Thieves' speeds set again, so the levels get harder more evenly: a little quicker in Northland and Taupō, and a little slower in the last three
 - Waitomo goes down and down now, with stones, small gaps and pools along the floor, and four hollows under the glowworms to dive into and swoop out of
 - Waitomo has its art: in past limestone and bush to a cave lit gold, then down into the dark with the glowworms, and out the far side
