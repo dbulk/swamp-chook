@@ -3,11 +3,14 @@ import { Aunt } from './aunt.ts';
 import { canSkip, HALF, isRipe, onWater, ripeness, skipNear, TALL, type Bird, type Happening } from './bird.ts';
 import { EXPERT } from './expert.ts';
 import { NorthlandScene } from './northland-scene.ts';
-import { Robber } from './robber.ts';
+import { THE_POSSUM } from './possum-poses.ts';
+import { Robber, type Cast } from './robber.ts';
 import { SAMPLE, type Dot, type Run, PERFECT } from './run.ts';
 import type { Scene } from './scene.ts';
+import { THE_OLD_STOAT, THE_STOAT } from './stoat-poses.ts';
 import { crouching, type KindName } from './thief.ts';
 import type { Tuning } from './tuning.ts';
+import { WaitomoScene } from './waitomo-scene.ts';
 import { beatAt, BOUNCER, boxesAt, groundAt, lineAt, moverAt, poolAt, STRETCH, ventAt, waterAt, type Course } from './world.ts';
 
 const TRAILS: Record<Bird['mode'], string> = { ground: '#777', air: '#3c78b4', climb: '#c07800', fly: '#1d9a5b', skim: '#00a5b8', swim: '#2f6f9f', under: '#1b3f66' };
@@ -18,8 +21,10 @@ const FEATHERED: Partial<Record<KindName, readonly [wing: string, body: string, 
   gull: ['#23262b', '#ffffff', '#ffffff'], kahu: ['#5a3d26', '#8a6138', '#5a3d26'], kea: ['#4f6b2c', '#6f8a3a', '#55702f'], falcon: ['#4a3a30', '#c9a77c', '#3d3029']
 };
 
+/** The thieves that have their models. The rest are boxes. */
+const CASTS: Partial<Record<KindName, Cast>> = { stoat: THE_STOAT, 'old stoat': THE_OLD_STOAT, possum: THE_POSSUM };
 /** The levels that have their art. The rest are gray boxes. */
-const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene() };
+const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene(), 'Waitomo Caves': () => new WaitomoScene() };
 
 /** Draws a run on a canvas that fills its place */
 export class View {
@@ -31,7 +36,7 @@ export class View {
   private birdX = 0; // in the last frame
   private birdY = 0;
   private aunt: Aunt | undefined; // or a few boxes, where WebGL isn't to be had
-  private robber: Robber | undefined; // the same
+  private robber: { kind: KindName, robber: Robber | undefined } | undefined; // the same
   private scene: { name: string, scene: Scene | undefined } = { name: '', scene: undefined };
   private stride = 0;
   private snap = 0; // time left of the wings snapping open
@@ -44,15 +49,18 @@ export class View {
     this.tuning = tuning;
     try {
       this.aunt = new Aunt();
-      this.robber = new Robber();
     } catch {
-      this.aunt = this.robber = undefined;
+      this.aunt = undefined;
     }
   }
 
   /** Goes straight to the bird, for a new run */
   settle (run: Run): void {
-    const { name } = run.course;
+    const { name, chase } = run.course;
+    if (this.aunt && chase && this.robber?.kind !== chase.kind) {
+      const cast = CASTS[chase.kind];
+      this.robber = { kind: chase.kind, robber: cast && new Robber(cast) };
+    }
     if (this.scene.name !== name) {
       this.scene = { name, scene: SCENES[name]?.() };
     }
@@ -106,7 +114,7 @@ export class View {
     const right = camera.x + wide / 2 / scale;
     const { scene } = this.scene;
     if (scene) {
-      const place = { c, sx, sy, scale, left, right, wide, high, camera, time: bird.clock };
+      const place = { c, sx, sy, scale, left, right, wide, high, camera, time: bird.clock, thief: run.thief };
       scene.back(place);
       scene.land(place, course, boxesAt(course, bird.clock));
     } else {
@@ -151,7 +159,9 @@ export class View {
       c.fill();
     }
     this.drawBird(bird, course, sx(bird.x), sy(bird.y), scale, elapsed);
-    this.drawDark(course, sx, sy, scale, high);
+    if (!scene) {
+      this.drawDark(course, sx, sy, scale, high);
+    }
     this.drawThief(run, sx, sy, scale, wide, high, elapsed);
     this.drawWater(run, sx, sy, scale, high, elapsed);
   }
@@ -364,15 +374,16 @@ export class View {
     const crouch = crouching(thief, tuning) ? 0.55 : 1;
     const kind = course.chase?.kind ?? 'stoat';
     const caught = finished?.caught === true;
-    const posed = this.robber !== undefined && (kind === 'stoat' || kind === 'old stoat');
+    const robber = this.robber?.kind === kind ? this.robber.robber : undefined;
+    const posed = robber !== undefined;
     if (posed && x > -3 * scale && x < wide + 3 * scale) {
-      this.robber?.draw(c, thief, bird, course, tuning, caught, kind === 'old stoat', x, sy(thief.y), scale, elapsed);
+      robber.draw(c, thief, bird, course, tuning, caught, x, sy(thief.y), scale, elapsed);
     } else if (edge === x) {
       this.drawBody(kind, x, sy(thief.y), crouch, bird.time, scale);
     }
     const y = Math.max(scale * 2, Math.min(high - scale * 2, sy(thief.y)));
     const [eggX, eggY] = caught ? [sx(bird.x), sy(bird.y + 1.9)] : edge === x ? [x - 0.2 * scale, y - 1.25 * crouch * scale] : [edge, y];
-    if (caught || edge !== x || !posed) { // the stoat has his own
+    if (caught || edge !== x || !posed) { // they carry their own
       this.drawEgg(eggX, eggY, scale);
     }
     if (edge !== x) {

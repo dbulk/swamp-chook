@@ -1,5 +1,5 @@
 import type { Bird, Happening } from './bird.ts';
-import type { Box, Course } from './world.ts';
+import type { Box, Course, Point } from './world.ts';
 
 /** Where the camera is, for what's drawn in a level */
 export interface Place {
@@ -13,6 +13,7 @@ export interface Place {
   high: number;
   camera: { x: number, y: number };
   time: number; // on the clock that moves things
+  thief: { x: number, y: number } | undefined;
 }
 
 /** How a level looks. Without one, it's gray boxes. */
@@ -252,6 +253,77 @@ export function kauri (c: CanvasRenderingContext2D, x: number, foot: number, top
     c.fillStyle = i % 2 ? light : dark;
     c.beginPath();
     c.ellipse(x + (chance - 0.5) * wide * 0.6, y, wide * (0.05 + chance * 0.07), wide * 0.03, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+}
+
+/** What the ground is made of, from where, and the colors of its bands from the surface in */
+export type Zones = readonly (readonly [from: number, colors: readonly Color[]])[];
+const BANDS = [0, 0.32, 1.5, 3.4, 6]; // how far in each begins
+
+/** Ground in bands that follow its surface, or a roof if `way` is -1 */
+export function strata ({ c, sx, sy, scale, left, right, high }: Place, line: readonly Point[], zones: Zones, way = 1): void {
+  const [first, last] = [line[0][0], line[line.length - 1][0]];
+  if (last < left || first > right) {
+    return;
+  }
+  const edge = way > 0 ? high + 1 : -1;
+  const at = (x: number): number => {
+    const i = Math.max(1, line.findIndex(([px]) => px >= x));
+    const [[x0, y0], [x1, y1]] = [line[i - 1], line[i]];
+    return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
+  };
+  zones.forEach(([start, colors], zone) => {
+    const from = Math.max(first, start);
+    const to = Math.min(last, zones[zone + 1]?.[0] ?? last);
+    if (from >= to) {
+      return;
+    }
+    const points = [[from, at(from)], ...line.filter(([x]) => x > from && x < to), [to, at(to)]];
+    const nearest = way * Math.max(...points.map(([, y]) => way * y));
+    BANDS.forEach((deep, i) => {
+      if (way * (edge - sy(nearest - way * deep)) < -scale) {
+        return;
+      }
+      const slant = from > first ? 0.8 : 0; // where one kind gives way to another
+      c.fillStyle = colors[i];
+      c.beginPath();
+      c.moveTo(sx(from) - slant * way * (edge - sy(points[0][1])) - 0.5, edge);
+      points.forEach(([x, y], n) => { c.lineTo(sx(n === 0 ? x - slant * deep : x), sy(y - way * deep)); });
+      c.lineTo(sx(to) + 0.5, edge);
+      c.fill();
+    });
+  });
+}
+
+/** A mossy branch to run along, solid all the way */
+export function bough ({ c, sx, sy, scale }: Place, x: number, y: number, w: number, h: number): void {
+  for (let at = 0.4, i = 0; at < w - 0.4; i++) { // clumps of leaves and trailing moss under it, with gaps
+    const chance = Math.abs(Math.sin((x + at) * 78.2) * 4375) % 1;
+    const long = 0.35 + chance * 0.9;
+    if (i % 3 === 2) {
+      c.fillStyle = '#5b8f55';
+      for (const [dx, more] of [[0, 1.5], [0.22, 0.9], [-0.2, 0.7]]) {
+        c.fillRect(sx(x + at + dx), sy(y + 0.1), 0.07 * scale, (long * more + 0.1) * scale);
+      }
+    } else {
+      for (const [color, grow] of [['#3f6f48', 1], ['#4f8452', 0.6]] as const) {
+        c.fillStyle = color;
+        c.beginPath();
+        for (const lean of [-0.55, -0.2, 0.15, 0.5]) { // long leaves, fanning down
+          c.moveTo(sx(x + at - 0.12), sy(y + 0.1));
+          c.quadraticCurveTo(sx(x + at + lean * 0.5 * grow - 0.16), sy(y - long * 0.5 * grow), sx(x + at + lean * 1.3 * grow), sy(y - long * grow * (1 - Math.abs(lean) * 0.5)));
+          c.quadraticCurveTo(sx(x + at + lean * 0.5 * grow + 0.16), sy(y - long * 0.4 * grow), sx(x + at + 0.12), sy(y + 0.1));
+        }
+        c.fill();
+      }
+    }
+    at += 0.7 + chance * 1.3;
+  }
+  for (const [from, tall, color] of [[0, h, '#5a4338'], [0, h * 0.72, '#7d5e4a'], [0, h * 0.42, '#5d9a4c'], [0, h * 0.24, '#b5d85f']] as const) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.roundRect(sx(x + from), sy(y + h), w * scale, tall * scale, Math.min(tall, 0.25) * scale);
     c.fill();
   }
 }

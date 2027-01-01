@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Waitomo has its art: in past limestone and bush to a cave lit gold, then down into the dark with the glowworms, and out the far side
+- The possum is a possum now, hopping along with your egg in his arms and amazed to see you
 - Northland has its art: a farm by an inlet with sheep and a woolshed to run over, kauri bush with branches to run along, and dunes down to the sea
 - The stoat is a stoat now, with your egg in his mouth and a smug look back at you
 - She's a pūkeko now, not a few boxes: she runs, flaps, glides, dives and lands on her face

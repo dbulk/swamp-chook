@@ -28,7 +28,21 @@ Dave, 30 December 2026:
 - **She is dignified, and not amused.** Her look starts from the Pūkeko Games bird, as the game's own copy with open wings, in `art/pukeko/`. Dave, December 31.
 - **The stoat is smug.** He carries the egg in his mouth and looks back over his shoulder, and the look drops as he crouches before a dodge. In level 10 he's gone gray in the face and wears her feather. Claude's idea, which sounded right to Dave, December 31. His model is in `art/stoat/`.
 - **The levels look like vintage New Zealand travel posters,** flat shapes in few colors, each level its own. Dave liked painted first, then saw some posters and leaned toward those, December 31. So there's a little painted mist in the distance too. Skies are light, as she is dark. Sheep are drawn in 2D, which is fine with Dave either way.
+- **Waitomo starts light and gets darker.** It begins and ends outside, among limestone and bush, with the cave in the middle: amber at first, then glowworms in the dark. It's dry, as the game isn't ready for water by level 2. Dave, December 31.
 - **About 10 levels, set in real New Zealand places,** getting harder all the way: 1 to 3 mostly land, with perhaps a little water in 3, then 4 to 6 mostly water, 7 to 9 big gaps where falling hurts, and 10 the hardest mix of water and gaps. Each is decorated, and has obstacles, to suit its place. See [The journey](#the-journey).
+
+## Characters
+
+Who they are, for their poses now and for the story and cutscenes later. Add each one as it's made.
+
+| Who | In a few words | How it shows |
+|---|---|---|
+| The aunt, a pūkeko | Dignified, not amused. She nodded off and the eggs went, and she isn't a babysitter | A half-shut eye. It only pops open when she crashes |
+| The stoat (Northland) | Smug, and having a lovely time | Looks back over his shoulder with a smirk, which drops as he crouches to dodge |
+| The old stoat (Milford Sound) | The same one, older and much better at it | Gray in the face, and wearing the feather he took from her |
+| The possum (Waitomo) | Greedy and a bit dim | Hugs the egg with both arms. Surprised every time he finds she's still behind him, and baffled when it's gone |
+
+Dave agreed to all of these on December 31, 2026.
 
 ## Proposed
 

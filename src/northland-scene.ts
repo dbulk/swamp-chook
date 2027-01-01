@@ -1,6 +1,6 @@
 import type { Bird, Happening } from './bird.ts';
 import { seeded } from './random.ts';
-import { around, Backdrop, bush, cabbageTree, fern, hill, kauri, mist, ponga, tree, type Layer, type Place, type Scene } from './scene.ts';
+import { around, Backdrop, bough, bush, cabbageTree, fern, hill, kauri, mist, ponga, strata, tree, type Layer, type Place, type Scene, type Zones } from './scene.ts';
 import { groundAt, moverAt, type Box, type Course } from './world.ts';
 
 const HAZE = [243, 236, 208] as const;
@@ -10,7 +10,7 @@ const KUMARA = { from: 2, to: 29 }; // where the beds are
 const SAND = 582; // where the dunes begin
 const BUSH = { from: 336, to: 512 };
 /** What the ground is made of, from where, and its bands from the top down */
-const GROUND: readonly (readonly [from: number, colors: readonly string[]])[] = [
+const GROUND: Zones = [
   [-99, ['#4b3145', '#5d3c50', '#4b3145', '#3f2a3e', '#352438']],
   [KUMARA.to + 1, ['#a9cf57', '#5d9a4c', '#3f7d4b', '#33694a', '#2a5846']],
   [BUSH.from, ['#c9a477', '#4d7c4b', '#3b6a48', '#305b45', '#274b3e']], // a boardwalk over the forest floor
@@ -315,7 +315,7 @@ export class NorthlandScene implements Scene {
   land (place: Place, course: Course, boxes: readonly Box[]): void {
     this.rails(place, course);
     for (const piece of course.ground) {
-      this.ground(place, piece);
+      strata(place, piece, GROUND);
     }
     this.shed(place, course);
     this.trunks(place, course);
@@ -330,39 +330,6 @@ export class NorthlandScene implements Scene {
       this.bramble(place, x, y, w, h);
     }
     this.den(place, course);
-  }
-
-  /** Bands that follow the surface, dark enough that everyone stands out against it */
-  private ground ({ c, sx, sy, scale, left, right, high }: Place, piece: readonly (readonly [number, number])[]): void {
-    if (piece[piece.length - 1][0] < left || piece[0][0] > right) {
-      return;
-    }
-    const [first, last] = [piece[0][0], piece[piece.length - 1][0]];
-    GROUND.forEach(([start, colors], zone) => {
-      const from = Math.max(first, start);
-      const to = Math.min(last, GROUND[zone + 1]?.[0] ?? last);
-      if (from >= to) {
-        return;
-      }
-      const at = (x: number): number => {
-        const i = Math.max(1, piece.findIndex(([px]) => px >= x));
-        const [[x0, y0], [x1, y1]] = [piece[i - 1], piece[i]];
-        return y0 + (y1 - y0) * (x - x0) / (x1 - x0);
-      };
-      const points = [[from, at(from)], ...piece.filter(([x]) => x > from && x < to), [to, at(to)]];
-      [0, 0.32, 1.5, 3.4, 6].forEach((down, i) => {
-        c.fillStyle = colors[i];
-        c.beginPath();
-        const slant = from > first ? 0.8 : 0; // where one kind of ground gives way to another
-        const top = points[0][1];
-        c.moveTo(sx(from) - slant * (high + 1 - sy(top)) - 0.5, high + 1);
-        points.forEach(([x, y], n) => { c.lineTo(sx(n === 0 ? x - slant * down : x), sy(y - down)); });
-        c.lineTo(sx(to) + 0.5, high + 1);
-        if (sy(Math.max(...points.map(([, y]) => y)) - down) < high + scale) {
-          c.fill();
-        }
-      });
-    });
   }
 
   /** Rows of kūmara in their mounds */
@@ -556,7 +523,7 @@ export class NorthlandScene implements Scene {
       }
       return;
     }
-    this.bough(place, x, y, w, h);
+    bough(place, x, y, w, h);
   }
 
 /** The trees that hold up the ways through the bush: ferns for the lowest, kauri for the highest. And the boardwalk. */
@@ -646,38 +613,6 @@ export class NorthlandScene implements Scene {
         c.fill();
       }
       c.restore();
-    }
-  }
-
-  /** A mossy branch to run along, solid all the way */
-  private bough ({ c, sx, sy, scale }: Place, x: number, y: number, w: number, h: number): void {
-    for (let at = 0.4, i = 0; at < w - 0.4; i++) { // clumps of leaves and trailing moss under it, with gaps
-      const chance = Math.abs(Math.sin((x + at) * 78.2) * 4375) % 1;
-      const long = 0.35 + chance * 0.9;
-      if (i % 3 === 2) {
-        c.fillStyle = '#5b8f55';
-        for (const [dx, more] of [[0, 1.5], [0.22, 0.9], [-0.2, 0.7]]) {
-          c.fillRect(sx(x + at + dx), sy(y + 0.1), 0.07 * scale, (long * more + 0.1) * scale);
-        }
-      } else {
-        for (const [color, grow] of [['#3f6f48', 1], ['#4f8452', 0.6]] as const) {
-          c.fillStyle = color;
-          c.beginPath();
-          for (const lean of [-0.55, -0.2, 0.15, 0.5]) { // long leaves, fanning down
-            c.moveTo(sx(x + at - 0.12), sy(y + 0.1));
-            c.quadraticCurveTo(sx(x + at + lean * 0.5 * grow - 0.16), sy(y - long * 0.5 * grow), sx(x + at + lean * 1.3 * grow), sy(y - long * grow * (1 - Math.abs(lean) * 0.5)));
-            c.quadraticCurveTo(sx(x + at + lean * 0.5 * grow + 0.16), sy(y - long * 0.4 * grow), sx(x + at + 0.12), sy(y + 0.1));
-          }
-          c.fill();
-        }
-      }
-      at += 0.7 + chance * 1.3;
-    }
-    for (const [from, tall, color] of [[0, h, '#5a4338'], [0, h * 0.72, '#7d5e4a'], [0, h * 0.42, '#5d9a4c'], [0, h * 0.24, '#b5d85f']] as const) {
-      c.fillStyle = color;
-      c.beginPath();
-      c.roundRect(sx(x + from), sy(y + h), w * scale, tall * scale, Math.min(tall, 0.25) * scale);
-      c.fill();
     }
   }
 

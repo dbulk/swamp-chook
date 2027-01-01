@@ -1,23 +1,51 @@
 import type { Bird } from './bird.ts';
-import { blend, MIDDLE, Model, SPAN, type Pose } from './model.ts';
-import { boundAt, GRIZZLED, MOVES, ROBBER, robberSizes, type MoveName } from './stoat-poses.ts';
+import { blend, MIDDLE, Model, SPAN, type Pose, type Skeleton } from './model.ts';
 import { crouching, type Thief } from './thief.ts';
 import type { Tuning } from './tuning.ts';
 import { groundAt, type Course } from './world.ts';
 
-const LONG = 0.6; // metres from his nose to his rump, which the size slider sets in blocks
-const HOP = Math.PI / 0.9; // blocks in one of his bounds, as in KINDS
+export type MoveName = 'stand' | 'glance' | 'crouch' | 'leap' | 'skid' | 'caught' | 'cling';
+
+/** What's different from one thief on foot to the next */
+export interface Cast {
+  skeleton: Skeleton;
+  long: number; // metres that the size slider sets in blocks
+  stride: number; // blocks from one of its hops to the next, as in KINDS
+  cycle: readonly Pose[]; // that hop in four, from its highest
+  moves: Readonly<Record<Exclude<MoveName, 'cling'>, Pose> & { cling?: Pose }>;
+  sizes: (bold: number, shown: { egg: boolean, mouth: boolean }) => Record<string, number>;
+  colors?: Readonly<Record<string, string>>;
+}
+
+/** Partway through a hop, smoothly through all four */
+export function cycleAt (cycle: readonly Pose[], phase: number): Pose {
+  const at = (phase - Math.floor(phase)) * 4;
+  const i = Math.floor(at);
+  const t = at - i;
+  const share = [-0.5 * t + t * t - 0.5 * t ** 3, 1 - 2.5 * t * t + 1.5 * t ** 3, 0.5 * t + 2 * t * t - 1.5 * t ** 3, -0.5 * t * t + 0.5 * t ** 3];
+  const pose = new Float32Array(cycle[0].length);
+  [3, 0, 1, 2].forEach((k, n) => { cycle[(i + k) % 4].forEach((turn, b) => { pose[b] += turn * share[n]; }); });
+  return pose;
+}
+
 const SNAP = 26; // how quickly he goes from one pose to the next
 const GLANCES = 2.8; // seconds from one look back to the next
 const GLANCE = 1; // and how long it lasts
 const ease = (rate: number, elapsed: number): number => 1 - Math.exp(-rate * elapsed);
 
-/** Poses the stoat from what the thief is doing. Nothing here changes how the game plays. */
+/** Poses a thief from what the thief is doing. Nothing here changes how the game plays. */
 export class Robber {
-  private readonly model = new Model(ROBBER);
-  private readonly pose: Pose = MOVES.stand.slice();
+  private readonly cast: Cast;
+  private readonly model: Model;
+  private readonly pose: Pose;
   private tilt = 0;
   private looking = 0; // how far round his head is, 0 to 1
+
+  constructor (cast: Cast) {
+    this.cast = cast;
+    this.model = new Model(cast.skeleton);
+    this.pose = cast.moves.stand.slice();
+  }
 
   private choose (thief: Thief, caught: boolean, tuning: Tuning): MoveName | 'bound' {
     if (caught) {
@@ -31,22 +59,23 @@ export class Robber {
       case 'leap': return into < 0.65 ? 'leap' : 'bound';
       case 'feint': return into < 0.3 || into > 0.55 && into < 1.2 ? 'leap' : into < 0.55 ? 'crouch' : 'bound';
       case 'skid': case 'double': return into < 0.35 ? 'skid' : 'bound';
+      case 'cling': return into < 1.3 ? 'cling' : 'bound';
       default: return 'bound';
     }
   }
 
-  draw (c: CanvasRenderingContext2D, thief: Thief, bird: Bird, course: Course, tuning: Tuning, caught: boolean, old: boolean, x: number, y: number, scale: number, elapsed: number): void {
-    const { pose } = this;
+  draw (c: CanvasRenderingContext2D, thief: Thief, bird: Bird, course: Course, tuning: Tuning, caught: boolean, x: number, y: number, scale: number, elapsed: number): void {
+    const { pose, cast: { skeleton, long, stride, cycle, moves, sizes, colors } } = this;
     const name = this.choose(thief, caught, tuning);
     const still = name === 'bound' && Math.abs(thief.speed) < 0.5;
-    blend(pose, still ? MOVES.stand : name === 'bound' ? boundAt(thief.x / HOP - 0.5).pose : MOVES[name], ease(SNAP, elapsed));
+    blend(pose, still ? moves.stand : name === 'bound' ? cycleAt(cycle, thief.x / stride - 0.5) : moves[name] ?? moves.leap, ease(SNAP, elapsed));
     const glancing = name === 'bound' && thief.x > bird.x && thief.time % GLANCES > GLANCES - GLANCE;
     this.looking += ((glancing ? 1 : 0) - this.looking) * ease(12, elapsed);
     const shown = pose.slice();
-    ROBBER.shape.bones.forEach((bone, i) => {
-      if (/^(neck|head|lip)/.test(bone)) {
+    skeleton.shape.bones.forEach((bone, i) => {
+      if (/^(neck|head|lip|lid|brow|jaw)/.test(bone)) {
         for (let k = i * 3; k < i * 3 + 3; k++) {
-          shown[k] += (MOVES.glance[k] - shown[k]) * this.looking;
+          shown[k] += (moves.glance[k] - shown[k]) * this.looking;
         }
       }
     });
@@ -54,9 +83,9 @@ export class Robber {
     const slope = ground && thief.y - ground.y < 1 ? ground.slope : 0;
     this.tilt += (slope - this.tilt) * ease(18, elapsed);
 
-    const metre = tuning.thief / LONG; // blocks
+    const metre = tuning.thief / long; // blocks
     const size = SPAN * metre * scale;
-    const picture = this.model.draw(shown, Math.min(1024, Math.max(64, Math.ceil(size / 32) * 32)), { sizes: robberSizes(tuning.bold, { egg: !caught, plume: old, mouth: !caught }), planted: 1, colors: old ? GRIZZLED : undefined });
+    const picture = this.model.draw(shown, Math.min(1024, Math.max(64, Math.ceil(size / 32) * 32)), { sizes: sizes(tuning.bold, { egg: !caught, mouth: !caught }), planted: 1, colors });
     c.save();
     c.translate(x, y);
     c.rotate(-this.tilt);
