@@ -25,6 +25,7 @@ Dave, 30 December 2026:
 - **No taking off from water,** only a feeble flap, enough for a low log or lily pad. Dave, same day.
 - **A variety of enemies,** scattered through the levels, and variety in the levels that end each part. Dave, same day.
 - **The bird is the aunt,** and she's rescuing eggs. She nodded off, and they went. She isn't to be called a babysitter. Pūkeko raise chicks as a group. Dave, same day.
+- **She is dignified, and not amused.** Her look starts from the Pūkeko Games bird, as the game's own copy with open wings, in `art/pukeko/`. Dave, December 31.
 - **About 10 levels, set in real New Zealand places,** getting harder all the way: 1 to 3 mostly land, with perhaps a little water in 3, then 4 to 6 mostly water, 7 to 9 big gaps where falling hurts, and 10 the hardest mix of water and gaps. Each is decorated, and has obstacles, to suit its place. See [The journey](#the-journey).
 
 ## Proposed

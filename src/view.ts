@@ -1,4 +1,5 @@
 import { el, reducedMotion } from '@dbulk/game-shell';
+import { Aunt } from './aunt.ts';
 import { canSkip, HALF, isRipe, onWater, ripeness, skipNear, TALL, type Bird, type Happening } from './bird.ts';
 import { EXPERT } from './expert.ts';
 import { SAMPLE, type Dot, type Run, PERFECT } from './run.ts';
@@ -23,6 +24,7 @@ export class View {
   private readonly camera = { x: 5, y: 4, across: 30 };
   private birdX = 0; // in the last frame
   private birdY = 0;
+  private aunt: Aunt | undefined; // or a few boxes, where WebGL isn't to be had
   private stride = 0;
   private snap = 0; // time left of the wings snapping open
   private kick = 0;
@@ -32,6 +34,11 @@ export class View {
 
   constructor (tuning: Tuning) {
     this.tuning = tuning;
+    try {
+      this.aunt = new Aunt();
+    } catch {
+      this.aunt = undefined;
+    }
   }
 
   /** Goes straight to the bird, for a new run */
@@ -44,6 +51,7 @@ export class View {
   }
 
   show (event: Happening, { x, y, vx, off, entry }: Bird): void {
+    this.aunt?.happen(event);
     if (event === 'boost' || event === 'mistimed' || event === 'skip') {
       const timed = Math.abs(off) <= PERFECT ? 'Perfect!' : off < 0 ? 'early' : 'late';
       this.word = { text: event === 'skip' && entry === 'glide' ? `Glide! ${timed}` : timed, x, y, age: 0 };
@@ -502,6 +510,11 @@ export class View {
     const { context: c, tuning, snap } = this;
     const { mode, vx, vy } = bird;
     const flying = mode === 'fly';
+    const golden = tuning.showGold > 0 && (isRipe(bird, tuning) || canSkip(bird, tuning, course));
+    if (this.aunt) {
+      this.aunt.draw(c, bird, course, tuning, x, y, scale, elapsed, golden ? [1, 0.77, 0, 0.75] : undefined);
+      return;
+    }
     this.stride += Math.abs(vx) * elapsed * 1.6;
     c.save();
     c.translate(x, y - scale * 0.5);
@@ -517,7 +530,7 @@ export class View {
       c.lineTo((swing - 0.05) * scale, (flying ? 0.25 : 0.5) * scale);
     }
     c.stroke();
-    c.fillStyle = tuning.showGold > 0 && (isRipe(bird, tuning) || canSkip(bird, tuning, course)) ? '#ffc400' : flying && bird.stalled ? '#999' : '#3a4a78';
+    c.fillStyle = golden ? '#ffc400' : flying && bird.stalled ? '#999' : '#3a4a78';
     c.fillRect(-0.45 * scale, -0.45 * scale, 0.9 * scale, 0.5 * scale);
     c.fillRect(0.2 * scale, -0.8 * scale, 0.28 * scale, 0.5 * scale);
     c.fillStyle = '#c8452f';
