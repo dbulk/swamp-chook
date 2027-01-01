@@ -13,8 +13,9 @@ export interface Cast {
   stride: number; // blocks from one of its hops to the next, as in KINDS
   cycle: readonly Pose[]; // that hop in four, from its highest
   moves: Readonly<Record<Exclude<MoveName, 'cling'>, Pose> & { cling?: Pose }>;
-  sizes: (bold: number, shown: { egg: boolean, mouth: boolean }) => Record<string, number>;
+  sizes: (bold: number, shown: { egg: boolean, mouth: boolean, curled?: number }) => Record<string, number>;
   colors?: Readonly<Record<string, string>>;
+  ball?: number; // it can curl up and roll, in a `ball` this far across from its middle, in metres
 }
 
 /** Partway through a hop, smoothly through all four */
@@ -29,6 +30,7 @@ export function cycleAt (cycle: readonly Pose[], phase: number): Pose {
 }
 
 const SNAP = 26; // how quickly he goes from one pose to the next
+const ROLLS = 15.5; // blocks a second that are too quick for short legs
 const GLANCES = 2.8; // seconds from one look back to the next
 const GLANCE = 1; // and how long it lasts
 const ease = (rate: number, elapsed: number): number => 1 - Math.exp(-rate * elapsed);
@@ -39,6 +41,9 @@ export class Robber {
   private readonly model: Model;
   private readonly pose: Pose;
   private tilt = 0;
+  private curled = 0; // 0 on its feet, 1 in a ball
+  private spin = 0; // degrees that has rolled
+  private was = 0; // where it was
   private looking = 0; // how far round his head is, 0 to 1
 
   constructor (cast: Cast) {
@@ -56,6 +61,7 @@ export class Robber {
     }
     const into = thief.since - tuning.tell;
     switch (thief.dodge) {
+      case 'hop': return into < 0.5 ? 'leap' : 'bound';
       case 'leap': return into < 0.65 ? 'leap' : 'bound';
       case 'feint': return into < 0.3 || into > 0.55 && into < 1.2 ? 'leap' : into < 0.55 ? 'crouch' : 'bound';
       case 'skid': case 'double': return into < 0.35 ? 'skid' : 'bound';
@@ -65,7 +71,7 @@ export class Robber {
   }
 
   draw (c: CanvasRenderingContext2D, thief: Thief, bird: Bird, course: Course, tuning: Tuning, caught: boolean, x: number, y: number, scale: number, elapsed: number): void {
-    const { pose, cast: { skeleton, long, stride, cycle, moves, sizes, colors } } = this;
+    const { pose, cast: { skeleton, long, stride, cycle, moves, sizes, colors, ball } } = this;
     const name = this.choose(thief, caught, tuning);
     const still = name === 'bound' && Math.abs(thief.speed) < 0.5;
     blend(pose, still ? moves.stand : name === 'bound' ? cycleAt(cycle, thief.x / stride - 0.5) : moves[name] ?? moves.leap, ease(SNAP, elapsed));
@@ -84,8 +90,15 @@ export class Robber {
     this.tilt += (slope - this.tilt) * ease(18, elapsed);
 
     const metre = tuning.thief / long; // blocks
+    if (ball !== undefined) {
+      const curls = thief.dodge === 'curl' && thief.since < tuning.tell + 0.5 || name === 'bound' && (slope < -0.05 || thief.speed > ROLLS);
+      this.spin = this.curled < 0.05 ? 0 : this.spin - (thief.x - this.was) / (ball * metre) * 180 / Math.PI;
+      this.was = thief.x;
+      this.curled += ((curls && !caught ? 1 : 0) - this.curled) * ease(SNAP, elapsed);
+      shown[skeleton.shape.bones.indexOf('ball') * 3] = this.spin;
+    }
     const size = SPAN * metre * scale;
-    const picture = this.model.draw(shown, Math.min(1024, Math.max(64, Math.ceil(size / 32) * 32)), { sizes: sizes(tuning.bold, { egg: !caught, mouth: !caught }), planted: 1, colors });
+    const picture = this.model.draw(shown, Math.min(1024, Math.max(64, Math.ceil(size / 32) * 32)), { sizes: sizes(tuning.bold, { egg: !caught, mouth: !caught, curled: this.curled }), planted: this.curled > 0.5 ? 0 : 1, colors });
     c.save();
     c.translate(x, y);
     c.rotate(-this.tilt);

@@ -1,6 +1,6 @@
 import { WAITOMO_LOW as LOW } from './north.ts';
 import { seeded } from './random.ts';
-import { around, Backdrop, bough, bush, fern, hill, kauri, mist, ponga, strata, tree, type Layer, type Place, type Scene, type Zones } from './scene.ts';
+import { around, Backdrop, bough, bush, clouds, fern, hill, kauri, mist, ponga, strata, tree, type Layer, type Place, type Scene, type Zones } from './scene.ts';
 import { groundAt, lineAt, type Box, type Course } from './world.ts';
 
 const MOUTH = 90; // where the cave begins
@@ -126,24 +126,7 @@ const GOLD = cave({ wall: ['#c98a4a', '#eebd72', '#fde6ac', '#dda55e'], glow: '#
 const BLUE = cave({ wall: ['#153f50', '#2c7480', '#7cc4bd', '#5aa9a8'], glow: '#c9f5e2', far: ['#4d9a9f', '#3c848d', '#33757f'], mid: ['#4f9fa2', '#3b858c', '#30737c'], near: ['#4b979a', '#377a82', '#2c6873'], haze: [150, 220, 205], worms: true });
 
 const COUNTRY: readonly Layer[] = [
-  { far: 0.015, top: 0, high: 0.6, paint: (c, wide, high) => {
-    const random = seeded(109);
-    for (let i = 0; i < 7; i++) { // heaped white clouds
-      const [x, y, r] = [wide * (i + random() * 0.6) / 7, high * (0.25 + random() * 0.5), high * (0.06 + random() * 0.06)];
-      around(c, () => {
-        for (const [color, drop] of [['#ffffffb0', 0.25], ['#ffffff', 0]] as const) {
-          c.fillStyle = color;
-          c.beginPath();
-          for (const [dx, up, size] of [[-1.7, 0, 0.7], [-0.8, 0.05, 1.05], [0.35, 0.1, 1.5], [1.5, 0, 0.95], [2.3, 0, 0.5]]) {
-            c.moveTo(x + (dx + size) * r, y - (up - drop) * r);
-            c.arc(x + dx * r, y - (up - drop) * r, size * r, Math.PI, 0);
-          }
-          c.roundRect(x - 2.9 * r, y - r * 0.35 + drop * r, 6.1 * r, r * 0.5, r * 0.25);
-          c.fill();
-        }
-      });
-    }
-  } },
+  { far: 0.015, top: 0, high: 0.6, paint: (c, wide, high) => { clouds(c, wide, high, seeded(109)); } },
   { far: 0.06, top: 0.36, high: 0.34, below: '#a8c987', paint: (c, wide, high) => {
     const random = seeded(113);
     for (let i = 0; i < 8; i++) {

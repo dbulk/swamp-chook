@@ -1,6 +1,6 @@
 import type { Bird, Happening } from './bird.ts';
 import { seeded } from './random.ts';
-import { around, Backdrop, bough, bush, cabbageTree, fern, hill, kauri, mist, ponga, strata, tree, type Layer, type Place, type Scene, type Zones } from './scene.ts';
+import { around, Backdrop, bough, bramble, bush, cabbageTree, fern, hill, kauri, mist, ponga, post, strata, tree, type Layer, type Place, type Scene, type Zones } from './scene.ts';
 import { groundAt, moverAt, type Box, type Course } from './world.ts';
 
 const HAZE = [243, 236, 208] as const;
@@ -327,7 +327,7 @@ export class NorthlandScene implements Scene {
     }
     this.sheep(place, course);
     for (const { x, y, w, h } of course.spikes ?? []) {
-      this.bramble(place, x, y, w, h);
+      bramble(place, x, y, w, h);
     }
     this.den(place, course);
   }
@@ -511,16 +511,7 @@ export class NorthlandScene implements Scene {
       return;
     }
     if (h === 1.3) { // a fence, end on
-      for (const [from, to, color] of [[0, 1, '#8a6a52'], [0, 0.6, '#e9dcb4']] as const) {
-        c.fillStyle = color;
-        c.beginPath();
-        c.moveTo(sx(x + from * w), sy(y - 0.15));
-        c.lineTo(sx(x + from * w), sy(y + h - 0.12));
-        c.lineTo(sx(x + (from + to) / 2 * w), sy(y + h + 0.06));
-        c.lineTo(sx(x + to * w), sy(y + h - 0.12));
-        c.lineTo(sx(x + to * w), sy(y - 0.15));
-        c.fill();
-      }
+      post(place, x, y, w, h);
       return;
     }
     bough(place, x, y, w, h);
@@ -675,30 +666,6 @@ export class NorthlandScene implements Scene {
       c.arc(0.17, 0.055, 0.025, 0, Math.PI * 2);
       c.fill();
       c.restore();
-    }
-  }
-
-  private bramble ({ c, sx, sy, scale, left, right }: Place, x: number, y: number, w: number, h: number): void {
-    if (x > right || x + w < left) {
-      return;
-    }
-    c.lineCap = 'round';
-    for (let i = 0; i < 7; i++) {
-      const [from, lean] = [x + w * (0.1 + i * 0.13), i % 2 ? 0.5 : -0.5];
-      c.strokeStyle = i % 3 ? '#7a2f4d' : '#a0476a';
-      c.lineWidth = 0.1 * scale;
-      c.beginPath();
-      c.moveTo(sx(from), sy(y - 0.05));
-      c.quadraticCurveTo(sx(from), sy(y + h * 1.3), sx(from + lean), sy(y + h * (0.35 + i * 0.06)));
-      c.stroke();
-      c.fillStyle = '#7a2f4d';
-      c.beginPath(); // thorns
-      for (const [dx, up] of [[0, 0.45], [lean * 0.25, 0.8], [lean * 0.7, 0.75]]) {
-        c.moveTo(sx(from + dx - 0.1), sy(y + h * up));
-        c.lineTo(sx(from + dx), sy(y + h * up + 0.28));
-        c.lineTo(sx(from + dx + 0.1), sy(y + h * up));
-      }
-      c.fill();
     }
   }
 

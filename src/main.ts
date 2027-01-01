@@ -75,7 +75,9 @@ export class GameElement extends Shell {
 
   protected creditsContent (): Content {
     return [el('p', {}, 'Made by ', link('Dave Bulkin', 'https://dave.bulkin.net'),
-      '\nCode on ', link('GitHub', REPO), ', under the ', link('MIT license', `${REPO}/blob/main/LICENSE`))];
+      '\nCode on ', link('GitHub', REPO), ', under the ', link('MIT license', `${REPO}/blob/main/LICENSE`)),
+    el('p', {}, 'The regions are real, and the landscapes in the game are made up. Rotorua’s hot springs are taonga, treasures. Te Arawa, Tūhourangi and Ngāti Wāhiao have ',
+      link('lived in the region', 'https://www.sciencelearn.org.nz/resources/1386-restoring-rotorua-s-natural-geothermal-taonga'), ' for generations.')];
   }
 
   protected pauseContent (): Content {

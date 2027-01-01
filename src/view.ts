@@ -3,6 +3,7 @@ import { Aunt } from './aunt.ts';
 import { canSkip, HALF, isRipe, onWater, ripeness, skipNear, TALL, type Bird, type Happening } from './bird.ts';
 import { EXPERT } from './expert.ts';
 import { NorthlandScene } from './northland-scene.ts';
+import { THE_HEDGEHOG } from './hedgehog-poses.ts';
 import { THE_POSSUM } from './possum-poses.ts';
 import { Robber, type Cast } from './robber.ts';
 import { SAMPLE, type Dot, type Run, PERFECT } from './run.ts';
@@ -10,6 +11,7 @@ import type { Scene } from './scene.ts';
 import { THE_OLD_STOAT, THE_STOAT } from './stoat-poses.ts';
 import { crouching, type KindName } from './thief.ts';
 import type { Tuning } from './tuning.ts';
+import { RotoruaScene } from './rotorua-scene.ts';
 import { WaitomoScene } from './waitomo-scene.ts';
 import { beatAt, BOUNCER, boxesAt, groundAt, lineAt, moverAt, poolAt, STRETCH, ventAt, waterAt, type Course } from './world.ts';
 
@@ -22,9 +24,9 @@ const FEATHERED: Partial<Record<KindName, readonly [wing: string, body: string, 
 };
 
 /** The thieves that have their models. The rest are boxes. */
-const CASTS: Partial<Record<KindName, Cast>> = { stoat: THE_STOAT, 'old stoat': THE_OLD_STOAT, possum: THE_POSSUM };
+const CASTS: Partial<Record<KindName, Cast>> = { stoat: THE_STOAT, 'old stoat': THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG };
 /** The levels that have their art. The rest are gray boxes. */
-const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene(), 'Waitomo Caves': () => new WaitomoScene() };
+const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene(), 'Waitomo Caves': () => new WaitomoScene(), Rotorua: () => new RotoruaScene() };
 
 /** Draws a run on a canvas that fills its place */
 export class View {
@@ -163,6 +165,7 @@ export class View {
       this.drawDark(course, sx, sy, scale, high);
     }
     this.drawThief(run, sx, sy, scale, wide, high, elapsed);
+    scene?.front?.({ c, sx, sy, scale, left, right, wide, high, camera, time: bird.clock, thief: run.thief }, course);
     this.drawWater(run, sx, sy, scale, high, elapsed);
   }
 
