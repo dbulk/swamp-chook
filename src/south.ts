@@ -35,7 +35,7 @@ export const PUNAKAIKI: Course = {
   movers: [],
   chase: {
     kind: 'kahu',
-    speed: 16.8,
+    speed: 15.6, lead: 60, leadFor: 12,
     den: 850,
     forks: [
       { from: 205, to: 229, ways: [0, 8] },
@@ -89,7 +89,7 @@ export const FRANZ: Course = {
   movers: [],
   chase: {
     kind: 'kea',
-    speed: 20.5,
+    speed: 16.4, lead: 120, leadFor: 25,
     den: 845,
     plays: [80, 196, 412, 590, 744],
     forks: [

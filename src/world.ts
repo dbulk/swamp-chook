@@ -42,6 +42,7 @@ export interface Chase {
   den: number;
   forks: readonly { from: number; to: number; ways: readonly number[] }[];
   lead?: number; // blocks it gains by bolting at the start, if not as the others
+  leadFor?: number; // seconds over which that fades, the same
   plays?: readonly number[]; // places where it stops to play, wherever you are
   line?: readonly Point[]; // what it flies along, instead of the ground
 }

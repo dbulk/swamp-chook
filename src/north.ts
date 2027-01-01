@@ -33,7 +33,7 @@ export const WAITOMO: Course = {
   dark: [[105, 220, 0.35], [220, 340, 0.55], [340, 400, 0.7], [400, 730, 0.5], [730, 775, 0.25]],
   chase: {
     kind: 'possum',
-    speed: 12.8,
+    speed: 10.9, lead: 120, leadFor: 25,
     den: 840,
     forks: [
       { from: 222, to: 336, ways: [-4, 1.5] },
@@ -85,7 +85,7 @@ export const ROTORUA: Course = {
   movers: [],
   chase: {
     kind: 'hedgehog',
-    speed: 14.55,
+    speed: 12.4, lead: 120, leadFor: 25,
     den: 840,
     forks: [
       { from: 207, to: 268, ways: [0, 13] },
@@ -136,7 +136,7 @@ export const TAUPO: Course = {
   movers: [],
   chase: {
     kind: 'rat',
-    speed: 13.25,
+    speed: 10.7, lead: 120, leadFor: 25,
     den: 848,
     forks: [{ from: 238, to: 298, ways: [0, 4] }, { from: 352, to: 396, ways: [0, 4.5] }]
   }
@@ -194,7 +194,7 @@ export const WAIKATO: Course = {
   movers: [],
   chase: {
     kind: 'catfish',
-    speed: 16.3,
+    speed: 13.3, lead: 120, leadFor: 25,
     den: 845,
     forks: [
       { from: 78, to: 104, ways: [0, 4.5] },
