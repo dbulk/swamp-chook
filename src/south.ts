@@ -155,30 +155,31 @@ export const MILFORD: Course = {
   name: 'Milford Sound',
   length: 905,
   pit: -40,
-  ground: [flat(-30, 90), flat(824, 935, FIORD)],
-  pools: [{ x: 90, w: 734, y: FIORD - 0.1 }],
+  ground: [flat(-30, 50), flat(760, 935, FIORD)],
+  pools: [{ x: 50, w: 710, y: FIORD - 0.1 }],
   boxes: [
     ...ends(845),
-    fence(60, 0),
-    ...rocks(FIORD, 8, 108, 136, 164, 222, 250, 276, 312, 338, 364, 396, 420, 488, 516, 544, 572, 612, 636, 690, 716, 760, 786),
-    shelfAt(205, 283, 0),
-    { x: 295, y: -9, w: 85, h: 70 }, // the overhang
-    shelfAt(472, 560, 16),
-    ...slabs(-6, [606, 618], [624, 638]),
-    ...Array.from({ length: 16 }, (_, i): Box => ({ x: 664 + i * 5, y: -i * 0.4 - 1, w: 5, h: 1, sinks: 0.45 })) // the forest slide
+    fence(35, 0),
+    ...rocks(FIORD, 8, 84, 110, 136, 164, 250, 278, 306, 334, 372, 396, 450, 476, 520, 546, 572, 640, 666, 694, 730),
+    { x: 65, y: -9, w: 85, h: 70 }, // the overhang
+    shelfAt(232, 320, 16), // the cliff top, over the biggest fall
+    ...slabs(-6, [366, 378], [384, 398]),
+    ...Array.from({ length: 16 }, (_, i): Box => ({ x: 424 + i * 5, y: -i * 0.4 - 1, w: 5, h: 1, sinks: 0.45 })), // the forest slide
+    shelfAt(624, 712, 0) // the hanging valley
   ],
-  spikes: [...brambles(0, 246), ...brambles(16, 520)],
-  lifts: [fall(181, 24, 18, 20), fall(440, 32, 36, 28), fall(585, 20, 32, 20), fall(640, 24, 32, 20)],
+  spikes: [...brambles(16, 280), ...brambles(0, 666), ...brambles(FIORD, 800)],
+  lifts: [fall(200, 32, 36, 28), fall(345, 20, 32, 20), fall(400, 24, 32, 20), fall(600, 24, 18, 20)],
   bouncers: [],
   movers: [],
   chase: {
     kind: 'old stoat',
-    speed: 17.6,
+    speed: 13.7,
+    lead: 45,
     den: 845,
     forks: [
-      { from: 140, to: 283, ways: [FIORD, 0] },
-      { from: 440, to: 560, ways: [FIORD, 16] },
-      { from: 604, to: 740, ways: [FIORD, -4] }
+      { from: 200, to: 320, ways: [FIORD, 16] },
+      { from: 364, to: 500, ways: [FIORD, -4] },
+      { from: 600, to: 712, ways: [FIORD, 0] }
     ]
   }
 };

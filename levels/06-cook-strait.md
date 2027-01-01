@@ -1,5 +1,7 @@
 # 6. Cook Strait
 
+**As built, the order is different:** the sea and the ferry come first and the rocky coast and a long run ashore last, with a bigger head start and a slower gull. In the order below, she was caught in the first fifth or not at all. The ferry has one low deck and a top deck, and a well-timed skip loses nothing on the back of a swell.
+
 ## The idea
 
 The sea moves: the back of a swell throws you up, the front throws you on, and if you lose your rhythm the next swell gives it back.

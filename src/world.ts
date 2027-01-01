@@ -41,6 +41,7 @@ export interface Chase {
   speed: number; // on the flat, whatever the bird does. This is how hard the level is
   den: number;
   forks: readonly { from: number; to: number; ways: readonly number[] }[];
+  lead?: number; // blocks it gains by bolting at the start, if not as the others
   plays?: readonly number[]; // places where it stops to play, wherever you are
   line?: readonly Point[]; // what it flies along, instead of the ground
 }

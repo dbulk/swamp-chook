@@ -510,13 +510,13 @@ export function skipKeep (speed: number, off: number, t: Tuning, glass = false):
 function skip (b: Bird, off: number, pool: Pool, t: Tuning, events: Happening[]): void {
   const water = waterAt(pool, b.x, b.clock);
   const precise = 1 / (1 + (off / t.skipSoft) ** 2);
-  const downhill = -water.steep * Math.sign(b.vx); // a swell's front throws it on, and its back holds it a little
+  const downhill = -water.steep * Math.sign(b.vx); // a swell's front throws it on, and its back holds it a little, unless it's well timed
   const share = Math.min(1.25, Math.abs(b.vx) / t.runSpeed);
   b.vy = Math.max(2, Math.sqrt(2 * t.skipGravity * t.skipHeight * share) + water.rate + b.vx * water.steep);
   b.carry = pool.flow ?? 0;
   b.off = off;
   const more = b.entry === 'none' ? 0 : b.entry === 'glide' ? t.skipGlide : t.skipLand;
-  const push = downhill > 0 ? 6 * downhill * precise * Number(Math.abs(b.vx) < t.skipTop) : 2 * downhill;
+  const push = downhill > 0 ? 6 * downhill * precise * Number(Math.abs(b.vx) < t.skipTop) : 2 * downhill * (1 - precise);
   b.vx = b.vx * skipKeep(Math.abs(b.vx), off, t, pool.glass) + Math.sign(b.vx) * (more * precise + push);
   b.mode = 'air';
   b.press = 9; // used up
