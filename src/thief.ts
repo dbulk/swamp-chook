@@ -91,14 +91,14 @@ function chance (thief: Thief, of: 'seed' | 'moods' = 'seed'): number {
 }
 
 /** Its own pace, whatever the bird does. It bolts at the start, the same every time, then goes quicker and slower as the mood takes it, and slower uphill */
-function pace (thief: Thief, speed: number, slope: number, hills: number, lead: number, t: Tuning, dt: number): number {
+function pace (thief: Thief, speed: number, slope: number, hills: number, lead: number, leadFor: number, t: Tuning, dt: number): number {
   thief.moody -= dt;
   if (thief.moody <= 0) {
     thief.moody = t.moodLasts * (0.5 + chance(thief, 'moods'));
     thief.mood = 1 + t.moods * (2 * chance(thief, 'moods') - 1);
   }
   thief.time += dt;
-  const bolt = 2 * lead / t.boltFor * Math.max(0, 1 - thief.time / t.boltFor);
+  const bolt = 2 * lead / leadFor * Math.max(0, 1 - thief.time / leadFor);
   return bolt + speed * t.thieves * thief.mood * (1 - hills * Math.sin(slope));
 }
 
@@ -129,7 +129,7 @@ function choose (thief: Thief, ways: readonly number[], from: number, on: number
 }
 
 /** Moves it on by one step. Says whether it was caught, got away or dodged. */
-export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: Course, { kind: name, forks, den, speed, plays, line, lead }: Chase): 'caught' | 'escaped' | 'jink' | undefined {
+export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: Course, { kind: name, forks, den, speed, plays, line, lead, leadFor }: Chase): 'caught' | 'escaped' | 'jink' | undefined {
   const kind: Kind = KINDS[name];
   thief.watched += (bird.y - thief.watched) * Math.min(1, dt / 1.2);
   thief.since += dt;
@@ -151,7 +151,7 @@ export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: 
   const path = line && lineAt(line, thief.x);
   const slope = path ? Math.atan(path.rise) : ground?.slope ?? 0;
   const play = plays?.some((at) => thief.x >= at && thief.x < at + 6) ? 0.55 : 1;
-  const want = pace(thief, speed, forked && thief.way > 0 ? 0 : slope, kind.hills ?? t.hills, lead ?? t.bolt, t, dt) * on * play;
+  const want = pace(thief, speed, forked && thief.way > 0 ? 0 : slope, kind.hills ?? t.hills, lead ?? t.bolt, leadFor ?? t.boltFor, t, dt) * on * play;
   thief.speed += Math.max(-QUICK * dt, Math.min(QUICK * dt, want - thief.speed));
   thief.x += thief.speed * (dodging && into > 0 ? dodge.speed(into, slope) : 1) * dt;
 
