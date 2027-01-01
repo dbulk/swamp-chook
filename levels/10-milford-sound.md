@@ -1,5 +1,7 @@
 # 10. Milford Sound / Piopiotahi
 
+**As built, the order is different:** the overhang and Stirling Falls come in the first third, then the long drop, the forest slide, open water, the hanging valley and a run ashore, with a bigger head start and a slower stoat. In the order below, it was caught in the first fifth or not at all.
+
 *Tested* means tried in the current bird code with a throwaway script, not played. Everything else about play is a guess.
 
 ## The idea

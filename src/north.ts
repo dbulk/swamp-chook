@@ -212,34 +212,32 @@ export const STRAIT: Course = {
   length: 910,
   pit: -14,
   ground: [
-    flat(-30, 70),
-    [[130, 0], [180, 5], [200, 5]],
-    flat(700, 715),
-    flat(775, 790),
-    flat(830, 940)
+    flat(-30, 40),
+    flat(560, 575),
+    [[635, 0], [685, 5], [705, 5]],
+    flat(750, 940)
   ],
   pools: [
-    { x: 70, w: 60, y: -0.1 },
-    { x: 200, w: 130, y: -0.1, swell: { high: 1.2, long: 36, speed: 11 } },
-    { x: 330, w: 230, y: -0.1, swell: { high: 0.7, long: 36, speed: 11 } },
-    { x: 560, w: 140, y: -0.1, swell: { high: 1.8, long: 36, speed: 11 } },
-    { x: 715, w: 60, y: -0.1, flow: 3, swell: { high: 1, long: 60, speed: -6 } },
-    { x: 790, w: 40, y: -0.1 }
+    { x: 40, w: 30, y: -0.1 },
+    { x: 70, w: 130, y: -0.1, swell: { high: 1.2, long: 36, speed: 11 } },
+    { x: 200, w: 220, y: -0.1, swell: { high: 0.7, long: 36, speed: 11 } },
+    { x: 420, w: 140, y: -0.1, swell: { high: 1.8, long: 36, speed: 11 } },
+    { x: 575, w: 60, y: -0.1, flow: 3, swell: { high: 1, long: 60, speed: -6 } },
+    { x: 705, w: 45, y: -0.1 } // flat calm, in the Sounds
   ],
   boxes: [
     ...ends(850),
-    { x: 262, y: -1.6, w: 8, h: 1.9, travels: ferry }, // the stern step
-    { x: 270, y: -1.6, w: 56, h: 2.4, travels: ferry }, // the car deck
-    { x: 284, y: 4.4, w: 36, h: 0.6, travels: ferry }, // the top deck
-    { x: 274, y: 2.6, w: 4, h: 0.5, travels: ferry } // and the way up to it
+    { x: 134, y: -1.6, w: 62, h: 1.9, travels: ferry }, // the car deck, low enough to skip onto
+    { x: 154, y: 4.4, w: 36, h: 0.6, travels: ferry }, // the top deck
+    { x: 144, y: 2.6, w: 4, h: 0.5, travels: ferry } // and the way up to it
   ],
-  spikes: brambles(0, 148),
+  spikes: brambles(0, 653, 800),
   lifts: [
-    { x: 205, y: 6, w: 195, h: 80, up: 0, along: -9 },
-    { x: 400, y: 6, w: 200, h: 80, up: 0, along: 4 },
-    { x: 600, y: 6, w: 95, h: 80, up: 0, along: -9 }
+    { x: 75, y: 6, w: 195, h: 80, up: 0, along: -9 },
+    { x: 270, y: 6, w: 200, h: 80, up: 0, along: 4 },
+    { x: 470, y: 6, w: 90, h: 80, up: 0, along: -9 }
   ],
-  bouncers: [[116, -0.8]],
+  bouncers: [],
   movers: [],
-  chase: { kind: 'gull', speed: 13.3, den: 850, forks: [{ from: 330, to: 560, ways: [0, 5] }] }
+  chase: { kind: 'gull', speed: 11.3, lead: 60, den: 850, forks: [{ from: 200, to: 420, ways: [0, 5] }] }
 };
