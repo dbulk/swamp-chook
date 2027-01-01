@@ -39,9 +39,11 @@ export default defineConfig({
   build: {
     outDir: '../dist',
     emptyOutDir: true,
+    modulePreload: false, // each level's files are fetched as they're needed
     rolldownOptions: {
       output: {
-        entryFileNames: 'swamp-chook.js'
+        entryFileNames: 'swamp-chook.js',
+        chunkFileNames: 'levels/[name]-[hash].js'
       }
     }
   }

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Loads much faster. Each level's art and thief come while you play the one before
 - The Waikato River has its art: blue-green water under a pink sky, through the gates and the gorge, over Huka Falls and down the rapids. Fast water is dark and streaked, and slow water is pale
 - The river's thief is a catfish now, and a vain one, with your egg in his smile
 - Lake Taupō has its art: autumn willows, boatsheds, launches and a long jetty, with rough water dark and choppy and smooth water a mirror

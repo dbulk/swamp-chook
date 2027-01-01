@@ -4,6 +4,9 @@ import { audioState, isRunning, look, press, wait } from './browser.ts';
 import type { Run } from '../src/run.ts';
 
 await import('../src/main.ts'); // once there's a browser for it
+const { prepare } = await import('../src/art.ts');
+const { COURSES } = await import('../src/world.ts');
+await Promise.all(COURSES.map(prepare));
 
 type Chook = HTMLElement & { run: Run, state: string };
 

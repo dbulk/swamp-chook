@@ -1,22 +1,13 @@
 import { el, reducedMotion } from '@dbulk/game-shell';
+import { artFor, type Art } from './art.ts';
 import { Aunt } from './aunt.ts';
 import { canSkip, HALF, isRipe, onWater, ripeness, skipNear, TALL, type Bird, type Happening } from './bird.ts';
 import { EXPERT } from './expert.ts';
-import { NorthlandScene } from './northland-scene.ts';
-import { THE_CATFISH } from './catfish-poses.ts';
-import { THE_HEDGEHOG } from './hedgehog-poses.ts';
-import { THE_POSSUM } from './possum-poses.ts';
-import { THE_RAT } from './rat-poses.ts';
-import { Robber, type Cast } from './robber.ts';
+import { Robber } from './robber.ts';
 import { SAMPLE, type Dot, type Run, PERFECT } from './run.ts';
 import type { Scene } from './scene.ts';
-import { THE_OLD_STOAT, THE_STOAT } from './stoat-poses.ts';
 import { crouching, type KindName } from './thief.ts';
 import type { Tuning } from './tuning.ts';
-import { RotoruaScene } from './rotorua-scene.ts';
-import { TaupoScene } from './taupo-scene.ts';
-import { WaikatoScene } from './waikato-scene.ts';
-import { WaitomoScene } from './waitomo-scene.ts';
 import { beatAt, BOUNCER, boxesAt, groundAt, lineAt, moverAt, poolAt, STRETCH, ventAt, waterAt, type Course } from './world.ts';
 
 const TRAILS: Record<Bird['mode'], string> = { ground: '#777', air: '#3c78b4', climb: '#c07800', fly: '#1d9a5b', skim: '#00a5b8', swim: '#2f6f9f', under: '#1b3f66' };
@@ -26,11 +17,6 @@ const FURRY: Partial<Record<KindName, readonly [back: string, head: string, tail
 const FEATHERED: Partial<Record<KindName, readonly [wing: string, body: string, head: string]>> = {
   gull: ['#23262b', '#ffffff', '#ffffff'], kahu: ['#5a3d26', '#8a6138', '#5a3d26'], kea: ['#4f6b2c', '#6f8a3a', '#55702f'], falcon: ['#4a3a30', '#c9a77c', '#3d3029']
 };
-
-/** The thieves that have their models. The rest are boxes. */
-const CASTS: Partial<Record<KindName, Cast>> = { stoat: THE_STOAT, 'old stoat': THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG, rat: THE_RAT, catfish: THE_CATFISH };
-/** The levels that have their art. The rest are gray boxes. */
-const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene(), 'Waitomo Caves': () => new WaitomoScene(), Rotorua: () => new RotoruaScene(), 'Lake Taupō': () => new TaupoScene(), 'Waikato River': () => new WaikatoScene() };
 
 /** Draws a run on a canvas that fills its place */
 export class View {
@@ -43,7 +29,7 @@ export class View {
   private birdY = 0;
   private aunt: Aunt | undefined; // or a few boxes, where WebGL isn't to be had
   private robber: { kind: KindName, robber: Robber | undefined } | undefined; // the same
-  private scene: { name: string, scene: Scene | undefined } = { name: '', scene: undefined };
+  private scene: { art: Art | undefined, scene: Scene | undefined } = { art: undefined, scene: undefined };
   private stride = 0;
   private snap = 0; // time left of the wings snapping open
   private kick = 0;
@@ -62,19 +48,25 @@ export class View {
 
   /** Goes straight to the bird, for a new run */
   settle (run: Run): void {
-    const { name, chase } = run.course;
-    if (this.aunt && chase && this.robber?.kind !== chase.kind) {
-      const cast = CASTS[chase.kind];
-      this.robber = { kind: chase.kind, robber: cast && new Robber(cast) };
-    }
-    if (this.scene.name !== name) {
-      this.scene = { name, scene: SCENES[name]?.() };
-    }
+    this.dress(run);
     this.camera.x = this.birdX = run.bird.x;
     this.birdY = run.bird.y;
     this.camera.y = run.bird.y + 3;
     this.puffs = [];
     this.drops = [];
+  }
+
+  /** Puts on a level's art, if it's here and isn't on already */
+  private dress ({ course }: Run): void {
+    const art = artFor(course);
+    if (!art || this.scene.art === art) {
+      return;
+    }
+    const { cast, Scene } = art;
+    if (this.aunt && course.chase) {
+      this.robber = { kind: course.chase.kind, robber: cast && new Robber(cast) };
+    }
+    this.scene = { art, scene: Scene && new Scene() };
   }
 
   show (event: Happening, bird: Bird): void {
@@ -109,6 +101,12 @@ export class View {
       canvas.width = wide;
       canvas.height = high;
     }
+    if (!artFor(course)) { // on its way, and better blank than in boxes for a moment
+      c.fillStyle = '#cfe3e6';
+      c.fillRect(0, 0, wide, high);
+      return;
+    }
+    this.dress(run);
     this.follow(run, elapsed);
     this.kick = Math.max(0, this.kick - elapsed * 5);
     this.snap = Math.max(0, this.snap - elapsed);
