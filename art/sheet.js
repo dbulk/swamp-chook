@@ -1,9 +1,10 @@
 // Every pose on one page, drawn as the game draws them.
-// ?who= aunt, stoat, old, possum or hedgehog, ?sky= a color to see them against, such as dcecf2, ?bold=0 for real proportions, ?above= and ?ahead= to move the camera, in degrees, and ?big=1 for fewer, larger pictures
+// ?who= aunt, stoat, old, possum, hedgehog or rat, ?sky= a color to see them against, such as dcecf2, ?bold=0 for real proportions, ?above= and ?ahead= to move the camera, in degrees, and ?big=1 for fewer, larger pictures
 import { Model } from '../src/model.ts';
 import { AUNT, auntSizes, legAt, OPEN, POSES } from '../src/poses.ts';
 import { THE_HEDGEHOG } from '../src/hedgehog-poses.ts';
 import { THE_POSSUM } from '../src/possum-poses.ts';
+import { THE_RAT } from '../src/rat-poses.ts';
 import { cycleAt } from '../src/robber.ts';
 import { REAR, THE_OLD_STOAT, THE_STOAT } from '../src/stoat-poses.ts';
 const q = new URLSearchParams(location.search), bold = Number(q.get('bold') ?? 1), view = { above: Number(q.get('above') ?? 14), ahead: Number(q.get('ahead') ?? 12) };
@@ -25,11 +26,12 @@ function aunt () {
   for (const n of ['leap', 'glide', 'dive', 'pull', 'stall', 'land', 'crash', 'swim']) add(n, POSES[n], { sizes: auntSizes(bold, OPEN.has(n) ? 1 : 0) }, TILT[n]);
   return new Model(AUNT);
 }
-const THIEVES = { stoat: THE_STOAT, old: THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG }, who = q.get('who') ?? 'aunt';
-function thief ({ skeleton, cycle, moves, sizes, colors, ball }) {
+const THIEVES = { stoat: THE_STOAT, old: THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG, rat: THE_RAT }, who = q.get('who') ?? 'aunt';
+function thief ({ skeleton, cycle, moves, sizes, colors, ball, swim }) {
   const look = { sizes: sizes(bold, { egg: true, mouth: true }), planted: 1, colors };
   for (let i = 0; i < 8; i++) add(`hop ${i + 1}`, cycleAt(cycle, i / 8), { ...look, lift: .05 * Math.max(0, Math.cos(i / 4 * Math.PI)) });
   for (const [n, pose] of Object.entries(/stoat|old/.test(who) ? { ...moves, rear: REAR } : moves)) add(n, n !== 'glance' ? pose : cycleAt(cycle, .5).map((x, i) => (/^(neck|head|lip|lid|brow|jaw)/.test(skeleton.shape.bones[Math.floor(i / 3)]) ? pose[i] : x)), n === 'caught' ? { ...look, sizes: sizes(bold, { egg: false, mouth: false }) } : look);
+  swim?.cycle.forEach((pose, i) => { add(`swim ${i + 1}`, pose, { sizes: sizes(bold, { egg: true, mouth: true }), colors }); });
   if (ball) for (let i = 0; i < 4; i++) { const pose = moves.stand.slice(); pose[skeleton.shape.bones.indexOf('ball') * 3] = -i * 90; add(`roll ${i + 1}`, pose, { sizes: sizes(bold, { egg: true, mouth: true, curled: 1 }), colors }); }
   return new Model(skeleton);
 }
