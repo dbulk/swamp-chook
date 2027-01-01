@@ -39,13 +39,14 @@ interface Kind {
   below: readonly DodgeName[];
   hills?: number; // how much they slow and speed it, if not as the others
   sinks?: 'always' | 'above'; // when it dives, on water
+  dry?: boolean; // leaps over water, as it would a gap
 }
 
 export const KINDS = {
   stoat: { land: 1, water: 1, hover: (x) => Math.abs(Math.sin(x * 0.9)) * 0.35, above: ['skid', 'double'], level: ['leap'], below: ['leap'] },
   eel: { land: 0.91, water: 1.12, hover: () => 0, above: ['skid'], level: ['leap'], below: ['leap'], sinks: 'always' },
   magpie: { land: 1, water: 1, hover: (x) => 3.2 + 3.2 * Math.sin(x / 17), above: ['drop', 'skid'], level: ['soar', 'drop'], below: ['soar'] },
-  possum: { land: 1, water: 1, hover: (x) => Math.abs(Math.sin(x * 0.5)) * 0.5, above: ['skid'], level: ['cling'], below: ['leap'] },
+  possum: { land: 1, water: 1, dry: true, hover: (x) => Math.abs(Math.sin(x * 0.5)) * 0.5, above: ['skid'], level: ['cling'], below: ['leap'] },
   hedgehog: { land: 1, water: 0.75, hover: () => 0, above: ['curl'], level: ['curl'], below: ['hop'], hills: 0.8 },
   rat: { land: 1.03, water: 0.97, hover: () => 0, above: ['skid', 'double'], level: ['double'], below: ['leap'], sinks: 'above' },
   catfish: { land: 0.91, water: 1.12, hover: () => 0, above: ['skid'], level: ['leap'], below: ['leap'], sinks: 'always' },
@@ -103,8 +104,8 @@ function pace (thief: Thief, speed: number, slope: number, hills: number, lead: 
 }
 
 /** The height of the way along the ground, over water, logs and gaps */
-function floor (course: Course, x: number): number {
-  const ground = groundAt(course, x) ?? poolAt(course, x);
+function floor (course: Course, x: number, dry = false): number {
+  const ground = groundAt(course, x) ?? (dry ? undefined : poolAt(course, x));
   let y = ground?.y ?? 0;
   if (ground === undefined) { // hop it
     const edges = course.ground.flatMap((piece) => [piece[0], piece[piece.length - 1]]);
@@ -139,7 +140,7 @@ export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: 
   const gap = thief.x - bird.x;
   const over = bird.y - thief.y;
   const ground = groundAt(course, thief.x);
-  const wet = ground === undefined && poolAt(course, thief.x) !== undefined;
+  const wet = !kind.dry && ground === undefined && poolAt(course, thief.x) !== undefined;
   const fork = forks[thief.fork - 1];
   const forked = fork !== undefined && thief.x < fork.to;
 
@@ -165,7 +166,7 @@ export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: 
     thief.settled = t.settle;
   }
   const raised = forked && thief.way > 0;
-  const low = path?.y ?? floor(course, thief.x);
+  const low = path?.y ?? floor(course, thief.x, kind.dry);
   const target = (raised ? fork.ways[thief.way] : low) + kind.hover(thief.x) * (raised ? 0.4 : 1);
   thief.base += Math.max(-CLIMB * dt, Math.min(CLIMB * dt, target - thief.base));
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Waitomo goes down and down now, with stones, small gaps and pools along the floor, and four hollows under the glowworms to dive into and swoop out of
 - Waitomo has its art: in past limestone and bush to a cave lit gold, then down into the dark with the glowworms, and out the far side
 - The possum is a possum now, hopping along with your egg in his arms and amazed to see you
 - Northland has its art: a farm by an inlet with sheep and a woolshed to run over, kauri bush with branches to run along, and dunes down to the sea

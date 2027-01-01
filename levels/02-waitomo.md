@@ -1,10 +1,10 @@
 # 2. Waitomo Caves
 
-Claude's design, not yet agreed. Facts with links are checked, and so are the bot's speeds. The layout, and anything marked a guess, is untried.
+Claude's design, not yet agreed. Facts with links are checked, and so are the bot's speeds. The layout is from January 1, 2027, after Dave asked for stones, small gaps and some water. Anything marked a guess is untried, and the sections after the table are mostly from before it.
 
 ## The idea
 
-A roof cuts your climb short, so you fly low: a shallow swoop, a light touch on the floor, and off again. It feels like a limit, and turns out to be the fastest way to travel.
+The cave goes down and down, so diving is the quick way through it and running is the slow one. The roof keeps you low: a shallow swoop, a light touch on the floor, and off again. The floor is broken up with stones, small gaps and pools, because Dave found the first layout could be won by running straight.
 
 **The moment to talk about:** the dark squeezes down to nothing, the floor goes, and you fall out into a huge chamber with a roof full of glowworms.
 
@@ -22,17 +22,16 @@ A roof cuts your climb short, so you fly low: a shallow swoop, a light touch on 
 
 Heights are above the floor unless they say otherwise. The floor is at 0, then -4, then -28.
 
-| Blocks | What's there | The player | The possum |
+| Blocks | What's there | Running | Flying |
 |---|---|---|---|
-| 0–90 | **Bush edge.** Daylight, one low rock at 60, a bouncer at 38 | Runs, or takes a first flight | Bolts into the cave mouth |
-| 90–220 | **The mouth.** The roof slopes from 20 down to 9 by 130. Floor eases to -4. Stalagmites 1.8 high at 160 and 195 | Takes off, meets the roof, and comes down shallow by accident | Hops the stalagmites |
-| 220–340 | **The teeth.** Roof 10. Stalactites down to 5 at 230, 272 and 314. | Runs under freely, or fits one swoop between each pair | Fork: floor, or tooth to tooth at 6 |
-| 340–390 | **The squeeze.** The roof slopes to 5 for 40 blocks. Few glowworms, and a growing roar | Too low to swoop, so runs | Only its eyes and the egg show |
-| 390–510 | **The drop.** The floor falls 24. Roof 14 above the lip. One shaft of daylight. Far wall with an arch 9 high | Runs off, or dives and swoops down to the arch | Leaps, and lands well ahead |
-| 510–650 | **The river of stars.** Roof 8 to 10 in long, smooth waves. Clear floor | The fastest stretch in the level | Floor only |
-| 650–730 | **Broken floor.** Holes 8 wide at 670 and 712, a tooth down to 5 at 690 | The teeth again, with a price | Fork: floor, or along the roof at 6 |
-| 730–785 | **The way out.** Gray light, wētā, then a rock bridge 6 high from 765 to 775 | Ducks under the last roof | Runs |
-| 785–840 | **The gorge.** Open sky, ferns, a bouncer at 795, the hollow tree | Goes high from habit, or low, as the cave taught | Fork: ground or a branch at 4.5, then its den |
+| 0–99 | **Outside.** Limestone and bush, a bouncer at 38, a rock at 48, a stream at 62 | Hops the rock and the stream | A first flight |
+| 99–200 | **Going in.** The floor steps down 8, then another 8. A gap at 125, a stone at 139, a hanging stone at 188 | Hills, and a gap at the foot of one | Dives down each step |
+| 196–340 | **The gold cave.** Pools at 196 and 314, gaps at 268 and 291, stones at 215 and 338, and a hump at 239 | Stop and start | Over it all, or along shelves 5 up from 254 to 311 |
+| 340–390 | **The squeeze.** Roof 5 high from 350 to 376, over a gap of 4 | A low hop | Too low to fly |
+| 390–476 | **The drop.** The floor falls 24, with a pool at the bottom from 412 to 430. Far wall with an arch 11 high at 470 | Falls in the pool and has to swim | Dives, and pulls up over the water |
+| 476–652 | **The hollows.** Four, each 8 deep and 44 long. The first is dry, the second and fourth have pools in the bottom, and the third a gap | Up, down and wet | Dive in and swoop out, over and over |
+| 652–775 | **Broken floor.** Gaps at 668 and 690, a pool at 709, a hanging stone at 724, stones at 738 and 752, then a low way out | Stop and start | Under the roof, or along shelves 4.5 up |
+| 775–840 | **The gorge.** Open sky, a bouncer at 783, a small pool, two branches, the hollow tree | | |
 
 **The turnaround** is the open sky. Letting go of jump in the climb, then holding it again, opens the wings early: a roof of your own. The rules already allow it.
 
