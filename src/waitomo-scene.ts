@@ -1,3 +1,4 @@
+import { WAITOMO_LOW as LOW } from './north.ts';
 import { seeded } from './random.ts';
 import { around, Backdrop, bough, bush, fern, hill, kauri, mist, ponga, strata, tree, type Layer, type Place, type Scene, type Zones } from './scene.ts';
 import { groundAt, lineAt, type Box, type Course } from './world.ts';
@@ -246,8 +247,8 @@ export class WaitomoScene implements Scene {
       c.beginPath();
       c.moveTo(sx(a), sy(12));
       c.lineTo(sx(b), sy(12));
-      c.lineTo(sx(b + 20 * grow + 3), sy(-28));
-      c.lineTo(sx(a + 9), sy(-28));
+      c.lineTo(sx(b + 20 * grow + 3), sy(LOW));
+      c.lineTo(sx(a + 9), sy(LOW));
       c.fill();
     }
     if (thief && deep > 0) { // the egg is the only warm thing down here
@@ -264,17 +265,27 @@ export class WaitomoScene implements Scene {
     c.restore();
   }
 
+  water (x: number): string {
+    return x > DEEP.to && x < OUT ? '#2f8c9a60' : '#4fb3b060';
+  }
+
   land (place: Place, course: Course, boxes: readonly Box[]): void {
     const { c, sx, sy, scale, left, right, high } = place;
-    for (const [from, to] of [[670, 678], [712, 720]]) { // the holes
-      if (to > left && from < right) {
-        const dark = c.createLinearGradient(0, sy(-29), 0, sy(-35));
-        dark.addColorStop(0, '#0d2a3800');
-        dark.addColorStop(1, '#0d2a38');
-        c.fillStyle = dark;
-        c.fillRect(sx(from), sy(-29), (to - from) * scale, high);
+    course.ground.slice(1).forEach((piece, i) => { // the gaps, and the beds of the pools
+      const before = course.ground[i];
+      const [[from, y0], [to, y1]] = [before[before.length - 1], piece[0]];
+      if (to <= from || to < left || from > right) {
+        return;
       }
-    }
+      const [top, wet] = [Math.min(y0, y1), course.pools?.some(pool => pool.x === from)];
+      const color = wet ? from > DEEP.to && from < OUT ? '#123e52' : '#1f5f6c' : from < DEEP.to ? '#4a2f26' : '#0d2a38';
+      const shallow = from > DEEP.to && from < OUT ? '#3f9fa8' : '#6cc5bd';
+      const deep = c.createLinearGradient(0, sy(top - (wet ? 0 : 0.5)), 0, sy(top - 4));
+      deep.addColorStop(0, wet ? shallow : `${color}60`);
+      deep.addColorStop(1, color);
+      c.fillStyle = deep;
+      c.fillRect(sx(from) - 1, sy(top - (wet ? 0.1 : 0.5)), (to - from) * scale + 2, high * 2);
+    });
     this.trees(place, course);
     for (const line of course.roofs ?? []) {
       strata(place, line, ROOF, -1);
@@ -284,7 +295,7 @@ export class WaitomoScene implements Scene {
       strata(place, piece, GROUND);
     }
     c.fillStyle = '#c9f3e4'; // the edge of the drop, so the wall is plain to see
-    c.fillRect(sx(DROP - 0.3), sy(-4), 0.3 * scale, 24 * scale);
+    c.fillRect(sx(DROP - 0.3), sy(-16), 0.3 * scale, 24 * scale);
     this.floor(place, course);
     this.fringe(place, course);
     for (const box of boxes) {
@@ -300,7 +311,7 @@ export class WaitomoScene implements Scene {
 
   /** The rock the cave goes into and comes out of, which you run past on the way */
   private bluffs ({ c, sx, sy, scale, left, right, high }: Place): void {
-    for (const [edge, way, foot] of [[MOUTH, 1, 0], [OUT - 5, -1, -28]]) {
+    for (const [edge, way, foot] of [[MOUTH, 1, 0], [OUT - 5, -1, LOW]]) {
       if (edge < left - 14 || edge > right + 14) {
         continue;
       }
@@ -422,17 +433,21 @@ export class WaitomoScene implements Scene {
       return;
     }
     if (h >= 60) { // rock, which the roof and the bluffs cover
-      if (x === 510) {
+      if (x === 470) {
         const [light, mid] = ['#3f8288', '#2c636e'];
         c.fillStyle = mid;
         c.fillRect(sx(x), sy(y + h), w * scale, h * scale);
         c.fillStyle = light;
-        c.fillRect(sx(x), sy(10), 0.3 * scale, 29 * scale);
+        c.fillRect(sx(x), sy(y + h), 0.3 * scale, h * scale);
       }
       return;
     }
     if (h === 0.6) {
-      bough(place, x, y, w, h);
+      if (x > MOUTH && x < OUT) {
+        this.shelf(place, x, y, w, h);
+      } else {
+        bough(place, x, y, w, h);
+      }
       return;
     }
     const colors = x < MOUTH ? ['#cdd0c4', '#a9afa6', '#868f89'] : x < DEEP.to ? ['#d79a62', '#a3683f', '#78482f'] : ['#e2fff5', '#84cdc4', '#4b9a9c'];
@@ -462,6 +477,28 @@ export class WaitomoScene implements Scene {
         this.worm(place, x + w * (0.28 + 0.44 * luck(i + x)), y + 0.2 + luck(i * 3 + x) * 1.5, i);
       }
     }
+  }
+
+  /** A shelf of flowstone, with drips under it */
+  private shelf ({ c, sx, sy, scale }: Place, x: number, y: number, w: number, h: number): void {
+    const [rim, body, drip] = x < DEEP.to ? ['#ffefc4', '#b9824f', '#996843'] : ['#c9f3e4', '#4a8f92', '#2c636e'];
+    c.fillStyle = drip;
+    c.beginPath();
+    for (let at = 0.6; at < w - 0.3; at += 0.75) {
+      const long = (0.3 + luck(x + at) * 1.1) * Math.min(1, at, w - at);
+      c.moveTo(sx(x + at - 0.4), sy(y + 0.1));
+      c.quadraticCurveTo(sx(x + at - 0.05), sy(y - long * 0.3), sx(x + at), sy(y - long));
+      c.quadraticCurveTo(sx(x + at + 0.05), sy(y - long * 0.3), sx(x + at + 0.4), sy(y + 0.1));
+    }
+    c.fill();
+    c.fillStyle = body;
+    c.beginPath();
+    c.roundRect(sx(x), sy(y + h), w * scale, h * scale, 0.28 * scale);
+    c.fill();
+    c.fillStyle = rim;
+    c.beginPath();
+    c.roundRect(sx(x), sy(y + h), w * scale, 0.22 * scale, 0.11 * scale);
+    c.fill();
   }
 
   private worm ({ c, sx, sy, scale, time }: Place, x: number, y: number, i: number): void {
@@ -529,15 +566,15 @@ export class WaitomoScene implements Scene {
       tree(c, sx(18), sy(-0.1), 8 * scale, ['#a9c47b', '#86aa6b', '#6f9561', '#85765f']);
     }
     for (const { x, y, w, h } of course.boxes) {
-      if (h === 0.6 && x < right + 6 && x + w > left - 6) {
+      if (h === 0.6 && (x < MOUTH || x > OUT) && x < right + 6 && x + w > left - 6) {
         for (const share of [0.2, 0.8]) {
-          ponga(c, sx(x + w * share), sy(-28.1), (y + 27.8) * scale, '#4f8452', '#6fa356', '#6b5445');
+          ponga(c, sx(x + w * share), sy(LOW - 0.1), (y - LOW - 0.2) * scale, '#4f8452', '#6fa356', '#6b5445');
         }
       }
     }
     const x = (course.chase?.den ?? 0) + 2;
     if (x < right + 6) {
-      const floor = -28.1;
+      const floor = LOW - 0.1;
       kauri(c, sx(x), sy(floor), -10, 6.4 * scale, ['#c4ac89', '#a58b6b', '#846c54']);
       for (const [color, w, h] of [['#6b543f', 1.75, 3.5], ['#2b2320', 1.4, 3.1]] as const) {
         c.fillStyle = color;

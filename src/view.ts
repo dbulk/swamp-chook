@@ -460,7 +460,8 @@ export class View {
     for (const pool of course.pools ?? []) {
       const { x, w, y, flow = 0, glass, swell } = pool;
       for (const turn of [-course.length, 0, course.length]) {
-        c.fillStyle = glass ? '#9fdcee90' : '#4f93b080';
+        const painted = this.scene.scene?.water?.(x);
+        c.fillStyle = painted ?? (glass ? '#9fdcee90' : '#4f93b080');
         if (swell) {
           c.beginPath();
           c.moveTo(sx(x + turn), high);
@@ -478,6 +479,15 @@ export class View {
           }
         } else {
           c.fillRect(sx(x + turn), sy(y), w * scale, Math.max(0, high - sy(y)));
+          if (painted) { // light along the top, and on the ripples
+            c.fillStyle = '#f2fffad0';
+            c.fillRect(sx(x + turn), sy(y), w * scale, 0.1 * scale);
+            c.fillStyle = '#f2fffa70';
+            for (let i = 0; i < w / 1.6; i++) {
+              const long = 0.6 + 0.5 * Math.sin(bird.clock * 1.7 + i * 2.3);
+              c.fillRect(sx(x + turn + Math.min(w - 1.2, i * 1.6 + 0.2)), sy(y - 0.35 - i * 7 % 4 * 0.28), long * scale, 0.07 * scale);
+            }
+          }
         }
         if (glass) {
           c.fillStyle = '#ffffffd0';

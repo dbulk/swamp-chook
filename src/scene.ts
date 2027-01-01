@@ -21,6 +21,7 @@ export interface Scene {
   back: (place: Place) => void; // everything behind the course
   land: (place: Place, course: Course, boxes: readonly Box[]) => void;
   happen?: (event: Happening, bird: Bird) => void;
+  water?: (x: number) => string; // what it looks like from in front, so see-through
 }
 
 type Paint = (c: CanvasRenderingContext2D, wide: number, high: number) => void;

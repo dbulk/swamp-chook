@@ -100,7 +100,7 @@ function headroom (b: Bird, course: Course, boxes: readonly Box[]): number {
 }
 
 /** One try at a level by someone who reacts to what's in front of them, and doesn't always manage it. */
-export function attempt (m: Mastery, t: Tuning, course: Course, seed: number, speed = (course.chase as Chase).speed): Outcome {
+export function attempt (m: Mastery, t: Tuning, course: Course, seed: number, speed = (course.chase as Chase).speed, watch?: (b: Bird) => void): Outcome {
   const random = seeded(seed * 104729 + 11);
   const off = (skill: number): number => spread(skill) * Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
   const rules = { ...course.chase as Chase, speed };
@@ -160,7 +160,7 @@ export function attempt (m: Mastery, t: Tuning, course: Course, seed: number, sp
         high = headroom(b, course, boxes);
       }
       const away = hazard ? hazard.away - (i % 6) * DT * b.vx : 99;
-      if (hazard && Math.abs(hazard.x - seen) > 1) {
+      if (hazard && !(Math.abs(hazard.x - seen) <= 1)) { // also when it has seen nothing yet
         seen = hazard.x;
         const blind = random() < misses(m.dodge);
         const early = hazard.kind === 'gap' ? 0.1 : hazard.kind === 'spike' ? 0.24 : 0.14 + Math.min(4, hazard.high) * 0.05;
@@ -325,6 +325,7 @@ export function attempt (m: Mastery, t: Tuning, course: Course, seed: number, sp
         return done(false);
       }
     }
+    watch?.(b);
     const outcome = chase(thief, b, t, DT, course, rules);
     if (outcome === 'caught' || outcome === 'escaped') {
       return done(outcome === 'caught');

@@ -1,44 +1,75 @@
 import { brambles, duck, ends, fence, flat, pads, rocks, slabs } from './pieces.ts';
-import type { Box, Course, Vent } from './world.ts';
+import type { Box, Course, Point, Vent } from './world.ts';
 
-/** Under a low roof, where shallow swoops pay. `levels/02-waitomo.md` has the thinking behind it. */
+/** How high the floor is once you've gone down the shaft */
+export const WAITOMO_LOW = -40;
+const UNDER = -16; // the floor of the gold cave, once it has stepped down
+/** Smooth hollows one after another, each to dive into and swoop out of */
+const bowls = (from: number, to: number, count: number, rim: number, deep: number): Point[] => Array.from({ length: count * 16 + 1 }, (_, i) =>
+  [from + (to - from) * i / (count * 16), rim - deep * (1 - Math.cos(i * Math.PI / 8)) / 2]);
+const HOLLOWS = bowls(476, 652, 4, WAITOMO_LOW, 8);
+const hollowAt = (x: number): number => WAITOMO_LOW - 4 * (1 - Math.cos((x - 476) * Math.PI / 22));
+const within = (from: number, to: number): Point[] => [[from, hollowAt(from)], ...HOLLOWS.filter(([x]) => x > from && x < to), [to, hollowAt(to)]];
+
+/** Down and down, where diving pays and running doesn't. `levels/02-waitomo.md` has the thinking behind it. */
 export const WAITOMO: Course = {
   name: 'Waitomo Caves',
   length: 900,
-  pit: -42,
+  pit: [[-30, -12], [90, -12], [180, -28], [404, -28], [405.5, -62], [950, -62]],
   ground: [
-    [[-30, 0], [100, 0], [150, -4], [405, -4]],
-    flat(405, 670, -28),
-    flat(678, 712, -28),
-    flat(720, 930, -28)
+    flat(-30, 62),
+    [[72, 0], [99, 0], [112, -8], [125, -8]],
+    [[130, -8], [150, -8], [156, -5], [160, -5], [178, UNDER], [196, UNDER]],
+    [[208, UNDER], [226, UNDER], [237, -10], [241, -10], [251, UNDER], [268, UNDER]],
+    flat(274, 291, UNDER),
+    flat(296, 314, UNDER),
+    flat(326, 361, UNDER),
+    flat(365, 405, UNDER),
+    flat(405, 412, WAITOMO_LOW),
+    [[430, WAITOMO_LOW], ...within(476, 536)],
+    within(548, 583),
+    within(589, 624),
+    [...within(636, 652), [668, WAITOMO_LOW]],
+    flat(674, 690, WAITOMO_LOW),
+    flat(696, 709, WAITOMO_LOW),
+    flat(722, 804.5, WAITOMO_LOW),
+    flat(811.5, 930, WAITOMO_LOW)
+  ],
+  pools: [
+    { x: 62, w: 10, y: -0.1 }, // a stream, going the same way
+    { x: 196, w: 12, y: UNDER - 0.1 }, { x: 314, w: 12, y: UNDER - 0.1 },
+    { x: 412, w: 18, y: WAITOMO_LOW - 0.1 }, // where you come down, if you only fall
+    { x: 536, w: 12, y: hollowAt(536) - 0.1 }, { x: 624, w: 12, y: hollowAt(624) - 0.1 }, // in the bottoms of two hollows
+    { x: 709, w: 13, y: WAITOMO_LOW - 0.1 }, { x: 804.5, w: 7, y: WAITOMO_LOW - 0.1 }
   ],
   roofs: [
-    [[90, 20], [130, 7], [160, 6], [340, 6], [352, 1], [392, 1], [400, 10], [510, 10]],
-    [[510, -19], [530, -18], [550, -20], [575, -18], [600, -20], [625, -18], [650, -19], [730, -19], [765, -21]]
+    [[90, 20], [118, 4], [150, 4], [180, -5], [340, -5], [350, -11], [376, -11], [388, -2], [470, -2]],
+    [[470, -29], ...HOLLOWS.map(([x, y]): Point => [x, y + 11 - (y - WAITOMO_LOW) / 2]), [730, -30], [765, -33]]
   ],
   boxes: [
     ...ends(840),
     { x: 88, y: 20, w: 2, h: 200 }, // the cliff over the way in
-    { x: 60, y: 0, w: 2, h: 1.8 },
-    { x: 160, y: -4, w: 1.5, h: 1.8 }, { x: 195, y: -4, w: 1.5, h: 1.8 },
-    ...[230, 272, 314].map((x): Box => ({ x, y: 1, w: 2, h: 6, soft: true })),
-    { x: 510, y: -19, w: 2, h: 60 }, // the far wall, over its arch
-    { x: 690, y: -23, w: 2, h: 5, soft: true },
-    { x: 765, y: -22, w: 10, h: 120 },
-    ...slabs(-23.5, [790, 804], [812, 828])
+    { x: 48, y: 0, w: 2, h: 1.8 },
+    ...[[139, -8], [215, UNDER], [338, UNDER], [390, UNDER], [448, WAITOMO_LOW], [738, WAITOMO_LOW], [752, WAITOMO_LOW]].map(([x, y]): Box => ({ x, y, w: 1.5, h: 1.8 })),
+    { x: 188, y: -10.5, w: 2, h: 6, soft: true }, { x: 330, y: -10.5, w: 2, h: 6, soft: true }, { x: 724, y: -34.5, w: 2, h: 5, soft: true },
+    ...slabs(UNDER + 5, [254, 265], [279, 288], [301, 311]), // a shelf over the worst of the floor
+    { x: 470, y: WAITOMO_LOW + 11, w: 2, h: 60 }, // the far wall, over its arch
+    ...slabs(WAITOMO_LOW + 4.5, [678, 687], [700, 708]),
+    { x: 765, y: WAITOMO_LOW + 6, w: 10, h: 120 },
+    ...slabs(WAITOMO_LOW + 4.5, [790, 804], [812, 828])
   ],
   spikes: [],
-  bouncers: [[38, 0], [783, -28]],
+  bouncers: [[38, 0], [783, WAITOMO_LOW]],
   movers: [],
   dark: [[105, 220, 0.35], [220, 340, 0.55], [340, 400, 0.7], [400, 730, 0.5], [730, 775, 0.25]],
   chase: {
     kind: 'possum',
-    speed: 10.9, lead: 120, leadFor: 25,
+    speed: 11, lead: 120, leadFor: 25,
     den: 840,
     forks: [
-      { from: 222, to: 336, ways: [-4, 1.5] },
-      { from: 655, to: 728, ways: [-28, -22.5] },
-      { from: 788, to: 830, ways: [-28, -23.5] }
+      { from: 252, to: 311, ways: [UNDER, UNDER + 5] },
+      { from: 676, to: 708, ways: [WAITOMO_LOW, WAITOMO_LOW + 4.5] },
+      { from: 788, to: 828, ways: [WAITOMO_LOW, WAITOMO_LOW + 4.5] }
     ]
   }
 };
