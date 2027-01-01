@@ -1,7 +1,7 @@
 import type { Bird, Happening } from './bird.ts';
 import { seeded } from './random.ts';
-import { around, Backdrop, bush, clouds, fern, hill, mist, strata, type Layer, type Place, type Scene, type Zones } from './scene.ts';
-import { BOUNCER, groundAt, moverAt, type Box, type Course, type Pool } from './world.ts';
+import { around, Backdrop, buoys, bush, clouds, fern, hill, mist, papango, strata, type Layer, type Place, type Scene, type Zones } from './scene.ts';
+import { groundAt, type Box, type Course, type Pool } from './world.ts';
 
 const SHED = { from: 54, to: 78, wet: 70 }; // where its floor gives way to water
 const PUMICE = ['#fbf3df', '#e3d3b4', '#c4ab88', '#a0866c', '#7d6757'];
@@ -165,8 +165,8 @@ export class TaupoScene implements Scene {
         this.box(place, course, box);
       }
     }
-    this.buoys(place, course);
-    this.ducks(place, course);
+    buoys(place, course, this.bounced);
+    papango(place, course, this.bounced);
     this.den(place, course);
   }
 
@@ -408,71 +408,6 @@ export class TaupoScene implements Scene {
         }
         c.fill();
       }
-    }
-  }
-
-  private buoys ({ c, sx, sy, scale, left, right, time }: Place, course: Course): void {
-    for (const [x, y] of course.bouncers) {
-      if (x < left - 2 || x > right + 2) {
-        continue;
-      }
-      const since = time - this.bounced.at;
-      const dip = since >= 0 && since < 1 && Math.abs(x - this.bounced.x) < 2.5 ? 0.35 * Math.exp(-since * 4) * Math.cos(since * 14) : 0;
-      const r = BOUNCER.half;
-      c.save();
-      c.translate(sx(x), sy(y + BOUNCER.high - r - dip + 0.05 * Math.sin(time * 2 + x)));
-      c.rotate(0.07 * Math.sin(time * 1.7 + x));
-      c.scale(scale, scale);
-      for (const [color, from, to] of [['#c23f2e', 0, Math.PI * 2], ['#f0704a', Math.PI * 0.75, Math.PI * 1.75]] as const) {
-        c.fillStyle = color;
-        c.beginPath();
-        c.arc(0, 0, r, from, to);
-        c.fill();
-      }
-      c.fillStyle = '#fff7e3';
-      c.beginPath();
-      c.ellipse(0, -r * 0.02, r, r * 0.3, 0, 0, Math.PI * 2);
-      c.fill();
-      c.strokeStyle = '#4b3b3a';
-      c.lineWidth = 0.1;
-      c.beginPath();
-      c.arc(0, -r - 0.08, 0.14, 0, Math.PI * 2);
-      c.stroke();
-      c.restore();
-    }
-  }
-
-  /** Pāpango, small and dark with a bright yellow eye */
-  private ducks ({ c, sx, sy, scale, left, right, time }: Place, course: Course): void {
-    for (const duck of course.ducks ?? []) {
-      const { x, y, w, h } = moverAt(duck, time);
-      if (x > right + 2 || x + w < left - 2) {
-        continue;
-      }
-      const way = moverAt(duck, time + 0.05).x < x ? -1 : 1;
-      const since = time - this.bounced.at;
-      const squash = since >= 0 && since < 0.7 && Math.abs(x + w / 2 - this.bounced.x) < 2.5 ? 1 - 0.4 * Math.exp(-since * 7) * Math.cos(since * 20) : 1;
-      c.save();
-      c.translate(sx(x + w / 2), sy(y));
-      c.scale(way * scale * w / 1.7, -scale * squash * h);
-      const beat = Math.sin(time * 26 + duck.x);
-      const wing = (color: string, lean: number): void => {
-        c.fillStyle = color;
-        c.beginPath();
-        c.moveTo(0.28, 0.55);
-        c.quadraticCurveTo(0.1 + lean, 0.55 + beat * 0.9, -0.35 + lean, 0.5 + beat * 1.25);
-        c.quadraticCurveTo(-0.5 + lean, 0.5 + beat * 0.4, -0.42, 0.45);
-        c.fill();
-      };
-      wing('#57495a', 0.16);
-      for (const [color, px, py, rx, ry, turn] of [['#2c2630', -0.08, 0.45, 0.78, 0.27, 0.05], ['#e9dfd0', -0.12, 0.31, 0.45, 0.12, 0.04], ['#2c2630', -0.84, 0.48, 0.22, 0.09, 0.1], ['#3a3142', 0.7, 0.6, 0.27, 0.23, 0], ['#8fa9b8', 1.0, 0.55, 0.18, 0.08, -0.1], ['#ffd23f', 0.77, 0.66, 0.08, 0.08, 0], ['#1a1418', 0.79, 0.66, 0.035, 0.04, 0]] as const) {
-        c.fillStyle = color;
-        c.beginPath();
-        c.ellipse(px, py, rx, ry, turn, 0, Math.PI * 2);
-        c.fill();
-      }
-      wing('#453a4a', 0);
-      c.restore();
     }
   }
 

@@ -3,6 +3,7 @@ import { Aunt } from './aunt.ts';
 import { canSkip, HALF, isRipe, onWater, ripeness, skipNear, TALL, type Bird, type Happening } from './bird.ts';
 import { EXPERT } from './expert.ts';
 import { NorthlandScene } from './northland-scene.ts';
+import { THE_CATFISH } from './catfish-poses.ts';
 import { THE_HEDGEHOG } from './hedgehog-poses.ts';
 import { THE_POSSUM } from './possum-poses.ts';
 import { THE_RAT } from './rat-poses.ts';
@@ -14,6 +15,7 @@ import { crouching, type KindName } from './thief.ts';
 import type { Tuning } from './tuning.ts';
 import { RotoruaScene } from './rotorua-scene.ts';
 import { TaupoScene } from './taupo-scene.ts';
+import { WaikatoScene } from './waikato-scene.ts';
 import { WaitomoScene } from './waitomo-scene.ts';
 import { beatAt, BOUNCER, boxesAt, groundAt, lineAt, moverAt, poolAt, STRETCH, ventAt, waterAt, type Course } from './world.ts';
 
@@ -26,9 +28,9 @@ const FEATHERED: Partial<Record<KindName, readonly [wing: string, body: string, 
 };
 
 /** The thieves that have their models. The rest are boxes. */
-const CASTS: Partial<Record<KindName, Cast>> = { stoat: THE_STOAT, 'old stoat': THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG, rat: THE_RAT };
+const CASTS: Partial<Record<KindName, Cast>> = { stoat: THE_STOAT, 'old stoat': THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG, rat: THE_RAT, catfish: THE_CATFISH };
 /** The levels that have their art. The rest are gray boxes. */
-const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene(), 'Waitomo Caves': () => new WaitomoScene(), Rotorua: () => new RotoruaScene(), 'Lake Taupō': () => new TaupoScene() };
+const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene(), 'Waitomo Caves': () => new WaitomoScene(), Rotorua: () => new RotoruaScene(), 'Lake Taupō': () => new TaupoScene(), 'Waikato River': () => new WaikatoScene() };
 
 /** Draws a run on a canvas that fills its place */
 export class View {
@@ -483,7 +485,7 @@ export class View {
             }
           }
         } else {
-          c.fillRect(sx(x + turn), sy(y), w * scale, Math.max(0, high - sy(y)));
+          c.fillRect(sx(x + turn), sy(y), w * scale, Math.max(0, Math.min((this.scene.scene?.deep ?? Infinity) * scale, high - sy(y))));
           if (painted) { // light along the top, and on the ripples
             c.fillStyle = '#f2fffad0';
             c.fillRect(sx(x + turn), sy(y), w * scale, 0.1 * scale);
@@ -499,13 +501,13 @@ export class View {
           c.fillRect(sx(x + turn), sy(y), w * scale, 0.12 * scale);
         }
         c.fillStyle = '#ffffff90';
-        for (let i = 0; flow > 0 && i < w / 5; i++) { // the current
+        for (let i = 0; flow > 0 && !this.scene.scene?.falls && i < w / 5; i++) { // the current
           const at = (i * 5 + bird.time * flow) % w;
           c.fillRect(sx(x + turn + at), sy(y - 0.3 - i % 3 * 0.5), Math.min(1.6, w - at) * scale, 0.08 * scale);
         }
       }
       const above = poolAt(course, x - 0.5);
-      if (above && above.y > y + 1) { // a waterfall
+      if (above && above.y > y + 1 && !this.scene.scene?.falls) { // a waterfall
         for (let i = 0; i < 6; i++) {
           c.fillRect(sx(x + i * 0.35), sy(above.y), 0.18 * scale, (above.y - y) * scale);
         }
@@ -515,6 +517,9 @@ export class View {
       }
     }
     for (const { x, y, w, h, of } of course.covers ?? []) {
+      if (of === 'log' && this.scene.scene?.falls) {
+        continue;
+      }
       if (of === 'log') {
         c.fillStyle = '#3d2c1ff0';
         c.fillRect(sx(x), sy(y + h), w * scale, h * scale);

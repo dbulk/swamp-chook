@@ -42,6 +42,7 @@ Who they are, for their poses now and for the story and cutscenes later. Add eac
 | The old stoat (Milford Sound) | The same one, older and much better at it | Gray in the face, and wearing the feather he took from her |
 | The hedgehog (Rotorua) | Grumpy, and in no hurry. Takes being chased as an insult | Scowls. Balances the egg on his prickles, and curls up in a huff and rolls, with the egg still on top. |
 | The rat (Lake Taupō) | Nervy and fussy. Sure something is about to go wrong, and can't bear the egg getting wet | Worried eyebrows. Holds the egg up over his back in the curl of his tail, even swimming, and keeps it up when he dives. A brown Norway rat, and must never look like a kiore, which matters to Māori. |
+| The catfish (Waikato River) | Vain. Certain that you're chasing him because you admire him | Half-shut eyes, a raised brow, and barbels like a grand moustache. Smiles round the egg. Sleek in the water, and on land he flops along on his belly as if he meant to. Claude's idea. Dave sent photos for it on January 1, 2027, and hasn't seen him yet |
 | The possum (Waitomo) | Greedy and a bit dim | Hugs the egg with both arms. Surprised every time he finds she's still behind him, and baffled when it's gone |
 
 Dave agreed to the hedgehog and the rat on January 1, 2027, and the rest on December 31, 2026.
