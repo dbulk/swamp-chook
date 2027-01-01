@@ -48,8 +48,8 @@ export function write ({ url, name, title, ref, note, colors, rig, soles }) {
   const clips = { idle: Array.from({ length: 12 }, (_, k) => ({ wag: 4 * Math.sin(Math.PI * k / 6) })) };
   const plan = { schema: 'layered-plan-v1', frame: { up: '+z', front: '+y', note }, joints: {}, segments, dials: {}, palette: codes, rig, clips };
   writeFileSync(new URL(`${name}.args.json`, url), JSON.stringify({ as: 'creature', title, spec: { plan } }));
-  const both = soles.flatMap(([bone, p]) => p[0] === 0 ? [[bone, round(p)]] // on its middle, where there's only one
-    : [['R', 1], ['L', -1]].map(([S, m]) => [bone + S, round([p[0] * m, p[1], p[2]])]));
+  const both = [['R', 1], ['L', -1]].flatMap(([S, m]) => soles.filter(([, p]) => m > 0 || p[0] !== 0) // one on its middle is there only once
+    .map(([bone, p]) => [p[0] === 0 ? bone : bone + S, round([p[0] * m, p[1], p[2]])]));
   writeFileSync(new URL('rig.json', url), JSON.stringify({ ref, far: '^(arm|fore|paw|thigh|shin|foot)L$', colors, codes, soles: both }));
   console.log('segments', segments.length);
 }

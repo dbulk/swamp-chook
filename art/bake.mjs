@@ -4,6 +4,7 @@
 //   node bake.mjs <name> <exported.glb>
 import { Buffer } from 'node:buffer';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { pack } from '../src/pack.ts';
 const [name, file] = process.argv.slice(2), here = (f) => new URL(f, import.meta.url);
 const glb = readFileSync(file), rig = JSON.parse(readFileSync(here(`${name}/rig.json`)));
 const size = glb.readUInt32LE(12), gltf = JSON.parse(glb.subarray(20, 20 + size)), start = 28 + size;
@@ -42,8 +43,8 @@ export const ${name.toUpperCase()}: Shape = {
   soles: ${js(rig.soles)}, // the lowest parts of its feet
   colors: { ${names.map((n) => `${n}: '${rig.colors[n]}'`).join(', ')} },
   unit: ${UNIT}, // metres in one step of a position
-  vertices: ${vertices.length}, // 16 bytes each: position, color, shade, bones and their weights. Then three numbers to a triangle
-  data: '${out.toString('base64')}'
+  vertices: ${vertices.length}, // as pack.ts packs them
+  data: '${Buffer.from(pack(out, vertices.length)).toString('base64')}'
 };
 `);
 paint.forEach((p, v) => linear(rig.colors[names[p]]).forEach((x, k) => glb.writeFloatLE(x, offset(gltf.accessors[prim.attributes.COLOR_0]) + v * 12 + k * 4)));
