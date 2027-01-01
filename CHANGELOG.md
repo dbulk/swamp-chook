@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Waikato River has its art: blue-green water under a pink sky, through the gates and the gorge, over Huka Falls and down the rapids. Fast water is dark and streaked, and slow water is pale
+- The river's thief is a catfish now, and a vain one, with your egg in his smile
 - Lake Taupō has its art: autumn willows, boatsheds, launches and a long jetty, with rough water dark and choppy and smooth water a mirror
 - The rat is a rat now, and a worried one, holding your egg up out of the water with his tail
 - Rotorua has its art: hot springs, geysers, redwoods, mud, a warm stream, and a view over a lake to the mountains
