@@ -4,11 +4,15 @@ import { EXPERT } from './expert.ts';
 import { SAMPLE, type Dot, type Run, PERFECT } from './run.ts';
 import { crouching, type KindName } from './thief.ts';
 import type { Tuning } from './tuning.ts';
-import { BOUNCER, groundAt, moverAt, poolAt, STRETCH, type Course } from './world.ts';
+import { beatAt, BOUNCER, boxesAt, groundAt, lineAt, moverAt, poolAt, STRETCH, ventAt, waterAt, type Course } from './world.ts';
 
 const TRAILS: Record<Bird['mode'], string> = { ground: '#777', air: '#3c78b4', climb: '#c07800', fly: '#1d9a5b', skim: '#00a5b8', swim: '#2f6f9f', under: '#1b3f66' };
 const SPRAY: Partial<Record<Happening, number>> = { skim: 4, skip: 8, fluff: 5, splash: 4, dunk: 14, flap: 4 }; // drops
 const PUFF = 0.45; // seconds one lasts
+const FURRY: Partial<Record<KindName, readonly [back: string, head: string, tail: number]>> = { possum: ['#7d7468', '#a39a8c', 1.1], hedgehog: ['#5b4634', '#a98e6c', 0], rat: ['#6a5a4c', '#85725f', 1.2] };
+const FEATHERED: Partial<Record<KindName, readonly [wing: string, body: string, head: string]>> = {
+  gull: ['#23262b', '#ffffff', '#ffffff'], kahu: ['#5a3d26', '#8a6138', '#5a3d26'], kea: ['#4f6b2c', '#6f8a3a', '#55702f'], falcon: ['#4a3a30', '#c9a77c', '#3d3029']
+};
 
 /** Draws a run in gray boxes, on a canvas that fills its place */
 export class View {
@@ -18,11 +22,12 @@ export class View {
   private readonly tuning: Tuning;
   private readonly camera = { x: 5, y: 4, across: 30 };
   private birdX = 0; // in the last frame
+  private birdY = 0;
   private stride = 0;
   private snap = 0; // time left of the wings snapping open
   private kick = 0;
   private drops: { x: number, y: number, vx: number, vy: number, age: number }[] = [];
-  private word: { text: string, x: number, y: number, age: number } | undefined; // how the last pull was timed
+  private word: { text: string, x: number, y: number, age: number } | undefined; // how the last pull or skip was timed
   private puffs: { x: number, y: number, vx: number, vy: number, age: number }[] = [];
 
   constructor (tuning: Tuning) {
@@ -32,14 +37,16 @@ export class View {
   /** Goes straight to the bird, for a new run */
   settle (run: Run): void {
     this.camera.x = this.birdX = run.bird.x;
+    this.birdY = run.bird.y;
     this.camera.y = run.bird.y + 3;
     this.puffs = [];
     this.drops = [];
   }
 
-  show (event: Happening, { x, y, vx, off }: Bird): void {
-    if (event === 'boost' || event === 'mistimed') {
-      this.word = { text: Math.abs(off) <= PERFECT ? 'Perfect!' : off < 0 ? 'early' : 'late', x, y, age: 0 };
+  show (event: Happening, { x, y, vx, off, entry }: Bird): void {
+    if (event === 'boost' || event === 'mistimed' || event === 'skip') {
+      const timed = Math.abs(off) <= PERFECT ? 'Perfect!' : off < 0 ? 'early' : 'late';
+      this.word = { text: event === 'skip' && entry === 'glide' ? `Glide! ${timed}` : timed, x, y, age: 0 };
     }
     const drops = SPRAY[event] ?? 0;
     for (let i = 0; i < drops; i++) {
@@ -98,8 +105,9 @@ export class View {
       const { text, x, y, age } = this.word;
       c.save();
       c.globalAlpha = Math.min(1, (0.9 - age) * 4);
-      c.fillStyle = text === 'Perfect!' ? '#b87900' : '#4a5560';
-      c.font = `bold ${(text === 'Perfect!' ? 1.3 : 0.9) * scale}px sans-serif`;
+      const perfect = text.endsWith('Perfect!');
+      c.fillStyle = perfect ? '#b87900' : '#4a5560';
+      c.font = `bold ${(perfect ? 1.3 : 0.9) * scale}px sans-serif`;
       c.textAlign = 'center';
       c.fillText(text, sx(x), sy(y + 2.6 + age * 1.5));
       c.restore();
@@ -111,13 +119,16 @@ export class View {
       c.fill();
     }
     this.drawBird(bird, course, sx(bird.x), sy(bird.y), scale, elapsed);
+    this.drawDark(course, sx, sy, scale, high);
     this.drawThief(run, sx, sy, scale, wide, high);
     this.drawWater(run, sx, sy, scale, high, elapsed);
   }
 
-  private follow ({ bird, course }: Run, elapsed: number): void {
+  private follow ({ bird, course, thief }: Run, elapsed: number): void {
     const { camera, tuning } = this;
     const jump = bird.x - this.birdX;
+    const rate = elapsed > 0 ? Math.max(-40, Math.min(40, (bird.y - this.birdY) / elapsed)) : 0; // rising air moves it too
+    this.birdY = bird.y;
     if (Math.abs(jump) > course.length / 2) { // it went round, so go with it
       camera.x += Math.sign(jump) * course.length;
     }
@@ -126,8 +137,39 @@ export class View {
     const speed = Math.hypot(bird.vx, bird.vy);
     camera.across += (tuning.zoom + tuning.zoomSpeed * Math.max(0, speed - 6) - camera.across) * ease(1.5);
     camera.x += (bird.x + bird.vx * tuning.lookAhead - camera.x) * ease(tuning.camX);
-    const up = bird.mode === 'ground' || onWater(bird) ? 3 : 1 + Math.max(-4, bird.vy * 0.15);
+    const pool = poolAt(course, bird.x);
+    let up = bird.mode === 'ground' || onWater(bird) ? 3 : 1 + Math.max(-4, rate * 0.15);
+    if (up < 3 && thief && Math.abs(thief.x - bird.x) < 16 && thief.y < bird.y - 6) { // look down at it
+      up = Math.max(-7, (thief.y - bird.y) * 0.5);
+    } else if (up < 3 && pool && bird.y - pool.y > 8) {
+      up = Math.min(up, -3);
+    }
     camera.y += (bird.y + up - camera.y) * ease(tuning.camY);
+  }
+
+  /** Takes away the background, and never an edge. Glowworms follow the roof, and nothing else. */
+  private drawDark (course: Course, sx: (x: number) => number, sy: (y: number) => number, scale: number, high: number): void {
+    const { context: c } = this;
+    for (const [from, to, much] of course.dark ?? []) {
+      c.fillStyle = `rgb(10 18 40 / ${much})`;
+      c.fillRect(sx(from), 0, (to - from) * scale, high);
+      for (let x = from; x < to; x += 0.5) {
+        const floor = groundAt(course, x);
+        c.fillStyle = '#dfe8ee';
+        if (floor) {
+          c.fillRect(sx(x), sy(floor.y), 0.5 * scale + 1, 0.1 * scale);
+        }
+        const roof = course.roofs?.map((line) => lineAt(line, x)).find((found) => found !== undefined);
+        if (roof) {
+          c.fillStyle = '#6ff0d8';
+          c.fillRect(sx(x + x * 7 % 0.4), sy(roof.y - 0.1 - x * 13 % 3 * 0.12), 0.13 * scale, 0.13 * scale);
+        }
+      }
+      c.fillStyle = '#b6fff0';
+      for (const box of course.boxes.filter(({ x, soft }) => soft && x >= from && x < to)) {
+        c.fillRect(sx(box.x), sy(box.y + 0.15), box.w * scale, 0.15 * scale);
+      }
+    }
   }
 
   /** Something to see speed against in the air */
@@ -161,23 +203,82 @@ export class View {
       c.lineTo(sx(points[points.length - 1][0]) + 0.5, high + 1);
       c.fill();
     }
-    for (const { x, y, w, h, up } of course.lifts ?? []) {
-      c.fillStyle = '#ffffff30';
+    c.fillStyle = '#bfe3f2';
+    for (const [from, to] of course.ice ?? []) {
+      for (let x = from; x < to; x += 1) {
+        const at = groundAt(course, x);
+        const next = groundAt(course, x + 0.99);
+        if (at && next) {
+          c.beginPath();
+          c.moveTo(sx(x), sy(at.y));
+          c.lineTo(sx(x + 1) + 0.5, sy(next.y));
+          c.lineTo(sx(x + 1) + 0.5, sy(next.y - 0.6));
+          c.lineTo(sx(x), sy(at.y - 0.6));
+          c.fill();
+        }
+      }
+    }
+    for (const { x, y, w, h, beat, press } of course.vents ?? []) {
+      const now = ventAt({ x, y, w, h, beat, press }, bird.clock);
+      const soon = now > 0 ? 0 : 1 - Math.min(1, (((beat.phase - bird.clock) % beat.period + beat.period) % beat.period) / 0.8);
+      c.fillStyle = '#4a6470';
+      c.fillRect(sx(x), sy(y + 0.15), w * scale, 0.5 * scale);
+      c.fillStyle = '#eefaffc0';
+      if (now > 0) {
+        c.fillRect(sx(x + w * 0.15), sy(y + now), w * 0.7 * scale, now * scale);
+      } else if (soon > 0) { // it swells first
+        c.beginPath();
+        c.ellipse(sx(x + w / 2), sy(y), w / 2 * scale, soon * 1.3 * scale, 0, Math.PI, 0);
+        c.fill();
+      }
+    }
+    for (const { x, y, w, h, up: push, along = 0, beat, rest = 0 } of course.lifts ?? []) {
+      const up = beat && beatAt(beat, bird.clock) === undefined ? rest : push;
+      if (along !== 0) { // wind
+        c.fillStyle = '#ffffff80';
+        for (let i = 0; i < w / 4; i++) {
+          c.fillRect(sx(x + ((i * 4 + bird.time * along * 2) % w + w) % w), sy(y + 1 + i * 7 % 23), 2.4 * scale, 0.07 * scale);
+        }
+        continue;
+      }
+      if (beat && up === 0) { // the next slide trickles down
+        c.fillStyle = '#ffffff40';
+        c.fillRect(sx(x + w * 0.4), sy(y + h), w * 0.2 * scale, h * scale);
+        continue;
+      }
+      c.fillStyle = up < 0 ? '#ffffff58' : '#ffffff30';
       c.fillRect(sx(x), sy(y + h), w * scale, h * scale);
       c.fillStyle = '#ffffffb0';
       for (let i = 0; i < w; i++) { // streaks that rise with it
-        const along = (i * 0.37 + bird.time * up / h) % 1;
-        c.fillRect(sx(x + i + 0.4), sy(y + along * h), 0.08 * scale, 1.6 * scale);
+        const high = ((i * 0.37 + bird.time * up / h) % 1 + 1) % 1;
+        c.fillRect(sx(x + i + 0.4), sy(y + high * h), 0.08 * scale, 1.6 * scale);
       }
     }
-    for (const { x, y, w, h, sinks } of course.boxes) {
+    for (const { x, y, w, h, sinks } of boxesAt(course, bird.clock)) {
       const under = sinks !== undefined && bird.mode === 'ground' && bird.x + HALF > x && bird.x - HALF < x + w && Math.abs(bird.y - y - h) < 0.1;
       const give = under ? Math.min(1, bird.stood / sinks) * 0.35 : 0;
       c.fillStyle = sinks === undefined ? '#6d757b' : '#5d8a4f';
       c.fillRect(sx(x), sy(y + h - give), w * scale, h * scale);
     }
+    c.fillStyle = '#59616a';
+    for (const line of course.roofs ?? []) {
+      c.beginPath();
+      c.moveTo(sx(line[0][0]), sy(line[0][1] + 60));
+      line.forEach(([x, y]) => { c.lineTo(sx(x), sy(y)); });
+      c.lineTo(sx(line[line.length - 1][0]), sy(line[line.length - 1][1] + 60));
+      c.fill();
+    }
     for (const duck of course.ducks ?? []) {
       const { x, y, w, h } = moverAt(duck, bird.clock);
+      if (duck.of === 'sheep') {
+        c.fillStyle = '#f5f2ea';
+        c.fillRect(sx(x), sy(y + h), w * 0.8 * scale, h * 0.75 * scale);
+        c.fillStyle = '#3a3532';
+        c.fillRect(sx(x + w * 0.75), sy(y + h * 0.9), w * 0.25 * scale, h * 0.4 * scale);
+        c.fillRect(sx(x + w * 0.15), sy(y + h * 0.3), 0.15 * scale, h * 0.3 * scale);
+        c.fillRect(sx(x + w * 0.6), sy(y + h * 0.3), 0.15 * scale, h * 0.3 * scale);
+        continue;
+      }
       c.fillStyle = '#e8c15a';
       c.fillRect(sx(x), sy(y + h * 0.7), w * scale, h * 0.7 * scale);
       c.fillRect(sx(x + w * 0.65), sy(y + h), w * 0.35 * scale, h * 0.6 * scale);
@@ -264,20 +365,30 @@ export class View {
       c.fillStyle = color;
       c.fillRect(x + dx * scale, y - (dy + h) * crouch * scale, w * scale, h * crouch * scale);
     };
-    if (kind === 'stoat') {
+    if (kind === 'old stoat') {
+      box(-1.7, 0.45, 0.6, 0.12, '#3a4a78'); // her feather
+    }
+    const colors = FURRY[kind];
+    if (colors) {
+      const [back, head, long] = colors;
+      box(-0.75 - long, 0.25, long, 0.18, head);
+      box(-0.75, 0.1, 1.3, 0.7, back);
+      box(0.4, 0.3, 0.5, 0.45, head);
+    } else if (kind === 'stoat' || kind === 'old stoat') {
       box(-1.5, 0.25, 0.9, 0.2, '#6b3a1c'); // tail
       box(-0.75, 0.15, 1.4, 0.55, '#d9742b');
       box(0.4, 0.5, 0.55, 0.45, '#d9742b');
-    } else if (kind === 'eel') {
+    } else if (kind === 'eel' || kind === 'catfish') {
       for (let i = 0; i < 7; i++) {
         box(-1.5 + i * 0.35, 0.2 + Math.sin(time * 16 - i) * 0.18, 0.4, 0.4, i === 6 ? '#8aa03a' : '#5f7327');
       }
     } else {
       const beat = Math.sin(time * 22) * 0.6;
-      box(-1.1, 0.35, 0.7, 0.18, '#15171c');
-      box(-0.6, 0.15, 1.1, 0.55, '#f1f1f1');
-      box(0.3, 0.45, 0.5, 0.45, '#15171c');
-      box(-0.4, 0.55 + Math.min(0, beat), 0.6, Math.abs(beat) + 0.1, '#15171c');
+      const [wing, body, head] = FEATHERED[kind] ?? ['#15171c', '#f1f1f1', '#15171c'];
+      box(-1.1, 0.35, 0.7, 0.18, wing);
+      box(-0.6, 0.15, 1.1, 0.55, body);
+      box(0.3, 0.45, 0.5, 0.45, head);
+      box(-0.4, 0.55 + Math.min(0, beat), 0.6, Math.abs(beat) + 0.1, wing);
     }
   }
 
@@ -285,10 +396,32 @@ export class View {
   private drawWater (run: Run, sx: (x: number) => number, sy: (y: number) => number, scale: number, high: number, elapsed: number): void {
     const { context: c, tuning } = this;
     const { bird, course } = run;
-    for (const { x, w, y, flow = 0 } of course.pools ?? []) {
+    for (const pool of course.pools ?? []) {
+      const { x, w, y, flow = 0, glass, swell } = pool;
       for (const turn of [-course.length, 0, course.length]) {
-        c.fillStyle = '#4f93b080';
-        c.fillRect(sx(x + turn), sy(y), w * scale, Math.max(0, high - sy(y)));
+        c.fillStyle = glass ? '#9fdcee90' : '#4f93b080';
+        if (swell) {
+          c.beginPath();
+          c.moveTo(sx(x + turn), high);
+          for (let at = x; at <= x + w; at += 1) {
+            c.lineTo(sx(at + turn), sy(waterAt(pool, at, bird.clock).y));
+          }
+          c.lineTo(sx(x + w + turn), high);
+          c.fill();
+          c.fillStyle = '#ffffffa0'; // the fronts are pale
+          for (let at = x; at < x + w; at += 1) {
+            const { y: top, steep } = waterAt(pool, at, bird.clock);
+            if (-steep * Math.sign(swell.speed) > 0.06) {
+              c.fillRect(sx(at + turn), sy(top), scale, 0.14 * scale);
+            }
+          }
+        } else {
+          c.fillRect(sx(x + turn), sy(y), w * scale, Math.max(0, high - sy(y)));
+        }
+        if (glass) {
+          c.fillStyle = '#ffffffd0';
+          c.fillRect(sx(x + turn), sy(y), w * scale, 0.12 * scale);
+        }
         c.fillStyle = '#ffffff90';
         for (let i = 0; flow > 0 && i < w / 5; i++) { // the current
           const at = (i * 5 + bird.time * flow) % w;
@@ -329,7 +462,7 @@ export class View {
       c.strokeStyle = `rgb(255 255 255 / ${near * 0.8})`;
       c.lineWidth = scale * 0.06;
       c.beginPath();
-      c.ellipse(sx(bird.x), sy(pool.y), scale * (0.3 + (1 - near) * 1.5), scale * 0.12, 0, 0, Math.PI * 2);
+      c.ellipse(sx(bird.x), sy(waterAt(pool, bird.x, bird.clock).y), scale * (0.3 + (1 - near) * 1.5), scale * 0.12, 0, 0, Math.PI * 2);
       c.stroke();
     }
     c.fillStyle = '#eaf6fb';

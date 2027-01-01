@@ -3,15 +3,35 @@ import type { KindName } from './thief.ts';
 
 /** Courses wrap, so running right brings you round again. Heights go up. */
 export type Point = readonly [x: number, y: number];
-export interface Box { x: number; y: number; w: number; h: number; sinks?: number } // y is the bottom, and sinks is how long it holds you up
+export interface Box {
+  x: number;
+  y: number; // the bottom
+  w: number;
+  h: number;
+  sinks?: number; // how long it holds you up
+  brittle?: boolean; // a sloppy landing breaks it at once
+  soft?: boolean; // hangs down, and clipping its tip only pushes you under
+  travels?: { speed: number; until: number }; // moves right from the start, for that many seconds
+}
 
 /** A moving enemy. Its place depends only on the time since the run began, so it can be learned. */
-export interface Mover extends Box { dx: number; dy: number; period: number; phase: number }
+export interface Mover extends Box { dx: number; dy: number; period: number; phase: number; of?: 'sheep' }
 
 /** Water in a gap between banks, with y its surface. The bird swims on it and can't fall through. */
-export interface Pool { x: number; w: number; y: number; flow?: number } // flow carries the bird along, in blocks a second
-/** Air that carries anything flying or falling in it upwards */
-export interface Lift extends Box { up: number }
+export interface Pool {
+  x: number;
+  w: number;
+  y: number;
+  flow?: number; // carries the bird along, in blocks a second
+  glass?: boolean; // smooth, so skips pay more
+  swell?: { high: number; long: number; speed: number }; // waves moving right, or left if the speed is below 0
+}
+/** Goes on and off by the run's clock, so it can be learned. `phase` is when it first comes on, in seconds. */
+export interface Beat { period: number; on: number; phase: number }
+/** Air that carries anything flying or falling in it: up, or down if `up` is below 0, and sideways */
+export interface Lift extends Box { up: number; along?: number; beat?: Beat; rest?: number } // rest is its push while it's off
+/** Throws the bird as it goes off. A blowhole throws anyone in it to the same height. A geyser sinks as it runs, throws as high as it stands, and only if jump is pressed. */
+export interface Vent extends Box { beat: Beat; press?: boolean; reach?: number } // h is how high it throws, and reach how high above its foot it still catches you
 /** Drawn over the bird and the thief, to hide them. Nothing else notices it. */
 export interface Cover extends Box { of: 'log' | 'reeds' }
 
@@ -21,17 +41,23 @@ export interface Chase {
   speed: number; // on the flat, whatever the bird does. This is how hard the level is
   den: number;
   forks: readonly { from: number; to: number; ways: readonly number[] }[];
+  plays?: readonly number[]; // places where it stops to play, wherever you are
+  line?: readonly Point[]; // what it flies along, instead of the ground
 }
 
 export interface Course {
   name: string;
   length: number;
-  pit: number; // fall below this and you're put back
+  pit: number | readonly Point[]; // fall below this and you're put back. Points are for a level that climbs or drops
   ground: readonly (readonly Point[])[]; // stretches solid all the way down, with gaps between
   pools?: readonly Pool[];
   spikes?: readonly Box[]; // hurt from any side
   lifts?: readonly Lift[];
+  vents?: readonly Vent[];
+  ice?: readonly (readonly [from: number, to: number])[];
+  roofs?: readonly (readonly Point[])[]; // solid upwards
   covers?: readonly Cover[];
+  dark?: readonly (readonly [from: number, to: number, much: number])[]; // only drawn, from 0 to 1
   ducks?: readonly Mover[]; // to bounce off, and harmless
   chase?: Chase;
   boxes: readonly Box[];
@@ -106,8 +132,20 @@ export const STRETCH: Course = {
   medals: { gold: 21, silver: 27, bronze: 36 }
 };
 
+/** Nothing but flat land and water, each lake wider than the last, to learn to skip on */
+export const LAKES: Course = {
+  name: 'Skipping practice',
+  length: 520,
+  pit: -14,
+  ground: [[[-30, 0], [35, 0]], [[55, 0], [85, 0]], [[120, 0], [150, 0]], [[205, 0], [235, 0]], [[325, 0], [355, 0]], [[505, 0], [550, 0]]],
+  pools: [[35, 20], [85, 35], [150, 55], [235, 90], [355, 150]].map(([x, w]) => ({ x, w, y: -0.1 })),
+  boxes: [],
+  bouncers: [],
+  movers: []
+};
+
 /** The first is the one to begin with */
-export const COURSES: readonly Course[] = [STRETCH, LOOP, ...CHASES];
+export const COURSES: readonly Course[] = [...CHASES, STRETCH, LOOP, LAKES];
 
 export function moverAt (m: Mover, clock: number): Box {
   const turn = Math.sin((clock / m.period + m.phase) * Math.PI * 2);
@@ -131,4 +169,57 @@ export function groundAt (course: Course, x: number): Surface | undefined {
     }
   }
   return undefined;
+}
+
+/** The height of a line at x, and how steep it is, if it reaches there */
+export function lineAt (line: readonly Point[], x: number): { y: number; rise: number } | undefined {
+  for (let i = 1; i < line.length; i++) {
+    const [x0, y0] = line[i - 1];
+    const [x1, y1] = line[i];
+    if (x >= x0 && x < x1) {
+      const rise = (y1 - y0) / (x1 - x0);
+      return { y: y0 + rise * (x - x0), rise };
+    }
+  }
+  return undefined;
+}
+
+export const pitAt = ({ pit }: Course, x: number): number =>
+  typeof pit === 'number' ? pit : lineAt(pit, x)?.y ?? pit[x < pit[0][0] ? 0 : pit.length - 1][1];
+
+/** Seconds since it came on, or undefined while it's off */
+export function beatAt ({ period, on, phase }: Beat, clock: number): number | undefined {
+  const since = ((clock - phase) % period + period) % period;
+  return since < on ? since : undefined;
+}
+
+/** How high a vent throws right now, or 0 while it's off */
+export function ventAt ({ h, press, beat }: Vent, clock: number): number {
+  const since = beatAt(beat, clock);
+  return since === undefined ? 0 : press ? h * (1 - since / beat.on * 2 / 3) : h;
+}
+
+const FADE = 10; // blocks over which a swell dies away at each bank
+
+/** The surface of the water: its height, how steep it is along x, and how fast it's rising. */
+export function waterAt ({ x: from, w, y, swell }: Pool, x: number, clock: number): { y: number; steep: number; rate: number } {
+  if (!swell) {
+    return { y, steep: 0, rate: 0 };
+  }
+  const k = Math.PI * 2 / swell.long;
+  const turn = k * (x - swell.speed * clock);
+  const high = swell.high * Math.max(0, Math.min(1, (x - from) / FADE, (from + w - x) / FADE));
+  return { y: y + high * Math.sin(turn), steep: high * k * Math.cos(turn), rate: -high * k * swell.speed * Math.cos(turn) };
+}
+
+const moving = new WeakMap<Course, boolean>();
+
+/** The boxes where they are now, as a few of them travel */
+export function boxesAt (course: Course, clock: number): readonly Box[] {
+  let any = moving.get(course);
+  if (any === undefined) {
+    any = course.boxes.some(({ travels }) => travels);
+    moving.set(course, any);
+  }
+  return any ? course.boxes.map((box) => box.travels ? { ...box, x: box.x + box.travels.speed * Math.min(clock, box.travels.until) } : box) : course.boxes;
 }

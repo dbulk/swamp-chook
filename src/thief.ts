@@ -1,7 +1,7 @@
 import { HALF, TALL, type Bird } from './bird.ts';
 import { seeded } from './random.ts';
 import type { Tuning } from './tuning.ts';
-import { groundAt, poolAt, type Chase, type Course } from './world.ts';
+import { groundAt, lineAt, poolAt, type Chase, type Course } from './world.ts';
 
 export const THIEF = { half: 0.6, tall: 0.9 };
 const CLIMB = 22; // how fast it gets up and down between ways
@@ -12,7 +12,7 @@ const QUICK = 45; // how fast it changes speed
  * None of them makes it faster than it was, so every one costs it ground.
  * `up` is how far it goes from its way, and `speed` what its speed is multiplied by, both by the time since the crouch.
  */
-interface Dodge { seconds: number; up: (s: number) => number; speed: (s: number) => number }
+interface Dodge { seconds: number; up: (s: number) => number; speed: (s: number, slope: number) => number }
 const arc = (s: number, seconds: number): number => s > 0 && s < seconds ? 4 * (s / seconds) * (1 - s / seconds) : 0;
 const DODGES = {
   none: { seconds: 0, up: () => 0, speed: () => 1 },
@@ -21,7 +21,12 @@ const DODGES = {
   double: { seconds: 1, up: (s) => 0.8 * arc(s, 0.4), speed: (s) => s < 0.35 ? -0.6 : 1 }, // back under you
   sink: { seconds: 1, up: (s) => -2.4 * Math.min(1, arc(s, 1) * 2), speed: () => 0.95 }, // beneath the water
   soar: { seconds: 1.6, up: (s) => 6 * arc(s, 1.6), speed: (s) => s < 0.5 ? 0.85 : 1 },
-  drop: { seconds: 0.9, up: (s) => -4 * arc(s, 0.9), speed: () => 0.95 }
+  drop: { seconds: 0.9, up: (s) => -4 * arc(s, 0.9), speed: () => 0.95 },
+  cling: { seconds: 1.3, up: (s) => 4 * Math.min(1, arc(s, 1.3) * 1.6), speed: () => 0.8 }, // up the rock, and back down
+  curl: { seconds: 0.5, up: () => 0, speed: (_, slope) => slope > 0.05 ? -0.5 : slope < -0.05 ? 1 : 0.1 }, // rolls back at you uphill
+  hop: { seconds: 0.5, up: (s) => 2 * arc(s, 0.5), speed: () => 0.9 },
+  vault: { seconds: 0.8, up: (s) => 4.2 * arc(s, 0.8), speed: (s) => s < 0.45 ? -0.4 : 1 }, // back over your head
+  feint: { seconds: 1.2, up: (s) => 1.6 * arc(s, 0.3) + 3.6 * arc(s - 0.55, 0.65), speed: (s) => s < 0.3 ? 1 : s < 0.55 ? 0.3 : 0.95 } // a small hop, then the real one
 } satisfies Record<string, Dodge>;
 type DodgeName = keyof typeof DODGES;
 
@@ -32,12 +37,23 @@ interface Kind {
   above: readonly DodgeName[]; // what it does when you come from there, in turn
   level: readonly DodgeName[];
   below: readonly DodgeName[];
+  hills?: number; // how much they slow and speed it, if not as the others
+  sinks?: 'always' | 'above'; // when it dives, on water
 }
 
 export const KINDS = {
   stoat: { land: 1, water: 1, hover: (x) => Math.abs(Math.sin(x * 0.9)) * 0.35, above: ['skid', 'double'], level: ['leap'], below: ['leap'] },
-  eel: { land: 0.91, water: 1.12, hover: () => 0, above: ['skid'], level: ['leap'], below: ['leap'] },
-  magpie: { land: 1, water: 1, hover: (x) => 3.2 + 3.2 * Math.sin(x / 17), above: ['drop', 'skid'], level: ['soar', 'drop'], below: ['soar'] }
+  eel: { land: 0.91, water: 1.12, hover: () => 0, above: ['skid'], level: ['leap'], below: ['leap'], sinks: 'always' },
+  magpie: { land: 1, water: 1, hover: (x) => 3.2 + 3.2 * Math.sin(x / 17), above: ['drop', 'skid'], level: ['soar', 'drop'], below: ['soar'] },
+  possum: { land: 1, water: 1, hover: (x) => Math.abs(Math.sin(x * 0.5)) * 0.5, above: ['skid'], level: ['cling'], below: ['leap'] },
+  hedgehog: { land: 1, water: 0.75, hover: () => 0, above: ['curl'], level: ['curl'], below: ['hop'], hills: 0.8 },
+  rat: { land: 1.03, water: 0.97, hover: () => 0, above: ['skid', 'double'], level: ['double'], below: ['leap'], sinks: 'above' },
+  catfish: { land: 0.91, water: 1.12, hover: () => 0, above: ['skid'], level: ['leap'], below: ['leap'], sinks: 'always' },
+  gull: { land: 1, water: 1, hover: () => 2.1, above: ['drop'], level: ['soar'], below: ['soar'] },
+  kahu: { land: 1, water: 1, hover: (x) => 1.6 + 1.1 * Math.sin(x / 9), above: ['drop', 'skid'], level: ['soar', 'skid'], below: ['soar'] },
+  kea: { land: 1, water: 1, hover: (x) => Math.abs(Math.sin(x * 0.45)) * 1.5, above: ['skid', 'double'], level: ['vault'], below: ['leap'] },
+  falcon: { land: 1, water: 1, hover: (x) => 5 + 5 * Math.sin(x / 6), above: ['drop'], level: ['soar', 'drop'], below: ['soar'] },
+  'old stoat': { land: 1, water: 1, hover: (x) => Math.abs(Math.sin(x * 0.9)) * 0.35, above: ['skid', 'double', 'feint'], level: ['leap', 'feint'], below: ['leap'] }
 } satisfies Record<string, Kind>;
 export type KindName = keyof typeof KINDS;
 
@@ -75,7 +91,7 @@ function chance (thief: Thief, of: 'seed' | 'moods' = 'seed'): number {
 }
 
 /** Its own pace, whatever the bird does. It bolts at the start, the same every time, then goes quicker and slower as the mood takes it, and slower uphill */
-function pace (thief: Thief, speed: number, slope: number, t: Tuning, dt: number): number {
+function pace (thief: Thief, speed: number, slope: number, hills: number, t: Tuning, dt: number): number {
   thief.moody -= dt;
   if (thief.moody <= 0) {
     thief.moody = t.moodLasts * (0.5 + chance(thief, 'moods'));
@@ -83,7 +99,7 @@ function pace (thief: Thief, speed: number, slope: number, t: Tuning, dt: number
   }
   thief.time += dt;
   const bolt = 2 * t.bolt / t.boltFor * Math.max(0, 1 - thief.time / t.boltFor);
-  return bolt + speed * t.thieves * thief.mood * (1 - t.hills * Math.sin(slope));
+  return bolt + speed * t.thieves * thief.mood * (1 - hills * Math.sin(slope));
 }
 
 /** The height of the way along the ground, over water, logs and gaps */
@@ -113,7 +129,7 @@ function choose (thief: Thief, ways: readonly number[], from: number, on: number
 }
 
 /** Moves it on by one step. Says whether it was caught, got away or dodged. */
-export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: Course, { kind: name, forks, den, speed }: Chase): 'caught' | 'escaped' | 'jink' | undefined {
+export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: Course, { kind: name, forks, den, speed, plays, line }: Chase): 'caught' | 'escaped' | 'jink' | undefined {
   const kind: Kind = KINDS[name];
   thief.watched += (bird.y - thief.watched) * Math.min(1, dt / 1.2);
   thief.since += dt;
@@ -132,9 +148,12 @@ export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: 
   const into = thief.since - t.tell;
   const dodging = thief.dodge !== 'none' && into < dodge.seconds;
   const on = wet && !(forked && thief.way > 0) ? kind.water : kind.land;
-  const want = pace(thief, speed, forked && thief.way > 0 ? 0 : ground?.slope ?? 0, t, dt) * on;
+  const path = line && lineAt(line, thief.x);
+  const slope = path ? Math.atan(path.rise) : ground?.slope ?? 0;
+  const play = plays?.some((at) => thief.x >= at && thief.x < at + 6) ? 0.55 : 1;
+  const want = pace(thief, speed, forked && thief.way > 0 ? 0 : slope, kind.hills ?? t.hills, t, dt) * on * play;
   thief.speed += Math.max(-QUICK * dt, Math.min(QUICK * dt, want - thief.speed));
-  thief.x += thief.speed * (dodging && into > 0 ? dodge.speed(into) : 1) * dt;
+  thief.x += thief.speed * (dodging && into > 0 ? dodge.speed(into, slope) : 1) * dt;
 
   // Where it goes: chosen at each fork, and changed if you get onto the same way
   if (forks[thief.fork] && thief.x >= forks[thief.fork].from) {
@@ -146,7 +165,7 @@ export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: 
     thief.settled = t.settle;
   }
   const raised = forked && thief.way > 0;
-  const low = floor(course, thief.x);
+  const low = path?.y ?? floor(course, thief.x);
   const target = (raised ? fork.ways[thief.way] : low) + kind.hover(thief.x) * (raised ? 0.4 : 1);
   thief.base += Math.max(-CLIMB * dt, Math.min(CLIMB * dt, target - thief.base));
 
@@ -156,7 +175,7 @@ export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: 
   const dodges = soon && !dodging && thief.puffed <= 0;
   if (dodges) {
     const moves = over > 1.2 ? kind.above : over < -1.2 ? kind.below : kind.level;
-    thief.dodge = wet && !raised && name === 'eel' ? 'sink' : moves[Math.floor(chance(thief) * moves.length)];
+    thief.dodge = wet && !raised && (kind.sinks === 'always' || kind.sinks === 'above' && over > 1.2) ? 'sink' : moves[Math.floor(chance(thief) * moves.length)];
     thief.dodged++;
     thief.since = 0;
     thief.puffed = t.jinkRest * (0.5 + chance(thief)); // so there's no counting on when it's next ready

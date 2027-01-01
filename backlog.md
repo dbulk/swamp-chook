@@ -28,3 +28,7 @@ What to do next on Swamp Chook, in order. This is the game's only task list unti
 - A gamepad hasn't been tried
 - The start screen could say that it needs a keyboard or gamepad, not only How to Play
 - Simulated players can't back up or learn from a fall, and are clumsier than Dave. Fit them to recorded runs
+- **Balance skipping, once more people have played.** The last change (`skipSoft` 0.025) hasn't been played and may be stingy: in simulation, someone about 10 ms off only just keeps up with running. Raising `skipBest` from 1.08 to about 1.12 is the first thing to try. Losing the rhythm also leaves you paddling to the shore with no way back into a skip.
+- **Play and tune the ten levels,** in gray boxes in `src/northland.ts`, `src/north.ts` and `src/south.ts`. Bots can finish them all, but the thieves' speeds are guesses, and better flyers often pass a thief without touching it.
+- Check whether cutting climbs short to fly low is quicker than every other way, as Waitomo's design says. It would spoil the lakes.
+- Still missing from the level designs: story endings (the stoat's feather, the egg hatching), new sounds (the swell, geysers, glass), and avalanche warnings

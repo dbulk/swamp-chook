@@ -25,7 +25,7 @@ Dave, 30 December 2026:
 - **No taking off from water,** only a feeble flap, enough for a low log or lily pad. Dave, same day.
 - **A variety of enemies,** scattered through the levels, and variety in the levels that end each part. Dave, same day.
 - **The bird is the aunt,** and she's rescuing eggs. She nodded off, and they went. She isn't to be called a babysitter. Pūkeko raise chicks as a group. Dave, same day.
-- **About 8 to 10 levels** is the aim. Dave, same day.
+- **About 10 levels, set in real New Zealand places,** getting harder all the way: 1 to 3 mostly land, with perhaps a little water in 3, then 4 to 6 mostly water, 7 to 9 big gaps where falling hurts, and 10 the hardest mix of water and gaps. Each is decorated, and has obstacles, to suit its place. See [The journey](#the-journey).
 
 ## Proposed
 
@@ -42,6 +42,33 @@ Claude's suggestions, which Dave hasn't agreed to one by one. Ask about each as 
 - **Keyboard and gamepad.** The start screen says it needs one of them.
 - **A clock for each level, and your own ghost to race,** from recorded inputs. The public tables only rank highest first so far, so best times need work in the site.
 
+## The journey
+
+A first draft to argue with, going from north to south. The shape is above. The places, thieves and ideas are only suggestions, and none of the facts have been checked yet.
+
+| | Place | Kind | Thief | What the place gives it |
+|---|---|---|---|---|
+| 1 | Northland | Land | Stoat | Farmland, fences, sheep to bounce off |
+| 2 | Waitomo Caves | Land | Possum | Low roofs, drops, the dark, glowworms marking the way |
+| 3 | Rotorua | Land, a little water | Hedgehog | Geysers to ride, boiling mud, steam, small hot pools |
+| 4 | Lake Taupō | Water | Norway rat | Long open lake to learn skipping on, boats, pumice |
+| 5 | Waikato River and Huka Falls | Water | Eel | Currents, rapids and the great fall. The river level we have |
+| 6 | Cook Strait | Water | Black-backed gull | Swells that rise and fall, wind, a ferry to run along |
+| 7 | Punakaiki | Gaps | Kāhu | Sea cliffs, rock stacks, blowholes that throw you up |
+| 8 | Franz Josef Glacier | Gaps | Kea | Ice to slide on, crevasses, ledges that break |
+| 9 | Aoraki / Mount Cook | Gaps, and the big climb | Kārearea (falcon) | Ridges, updrafts, avalanches, always going up |
+| 10 | Milford Sound / Piopiotahi | Water and gaps | The stoat again, much better | Waterfalls, sheer cliffs, the fiord below |
+
+- 3, 4 and 5 are next to each other: the hot ground, then the lake, then the river that runs out of it.
+- Some of these places matter a great deal to Māori, Aoraki above all, so the climb shouldn't end on the summit. Check names, spelling and what's appropriate, and include them in the review by someone who knows te ao Māori.
+- Each level has a full design in `levels/`, written by Claude's agents from `levels/brief.md`. Hardly any of it has been played.
+- Working guesses, which Dave has no strong feelings about yet. Look at each again when its level is built:
+  - Falling in 7 to 9 should hurt, so a missed jump on Aoraki has to be tried again, unlike in its design.
+  - The river's thief is a catfish instead of an eel, as eels are a taonga.
+  - The falcon isn't stealing. She thinks the egg is hers, as we found no evidence that falcons take eggs.
+  - The stoat leaves level 1 with one of the aunt's feathers, and still wears it in level 10, where the last egg hatches when he's caught.
+- To check before setting later thieves' speeds: a bot flew at about 30 a second by cutting its climbs short, faster than skipping on Taupō's glass (about 25).
+
 ## How it moves now
 
 It began as a gray-box playground, and Dave found it good enough to build on (30 December 2026). The numbers are in `src/tuning.ts`, and the rules in `src/bird.ts`.
@@ -51,7 +78,7 @@ It began as a gray-box playground, and Dave found it good enough to build on (30
 - Flying too slowly stalls, and only a dive gets out of it.
 - Speed above a run fades unless it's earned again.
 
-- On water, running in or landing gently at speed skims, until it slows to a paddle. Pressing jump within 0.07 seconds of touching down skips, each one lower and slower. Late costs speed, and mashing does nothing. A ripple closes in under the bird and the wind rises as the moment comes. No speed can be gained until it's back on land. Dave likes it so far (30 December 2026), but hasn't skipped yet, so the timing is still untested by a person.
+- On water, running in or landing gently at speed skims, until it slows to a paddle. Pressing jump within 0.1 seconds of touching down skips. Like swoops, it pays by how precise it is: near perfect gains a little speed, up to 20, so someone with good rhythm can cross any water, and sloppy ones run out. Later than that costs speed, and mashing does nothing. A press in time skips however hard the bird came down, and the first one off land or out of the air adds speed: a fair amount for any, and most for gliding in, which is harder. Without a press, a hard landing goes under. A ripple closes in under the bird and the wind rises as the moment comes. No speed can be gained until it's back on land. Dave likes it so far (30 December 2026), but hasn't skipped yet, so the timing is still untested by a person.
 
 What we found out:
 
@@ -79,6 +106,7 @@ What we found out:
   - **A swoop pays by how precise it is,** early or late, and is never all or nothing. Being roughly right helps a little, and the big gains are in the last few milliseconds. Dave, same day, after catching the eel a third of the way in. Half the boost is 35 ms off for now. Of Dave's first 32 recorded swoops, 8 were within 50 ms and 16 within 100 ms.
   - **The stoat is about right as the first level,** at a speed of 14.4, as long as later levels get significantly harder. An early impression from a handful of tries (31 December 2026), so it may well move.
   - **Some luck seems good.** How quick the thief is varies from try to try, so someone can get through the first level by luck, before mastering any tricks. That spreads the learning over more of the game, so later levels aren't all grind. Leaning this way for now. For scale: in Dave's winning run, the gap at 25 seconds would have been anywhere from 3 to 26 blocks against most stoats.
+  - **How hard each level should be,** for a middling player: wins level 1 about 88% of the time, then steadily less, 20% by level 7 and 10% at level 10. The worst should hardly ever win level 1, and the best hardly ever lose. Retries are instant, so losing costs little. Dave, 31 December 2026. `npm run difficulty` scores levels and ten simulated people on one scale (a Rasch model) and works out the thief speeds to match.
   - **Each level's difficulty is one number,** the thief's `speed` in `src/levels.ts`, set by racing it against Dave's recorded runs. Real balance needs people: four or five, watched with `?plain`.
   - A catch gets a medal, so an easy level still has something to chase: gold by 40% of the way, silver by 60%, bronze after. Claude's idea, which Dave agreed to try.
   - Dave caught an easier version at 68% on his first try, feels near a beginner, and runs about as fast as the regular bot. Trust his runs over the bots'.

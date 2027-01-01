@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { EXPERT } from '../src/expert.ts';
 import { unpack, type Recording } from '../src/recorder.ts';
 import { STRETCH } from '../src/world.ts';
-import { Measure, median } from './measure.ts';
+import { Measure, median, newBird } from './measure.ts';
 
 const folder = new URL(`./${process.argv[2] ?? 'runs'}/`, import.meta.url);
 const SIZE = 38;
@@ -18,7 +18,7 @@ for (const file of readdirSync(folder).sort()) {
   if (!run.finished || run.course !== STRETCH.name) {
     continue;
   }
-  const b = { ...run.start };
+  const b = { ...newBird(), ...run.start };
   const m = new Measure();
   const spent = Array<number>(N).fill(0);
   const flown = Array<number>(N).fill(0);

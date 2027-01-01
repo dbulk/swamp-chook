@@ -10,6 +10,7 @@
     "build": "npm run typecheck && vite build",
     "players": "node playtest/players.ts",
     "chase": "node playtest/chase.ts",
+    "difficulty": "node playtest/difficulty.ts",
     "tricks": "node playtest/tricks.ts",
     "expert": "node playtest/expert.ts",
     "runs": "node playtest/compare.ts"
