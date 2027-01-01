@@ -2,6 +2,7 @@ import { el, reducedMotion } from '@dbulk/game-shell';
 import { Aunt } from './aunt.ts';
 import { canSkip, HALF, isRipe, onWater, ripeness, skipNear, TALL, type Bird, type Happening } from './bird.ts';
 import { EXPERT } from './expert.ts';
+import { Robber } from './robber.ts';
 import { SAMPLE, type Dot, type Run, PERFECT } from './run.ts';
 import { crouching, type KindName } from './thief.ts';
 import type { Tuning } from './tuning.ts';
@@ -25,6 +26,7 @@ export class View {
   private birdX = 0; // in the last frame
   private birdY = 0;
   private aunt: Aunt | undefined; // or a few boxes, where WebGL isn't to be had
+  private robber: Robber | undefined; // the same
   private stride = 0;
   private snap = 0; // time left of the wings snapping open
   private kick = 0;
@@ -36,8 +38,9 @@ export class View {
     this.tuning = tuning;
     try {
       this.aunt = new Aunt();
+      this.robber = new Robber();
     } catch {
-      this.aunt = undefined;
+      this.aunt = this.robber = undefined;
     }
   }
 
@@ -128,7 +131,7 @@ export class View {
     }
     this.drawBird(bird, course, sx(bird.x), sy(bird.y), scale, elapsed);
     this.drawDark(course, sx, sy, scale, high);
-    this.drawThief(run, sx, sy, scale, wide, high);
+    this.drawThief(run, sx, sy, scale, wide, high, elapsed);
     this.drawWater(run, sx, sy, scale, high, elapsed);
   }
 
@@ -330,7 +333,7 @@ export class View {
   }
 
   /** With its egg, or if it's out of sight, how far off it is, at the edge of the screen */
-  private drawThief ({ thief, bird, finished, course }: Run, sx: (x: number) => number, sy: (y: number) => number, scale: number, wide: number, high: number): void {
+  private drawThief ({ thief, bird, finished, course }: Run, sx: (x: number) => number, sy: (y: number) => number, scale: number, wide: number, high: number, elapsed: number): void {
     if (thief === undefined) {
       return;
     }
@@ -338,18 +341,19 @@ export class View {
     const x = sx(thief.x);
     const edge = Math.max(scale, Math.min(wide - scale, x));
     const crouch = crouching(thief, tuning) ? 0.55 : 1;
-    if (edge === x) {
-      this.drawBody(course.chase?.kind ?? 'stoat', x, sy(thief.y), crouch, bird.time, scale);
+    const kind = course.chase?.kind ?? 'stoat';
+    const caught = finished?.caught === true;
+    const posed = this.robber !== undefined && (kind === 'stoat' || kind === 'old stoat');
+    if (posed && x > -3 * scale && x < wide + 3 * scale) {
+      this.robber?.draw(c, thief, bird, course, tuning, caught, kind === 'old stoat', x, sy(thief.y), scale, elapsed);
+    } else if (edge === x) {
+      this.drawBody(kind, x, sy(thief.y), crouch, bird.time, scale);
     }
     const y = Math.max(scale * 2, Math.min(high - scale * 2, sy(thief.y)));
-    const [eggX, eggY] = finished?.caught === true ? [sx(bird.x), sy(bird.y + 1.9)] : edge === x ? [x - 0.2 * scale, y - 1.25 * crouch * scale] : [edge, y];
-    c.fillStyle = '#fbf3dc';
-    c.strokeStyle = '#5b4a2f';
-    c.lineWidth = scale * 0.05;
-    c.beginPath();
-    c.ellipse(eggX, eggY, 0.27 * scale, 0.36 * scale, 0, 0, Math.PI * 2);
-    c.fill();
-    c.stroke();
+    const [eggX, eggY] = caught ? [sx(bird.x), sy(bird.y + 1.9)] : edge === x ? [x - 0.2 * scale, y - 1.25 * crouch * scale] : [edge, y];
+    if (caught || edge !== x || !posed) { // the stoat has his own
+      this.drawEgg(eggX, eggY, scale);
+    }
     if (edge !== x) {
       const way = x > edge ? 1 : -1;
       c.fillStyle = '#d95926';
@@ -364,6 +368,23 @@ export class View {
       c.font = `600 ${0.65 * scale}px system-ui, sans-serif`;
       c.textAlign = 'center';
       c.fillText((thief.x - bird.x).toFixed(0), edge, y - (edge === x ? 1.9 : 0.6) * scale);
+    }
+  }
+
+  private drawEgg (x: number, y: number, scale: number): void {
+    const { context: c } = this;
+    c.fillStyle = '#dcc192';
+    c.strokeStyle = '#5a3820';
+    c.lineWidth = scale * 0.04;
+    c.beginPath();
+    c.ellipse(x, y, 0.27 * scale, 0.36 * scale, 0, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+    c.fillStyle = '#5a3820';
+    for (const [dx, dy, r] of [[-0.06, -0.2, 0.025], [0.1, -0.08, 0.03], [-0.13, 0.02, 0.035], [0.02, 0.08, 0.04], [0.15, 0.1, 0.025], [-0.1, 0.17, 0.03], [0.08, 0.2, 0.035], [-0.01, 0.27, 0.025]]) {
+      c.beginPath();
+      c.arc(x + dx * scale, y + dy * scale, r * scale, 0, Math.PI * 2);
+      c.fill();
     }
   }
 

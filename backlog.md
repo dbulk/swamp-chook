@@ -20,6 +20,7 @@ What to do next on Swamp Chook, in order. This is the game's only task list unti
 4. **A quick look at the art.** One bird and one screen of swamp, to see what it does to size, speed and what feels like a fair hit. Before making many levels.
 5. **One real level with all of it,** played by someone new to the game, with `?plain` and no hints. See whether they find out about diving.
 6. **More levels, all the art, and music.**
+7. **Cutscenes,** after all the art for play. They pose the same 3D models, from other views and maybe with more detail. `art/README.md` says what's kept for each character.
 
 ## Small things
 

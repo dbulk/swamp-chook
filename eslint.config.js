@@ -17,6 +17,6 @@ export default defineConfig(
   },
   {
     files: ['art/**/*.js', 'art/**/*.mjs'],
-    languageOptions: { globals: { console: 'readonly', document: 'readonly', location: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', window: 'readonly' } }
+    languageOptions: { globals: { console: 'readonly', document: 'readonly', location: 'readonly', process: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', window: 'readonly' } }
   }
 );
