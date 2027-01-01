@@ -2,9 +2,9 @@ import type { Bird } from './bird.ts';
 import { blend, MIDDLE, Model, SPAN, type Pose, type Skeleton } from './model.ts';
 import { crouching, type Thief } from './thief.ts';
 import type { Tuning } from './tuning.ts';
-import { groundAt, type Course } from './world.ts';
+import { groundAt, poolAt, type Course } from './world.ts';
 
-export type MoveName = 'stand' | 'glance' | 'crouch' | 'leap' | 'skid' | 'caught' | 'cling';
+export type MoveName = 'stand' | 'glance' | 'crouch' | 'leap' | 'skid' | 'caught' | 'cling' | 'dive';
 
 /** What's different from one thief on foot to the next */
 export interface Cast {
@@ -12,9 +12,10 @@ export interface Cast {
   long: number; // metres that the size slider sets in blocks
   stride: number; // blocks from one of its hops to the next, as in KINDS
   cycle: readonly Pose[]; // that hop in four, from its highest
-  moves: Readonly<Record<Exclude<MoveName, 'cling'>, Pose> & { cling?: Pose }>;
+  moves: Readonly<Record<Exclude<MoveName, 'cling' | 'dive'>, Pose> & { cling?: Pose, dive?: Pose }>;
   sizes: (bold: number, shown: { egg: boolean, mouth: boolean, curled?: number }) => Record<string, number>;
   colors?: Readonly<Record<string, string>>;
+  swim?: { cycle: readonly Pose[], low: number }; // how it goes in water, and how many metres deep
   ball?: number; // it can curl up and roll, in a `ball` this far across from its middle, in metres
 }
 
@@ -44,6 +45,7 @@ export class Robber {
   private curled = 0; // 0 on its feet, 1 in a ball
   private spin = 0; // degrees that has rolled
   private was = 0; // where it was
+  private wet = 0; // how far into the water, 0 to 1
   private looking = 0; // how far round his head is, 0 to 1
 
   constructor (cast: Cast) {
@@ -65,16 +67,20 @@ export class Robber {
       case 'leap': return into < 0.65 ? 'leap' : 'bound';
       case 'feint': return into < 0.3 || into > 0.55 && into < 1.2 ? 'leap' : into < 0.55 ? 'crouch' : 'bound';
       case 'skid': case 'double': return into < 0.35 ? 'skid' : 'bound';
+      case 'sink': return into < 0.8 ? 'dive' : 'bound';
       case 'cling': return into < 1.3 ? 'cling' : 'bound';
       default: return 'bound';
     }
   }
 
   draw (c: CanvasRenderingContext2D, thief: Thief, bird: Bird, course: Course, tuning: Tuning, caught: boolean, x: number, y: number, scale: number, elapsed: number): void {
-    const { pose, cast: { skeleton, long, stride, cycle, moves, sizes, colors, ball } } = this;
+    const { pose, cast: { skeleton, long, stride, cycle, moves, sizes, colors, ball, swim } } = this;
     const name = this.choose(thief, caught, tuning);
+    const pool = poolAt(course, thief.x);
+    const afloat = swim && pool && Math.abs(thief.base - pool.y) < 0.8 ? swim : undefined;
+    this.wet += ((afloat && !caught ? 1 : 0) - this.wet) * ease(16, elapsed);
     const still = name === 'bound' && Math.abs(thief.speed) < 0.5;
-    blend(pose, still ? moves.stand : name === 'bound' ? cycleAt(cycle, thief.x / stride - 0.5) : moves[name] ?? moves.leap, ease(SNAP, elapsed));
+    blend(pose, still ? moves.stand : name === 'bound' ? cycleAt(afloat?.cycle ?? cycle, thief.x / stride - 0.5) : moves[name] ?? moves.leap, ease(SNAP, elapsed));
     const glancing = name === 'bound' && thief.x > bird.x && thief.time % GLANCES > GLANCES - GLANCE;
     this.looking += ((glancing ? 1 : 0) - this.looking) * ease(12, elapsed);
     const shown = pose.slice();
@@ -100,7 +106,7 @@ export class Robber {
     const size = SPAN * metre * scale;
     const picture = this.model.draw(shown, Math.min(1024, Math.max(64, Math.ceil(size / 32) * 32)), { sizes: sizes(tuning.bold, { egg: !caught, mouth: !caught, curled: this.curled }), planted: this.curled > 0.5 ? 0 : 1, colors });
     c.save();
-    c.translate(x, y);
+    c.translate(x, y + this.wet * (swim?.low ?? 0) * metre * scale);
     c.rotate(-this.tilt);
     c.drawImage(picture, -size / 2, -MIDDLE * metre * scale - size / 2, size, size);
     c.restore();

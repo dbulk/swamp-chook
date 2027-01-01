@@ -25,6 +25,8 @@ What to do next on Swamp Chook, in order. This is the game's only task list unti
 ## Small things
 
 - Before release, have someone from Te Arawa look at Rotorua, its words in the credits, and how its springs are shown
+- Before release, have someone from Ngāti Tūwharetoa look at Lake Taupō, and ask what the credits should say about it. The island, the real mountains and the carvings are left out on purpose
+- The game is over 500 KB to download, mostly the characters' models. Find a smaller way to store them before all ten levels have theirs
 - `screenshot.webp` is a gray box. Take a new cover once there's art
 - The start screen has no logo or backdrop of its own yet
 - A gamepad hasn't been tried

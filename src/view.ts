@@ -5,6 +5,7 @@ import { EXPERT } from './expert.ts';
 import { NorthlandScene } from './northland-scene.ts';
 import { THE_HEDGEHOG } from './hedgehog-poses.ts';
 import { THE_POSSUM } from './possum-poses.ts';
+import { THE_RAT } from './rat-poses.ts';
 import { Robber, type Cast } from './robber.ts';
 import { SAMPLE, type Dot, type Run, PERFECT } from './run.ts';
 import type { Scene } from './scene.ts';
@@ -12,6 +13,7 @@ import { THE_OLD_STOAT, THE_STOAT } from './stoat-poses.ts';
 import { crouching, type KindName } from './thief.ts';
 import type { Tuning } from './tuning.ts';
 import { RotoruaScene } from './rotorua-scene.ts';
+import { TaupoScene } from './taupo-scene.ts';
 import { WaitomoScene } from './waitomo-scene.ts';
 import { beatAt, BOUNCER, boxesAt, groundAt, lineAt, moverAt, poolAt, STRETCH, ventAt, waterAt, type Course } from './world.ts';
 
@@ -24,9 +26,9 @@ const FEATHERED: Partial<Record<KindName, readonly [wing: string, body: string, 
 };
 
 /** The thieves that have their models. The rest are boxes. */
-const CASTS: Partial<Record<KindName, Cast>> = { stoat: THE_STOAT, 'old stoat': THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG };
+const CASTS: Partial<Record<KindName, Cast>> = { stoat: THE_STOAT, 'old stoat': THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG, rat: THE_RAT };
 /** The levels that have their art. The rest are gray boxes. */
-const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene(), 'Waitomo Caves': () => new WaitomoScene(), Rotorua: () => new RotoruaScene() };
+const SCENES: Record<string, (() => Scene) | undefined> = { Northland: () => new NorthlandScene(), 'Waitomo Caves': () => new WaitomoScene(), Rotorua: () => new RotoruaScene(), 'Lake Taupō': () => new TaupoScene() };
 
 /** Draws a run on a canvas that fills its place */
 export class View {
@@ -486,7 +488,7 @@ export class View {
             c.fillStyle = '#f2fffad0';
             c.fillRect(sx(x + turn), sy(y), w * scale, 0.1 * scale);
             c.fillStyle = '#f2fffa70';
-            for (let i = 0; i < w / 1.6; i++) {
+            for (let i = 0; !glass && i < w / 1.6; i++) {
               const long = 0.6 + 0.5 * Math.sin(bird.clock * 1.7 + i * 2.3);
               c.fillRect(sx(x + turn + Math.min(w - 1.2, i * 1.6 + 0.2)), sy(y - 0.35 - i * 7 % 4 * 0.28), long * scale, 0.07 * scale);
             }
