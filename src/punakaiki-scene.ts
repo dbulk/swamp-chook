@@ -283,7 +283,7 @@ export class PunakaikiScene implements Scene {
     c.clip(shape);
     c.fillStyle = stone;
     c.fillRect(sx(from), 0, sx(to) - sx(from), high + 2);
-    const low = (sy(0) - high) / scale; // the lowest in view
+    const low = Math.floor((sy(0) - high) / scale); // the lowest in view
     const highest = Math.max(...line.map(([, y]) => y));
     const wave = (x: number, k: number): number => k * PANCAKE + 0.2 * Math.sin(x * 0.31 + k * 0.13) + 0.1 * Math.sin(x * 0.83 + k * 0.35) + 0.05 * Math.sin(x * 2.3 + k * 1.9);
     const layers = (drop: number): void => { // long wavy ones, that run on from column to column
@@ -317,7 +317,7 @@ export class PunakaikiScene implements Scene {
         c.fillStyle = color;
         c.beginPath();
         c.moveTo(sx(bend(top)), sy(top));
-        for (let y = top - 0.5; y > low - 1; y -= 0.5) {
+        for (let y = Math.ceil(top * 2) / 2 - 0.5; y > low - 1; y -= 0.5) {
           c.lineTo(sx(bend(y) + one * Math.min(1, (top - y) / 2.5)), sy(y));
         }
         for (let y = low - 1; y < top; y += 0.5) {
@@ -339,8 +339,9 @@ export class PunakaikiScene implements Scene {
       c.beginPath();
       c.moveTo(sx(from), sy(at(from) + 1));
       c.lineTo(sx(to), sy(at(to) + 1));
-      for (let x = to; x >= from; x -= 0.45) {
-        c.lineTo(sx(x), sy(at(x) - deep * (0.65 + 0.7 * luck(Math.round(x / 0.45)))));
+      for (let i = Math.ceil(to / 0.45); i * 0.45 > from - 0.45; i--) { // at the same places wherever the camera is, or it would jiggle
+        const x = Math.max(first, Math.min(last, i * 0.45));
+        c.lineTo(sx(x), sy(at(x) - deep * (0.65 + 0.7 * luck(i))));
       }
       c.lineTo(sx(from), sy(at(from) - deep));
       c.fill();
