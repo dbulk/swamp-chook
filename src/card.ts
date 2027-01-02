@@ -11,11 +11,15 @@ const WORDS = 0.3; // and from the last to the title
 const ARRIVE = 0.22; // that each takes to
 
 const PAGE = { wide: 1600, high: 1000 }; // everything on it is measured in these, and it's fitted to the box
+const UPRIGHT = { wide: 1000, edge: 44, gap: 24, line: 74 }; // the page for a box that's taller than it's wide, and as high as it needs to be
 const PAPER = '#f6e3bd';
 const INK = '#14172b';
 const LINES = { from: 628, most: 540, foot: 930 }; // where the fact starts, how wide the title can be, and the last line of both
 export type Box = readonly [x: number, y: number, wide: number, high: number];
 type Paint = (wide: number, high: number) => void;
+/** Where it is, what paints it, and how much of it an upright page has room for, if not all of it */
+type Panel = readonly [Box, Paint, (readonly [top: number, high: number])?];
+interface Layout { upright: boolean; high: number; scale: number; places: readonly Box[]; words: number; fact: readonly string[] }
 
 const eased = (t: number): number => 1 - (1 - Math.max(0, Math.min(1, t))) ** 3;
 
@@ -44,12 +48,14 @@ export abstract class Card {
   protected readonly cast?: Cast;
   protected readonly coat?: Coat;
   /** In the order they come in. Each is painted from its own top left corner, and in the page's measure. */
-  protected abstract readonly panels: readonly (readonly [Box, Paint])[];
+  protected abstract readonly panels: readonly Panel[];
   protected c!: CanvasRenderingContext2D; // what's being painted on
   private model: Model | undefined; // only while they're being painted
   private lawn: Grass | undefined;
   private readonly pictures: HTMLCanvasElement[] = [];
-  private paintedAt = 0; // the scale they were painted for
+  private paintedFor: Layout | undefined;
+  private paintedAt = 0; // the scale of the one being painted
+  private readonly ruler = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
 
   /** @param lawn grass that's already drawn, if there is some */
   constructor (lawn?: Grass) {
@@ -71,21 +77,53 @@ export abstract class Card {
     return this.pictures.length === this.panels.length;
   }
 
-  private scaleFor (wide: number, high: number): number {
-    return Math.min(wide / PAGE.wide, high / PAGE.high);
+  /** The page, as it suits the box */
+  private layout (wide: number, high: number): Layout {
+    const { panels, fact } = this;
+    if (high < wide * 1.1) {
+      return { upright: false, high: PAGE.high, scale: Math.min(wide / PAGE.wide, high / PAGE.high), places: panels.map(([box]) => box), words: 826, fact };
+    }
+    const { edge, gap, line } = UPRIGHT;
+    const across = UPRIGHT.wide - edge * 2;
+    const shape = ([[, , w, h],, crop]: Panel): number => (crop?.[1] ?? h) / w;
+    const row = panels.slice(0, -1); // side by side over the last, which is the largest
+    const each = (across - gap * (row.length - 1)) / Math.max(1, row.length);
+    const tall = row.length ? Math.max(...row.map(shape)) * each : -gap;
+    const last = edge + tall + gap;
+    const places = [...row.map((_, i): Box => [edge + i * (each + gap), edge, each, tall]), [edge, last, across, shape(panels[row.length]) * across] as const];
+    const words = last + places[row.length][3] + 74;
+    const lines = fact.flatMap(sentence => this.wrapped(sentence, across));
+    const page = words + 138 + lines.length * line + edge;
+    return { upright: true, high: page, scale: Math.min(wide / UPRIGHT.wide, high / page), places, words, fact: lines };
+  }
+
+  private wrapped (sentence: string, most: number): string[] {
+    this.ruler.font = `400 60px "${FONT}", system-ui, sans-serif`;
+    const lines: string[] = [];
+    for (const word of sentence.split(' ')) {
+      const longer = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
+      if (lines.length && this.ruler.measureText(longer).width <= most) {
+        lines[lines.length - 1] = longer;
+      } else {
+        lines.push(word);
+      }
+    }
+    return lines;
   }
 
   /** Paints one more panel, if any are left. Together they take about a third of a second, so do it while nothing is moving. */
   prepare (wide: number, high: number): void {
-    const scale = this.scaleFor(wide, high);
-    if (scale > this.paintedAt * 1.2) { // smaller, or a little larger, and the old ones will do
+    const layout = this.layout(wide, high);
+    if (layout.upright !== this.paintedFor?.upright || layout.scale > this.paintedFor.scale * 1.2) { // smaller, or a little larger, and the old ones will do
       this.pictures.length = 0;
-      this.paintedAt = scale;
+      this.paintedFor = layout;
     }
     if (this.ready) {
       return;
     }
-    const [[, , across, down], paint] = this.panels[this.pictures.length];
+    const at = this.pictures.length;
+    const [[, , across, down], paint] = this.panels[at];
+    this.paintedAt = this.paintedFor.scale * this.paintedFor.places[at][2] / across;
     const made = document.createElement('canvas');
     made.width = Math.max(1, Math.round(across * this.paintedAt));
     made.height = Math.max(1, Math.round(down * this.paintedAt));
@@ -113,16 +151,18 @@ export abstract class Card {
     c.save();
     c.fillStyle = PAPER;
     c.fillRect(0, 0, wide, high);
-    const scale = this.scaleFor(wide, high);
-    c.translate((wide - PAGE.wide * scale) / 2, (high - PAGE.high * scale) / 2);
+    const layout = this.layout(wide, high);
+    const { scale } = layout;
+    c.translate((wide - (layout.upright ? UPRIGHT : PAGE).wide * scale) / 2, (high - layout.high * scale) / 2);
     c.scale(scale, scale);
-    this.panels.forEach(([box], i) => { this.panel(box, eased((time - i * PANELS) / ARRIVE), this.pictures[i]); });
-    this.write(eased((time - (this.panels.length - 1) * PANELS - WORDS) / ARRIVE));
+    layout.places.forEach((box, i) => { this.panel(box, eased((time - i * PANELS) / ARRIVE), this.pictures[i], layout.upright ? (this.panels[i][2]?.[0] ?? 0) * this.pictures[i].width / this.panels[i][0][2] : 0); });
+    this.write(eased((time - (this.panels.length - 1) * PANELS - WORDS) / ARRIVE), layout);
     c.restore();
   }
 
-  /** In its frame, as it comes in */
-  private panel ([x, y, wide, high]: Box, here: number, picture: HTMLCanvasElement): void {
+  /** In its frame, as it comes in
+   * @param top how far down the picture to start, if it doesn't all fit */
+  private panel ([x, y, wide, high]: Box, here: number, picture: HTMLCanvasElement, top = 0): void {
     if (here <= 0) {
       return;
     }
@@ -130,7 +170,8 @@ export abstract class Card {
     c.save();
     c.globalAlpha = here;
     c.translate(x, y + 26 * (1 - here));
-    c.drawImage(picture, 0, 0, wide, high);
+    const each = picture.width / wide; // its own pixels for each of the page's
+    c.drawImage(picture, 0, top, picture.width, Math.min(high * each, picture.height - top), 0, 0, wide, high);
     c.strokeStyle = INK;
     c.lineWidth = 7;
     c.strokeRect(0, 0, wide, high);
@@ -173,8 +214,8 @@ export abstract class Card {
   }
 
   /** The title, as large as fits, and the fact */
-  private write (here: number): void {
-    const { c, chapter, title, fact } = this;
+  private write (here: number, { upright, words, fact }: Layout): void {
+    const { c, chapter, title } = this;
     c.globalAlpha = here;
     c.fillStyle = INK;
     c.textAlign = 'left';
@@ -184,10 +225,14 @@ export abstract class Card {
       c.letterSpacing = `${spacing}px`;
       c.fillText(text, x, y);
     };
-    write(`CHAPTER ${chapter}`, 48, 826, '400 36px', 9);
+    write(`CHAPTER ${chapter}`, 48, words, `400 ${upright ? 44 : 36}px`, 9);
     c.letterSpacing = '0px';
     c.font = `800 112px "${FONT}", system-ui, sans-serif`;
-    write(title, 44, LINES.foot + 2, `800 ${Math.min(112, 112 * LINES.most / c.measureText(title).width)}px`);
+    write(title, 44, words + 106, `800 ${Math.min(112, 112 * (upright ? UPRIGHT.wide - 88 : LINES.most) / c.measureText(title).width)}px`);
+    if (upright) {
+      fact.forEach((line, i) => { write(line, 48, words + 138 + (i + 0.85) * UPRIGHT.line, '400 60px'); });
+      return;
+    }
     c.letterSpacing = '0px';
     c.font = `400 46px "${FONT}", system-ui, sans-serif`;
     const size = Math.min(46, 46 * (PAGE.wide - 44 - LINES.from) / Math.max(...fact.map(line => c.measureText(line).width)));

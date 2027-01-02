@@ -31,8 +31,8 @@ export class PossumCard extends Card {
   protected override readonly cast = THE_POSSUM;
   protected override readonly coat: Coat = { colors: ['#A7ACA9', '#F8E9CB', '#6F6A6B', '#2A2326', '#868C8C'], long: 0.017, flecked: 0.5, sheen: [236, 244, 255] };
   protected readonly panels = [
-    [LEAF, (wide: number, high: number) => { this.sitting(wide, high, 'leaf'); }],
-    [FLOWER, (wide: number, high: number) => { this.sitting(wide, high, 'flower'); }],
+    [LEAF, (wide: number, high: number) => { this.sitting(wide, high, 'leaf'); }, [130, 450]],
+    [FLOWER, (wide: number, high: number) => { this.sitting(wide, high, 'flower'); }, [130, 450]],
     [FACE, (wide: number, high: number) => { this.face(wide, high); }]
   ] as const;
 
