@@ -6,7 +6,7 @@ import { groundAt, poolAt, type Course } from './world.ts';
 
 export type MoveName = 'stand' | 'glance' | 'crouch' | 'leap' | 'skid' | 'caught' | 'cling' | 'dive';
 
-/** What's different from one thief on foot to the next */
+/** What's different from one thief to the next */
 export interface Cast {
   skeleton: Skeleton;
   long: number; // metres that the size slider sets in blocks
@@ -68,6 +68,8 @@ export class Robber {
       case 'feint': return into < 0.3 || into > 0.55 && into < 1.2 ? 'leap' : into < 0.55 ? 'crouch' : 'bound';
       case 'skid': case 'double': return into < 0.35 ? 'skid' : 'bound';
       case 'sink': return into < 0.8 ? 'dive' : 'bound';
+      case 'soar': return into < 1.1 ? 'leap' : 'bound';
+      case 'drop': return into < 0.6 ? 'dive' : 'bound';
       case 'cling': return into < 1.3 ? 'cling' : 'bound';
       default: return 'bound';
     }
