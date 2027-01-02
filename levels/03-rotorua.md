@@ -14,6 +14,7 @@ Geysers go off on a beat you can see and hear, and pressing jump as you reach on
 - [Redwoods with walkways](https://www.newzealand.com/nz/feature/whakarewarewa-forest/), and [warm streams](https://en.wikipedia.org/wiki/Hakereteke_Stream).
 - A [lookout north of Taupō](https://www.a-maverick.com/blog/terrific-taupo) sees the lake and mountains. It's far from Rotorua, so the last stretch squashes the journey.
 - Hedgehogs are [widespread, eat eggs, and are reluctant swimmers](https://www.doc.govt.nz/nature/pests-and-threats/animal-pests/hedgehogs/). I found no source for Rotorua itself, but it's likely. Rolling along is our joke.
+- **His card:** hedgehogs were [brought by settlers to remind them of home](https://temanahunaaoraki.org/?p=3573), and later to eat garden pests. [Te Papa](https://collections.tepapa.govt.nz/topic/2862) gives only the pests. Sources differ on when, 1869 or 1870, so the card doesn't say.
 
 **Cultural weight.** Geothermal features are taonga, and the [Waitangi Tribunal](https://waitangitribunal.govt.nz/en/news/tribunal-releases-interim-report-on-draft-geothermal-strategy) says that isn't only what shows on the surface. Tūhourangi and Ngāti Wāhiao [live among them](https://www.sciencelearn.org.nz/resources/1386-restoring-rotorua-s-natural-geothermal-taonga).
 

@@ -5,6 +5,8 @@ import { seeded } from './random.ts';
 export interface Coat {
   colors: readonly string[]; // what's fur. The rest is left smooth
   long: number;
+  flecked?: number; // how much one hair differs from the next, if not 0.26
+  sheen?: readonly [number, number, number]; // what it's lit toward, if not a warm sun
   bare?: (x: number, y: number) => boolean; // what isn't after all, from 0 to 1 across the picture and down it
 }
 
@@ -20,7 +22,7 @@ function pixels (size: number, draw: (c: CanvasRenderingContext2D) => void): { c
 }
 
 /** A character with every hair painted on, for a still. It's much too slow to do as the game runs. */
-export function furry (model: Model, pose: Pose, size: number, look: Look, { colors, long, bare }: Coat): HTMLCanvasElement {
+export function furry (model: Model, pose: Pose, size: number, look: Look, { colors, long, flecked = 0.26, sheen = [255, 226, 170], bare }: Coat): HTMLCanvasElement {
   const random = seeded(12);
   const scale = size / (look.close?.[2] ?? 1.5); // pixels in a metre
   const { canvas, c, data } = pixels(size, (to) => { to.drawImage(model.draw(pose, size, look), 0, 0); });
@@ -50,16 +52,16 @@ export function furry (model: Model, pose: Pose, size: number, look: Look, { col
         continue;
       }
       const lit = guide[g + 2] / 127.5 - 1; // -1 to 1
-      const tone = Math.round((0.86 + 0.24 * lit + (random() - 0.5) * 0.26) * 14) / 14; // only a few shades
+      const tone = Math.round((0.86 + 0.24 * lit + (random() - 0.5) * flecked) * 14) / 14; // only a few shades
       const pale = data[i + 2] / 255; // cream goes golden in the shade, not gray
       const color = [0, 1, 2].map(k => {
         const part = data[i + k] * (1 - Math.max(0, 1 - tone) * (1 - pale * [0.75, 0.5, 0][k]));
-        return Math.round(part + (([255, 226, 170][k]) - part) * Math.max(0, tone - 1) * 1.6);
+        return Math.round(part + (sheen[k] - part) * Math.max(0, tone - 1) * 1.6);
       });
-      hairs.push({ x, y, dx, dy, color: `rgb(${color.join(' ')})`, order: -dx * 3 + x * 0.6 + random() * scale * 0.01 });
+      hairs.push({ x, y, dx, dy, color: `rgb(${color.join(' ')})`, order: -(x * dx + y * dy) / much + random() * scale * 0.01 });
     }
   }
-  hairs.sort((a, b) => a.order - b.order); // from the tail up, so that each lies over the next one back
+  hairs.sort((a, b) => a.order - b.order); // the ones furthest back first, so that each lies over the next
   const thick = Math.max(0.7, long * scale * 0.07);
   for (const { x, y, dx, dy, color } of hairs) {
     const long = Math.hypot(dx, dy) || 1;

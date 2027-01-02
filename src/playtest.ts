@@ -7,15 +7,16 @@ import { watch } from './watch.ts';
 
 /**
  * Sliders for everything that affects feel, and a recorder that saves each run to playtest/runs/ on this computer.
- * Only `npm start` has them. Add ?plain to the address to record someone without showing them any of it, ?opening to watch the opening, or ?card to look at a chapter's card.
+ * Only `npm start` has them. Add ?plain to the address to record someone without showing them any of it, ?opening to watch the opening, or ?card=possum to look at a chapter's card.
  */
 export function playtest (): void {
   const game = document.querySelector<GameElement>('swamp-chook');
   if (game === null) {
     return;
   }
-  if (new URLSearchParams(location.search).has('card')) {
-    lookAtCard();
+  const who = new URLSearchParams(location.search).get('card');
+  if (who !== null) {
+    void lookAtCard(who);
     return;
   }
   if (new URLSearchParams(location.search).has('opening')) {
