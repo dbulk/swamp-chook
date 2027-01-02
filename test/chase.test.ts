@@ -8,7 +8,7 @@ import { chase, newThief, type Thief } from '../src/thief.ts';
 import { defaults } from '../src/tuning.ts';
 import { CHASES, MAGPIE, RIVER, STOAT } from '../src/levels.ts';
 import { PACES, STRIDE } from '../src/paces.ts';
-import type { Chase } from '../src/world.ts';
+import { groundAt, type Chase } from '../src/world.ts';
 
 const DT = 1 / 240;
 const none: Input = { left: false, right: false, up: false, down: false, jump: false };
@@ -118,6 +118,13 @@ test('each kind has its own ways of dodging', () => {
   assert.equal(dodges(STOAT, 30, 3), 'double skid');
   assert.equal(dodges(RIVER, 125, 0), 'sink');
   assert.equal(dodges(MAGPIE, 30, 0), 'drop soar');
+});
+
+test('she starts on the ground in every level, not in it', () => {
+  for (const course of CHASES) {
+    const { x, y } = newBird();
+    assert.equal(groundAt(course, x)?.y, y, course.name);
+  }
 });
 
 test('every level has a pace for its thief all the way to the den', () => {

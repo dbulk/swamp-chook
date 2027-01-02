@@ -1,4 +1,4 @@
-// Works out how fast each thief goes at each point of its level, and writes src/paces.ts. Run it again whenever a course changes: `npm run paces`
+// Works out how fast each thief goes at each point of its level, and writes src/paces.ts. Run it again whenever a course changes: `npm run paces`, or `npm run paces 8` for only the ninth level
 //
 // What's chosen is the chance that someone has caught it by each point: next to nothing early on, climbing steeply to the end.
 // Simulated people race each course alone, and the thief is put just far enough ahead at each point for that many of them to have caught it.
@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { isMainThread, Worker, workerData, parentPort } from 'node:worker_threads';
 import { CHASES } from '../src/levels.ts';
-import { STRIDE } from '../src/paces.ts';
+import { PACES, STRIDE } from '../src/paces.ts';
 import { defaults } from '../src/tuning.ts';
 import type { Chase, Course } from '../src/world.ts';
 import { attempt, TEN } from './people.ts';
@@ -104,10 +104,8 @@ if (!isMainThread) {
   for (const { level, tired, paces, won, early } of done) {
     console.log(CHASES[level].name.padEnd(15), `wins ${(100 * won).toFixed(0)}% for ${(100 * goal(level)).toFixed(0)}%, before 40% of the way ${(100 * early).toFixed(0)}%, ${tired.toFixed(1)}s to tire, paces ${paces.map((p) => p.toFixed(0)).join(' ')}`);
   }
-  if (levels.length === 10) {
-    const file = new URL('../src/paces.ts', import.meta.url);
-    const text = readFileSync(file, 'utf8');
-    const rows = done.map(({ level, paces }) => `  ${/^\w+$/.test(CHASES[level].name) ? CHASES[level].name : `'${CHASES[level].name}'`}: [${paces.join(', ')}]`);
-    writeFileSync(file, `${text.slice(0, text.indexOf('= {') + 3)}\n${rows.join(',\n')}\n};\n`);
-  }
+  const file = new URL('../src/paces.ts', import.meta.url);
+  const text = readFileSync(file, 'utf8');
+  const rows = CHASES.slice(0, 10).map(({ name }, i) => `  ${/^\w+$/.test(name) ? name : `'${name}'`}: [${(done.find(({ level }) => level === i)?.paces ?? PACES[name] ?? []).join(', ')}]`);
+  writeFileSync(file, `${text.slice(0, text.indexOf('= {') + 3)}\n${rows.join(',\n')}\n};\n`);
 }

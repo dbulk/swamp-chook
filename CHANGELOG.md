@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Aoraki has its art, from golden tussock up through the cliffs to the snow, with the mountain ahead all the way, and its thief, the kārearea
 - Franz Josef Glacier / Kā Roimata o Hine Hukatere has its art, from the snow down through the blue ice to the edge of the rainforest, and its thief, the kea
 - Punakaiki has its art, the Pancake Rocks and their blowholes, and its thief, the kāhu
 - Every thief starts too fast to catch and tires along the way, so catching one early is very hard
