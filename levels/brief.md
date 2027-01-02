@@ -1,6 +1,6 @@
 # Brief for designing a level
 
-Shared by all ten level designs. Read this, then `../plan.md` (above all "The journey" and "Every level as a chase"), `../src/levels.ts`, `../src/world.ts`, `../src/thief.ts` and `../src/tuning.ts`. Look at `../src/bird.ts` where you need an exact rule. Kūmara, te ao Māori and what to steer clear of are in `../../names.md`.
+Shared by all ten level designs. Read this, then `../plan.md` (above all "The journey" and "A level"), `../src/levels.ts`, `../src/world.ts`, `../src/thief.ts` and `../src/tuning.ts`. Look at `../src/bird.ts` where you need an exact rule. Kūmara, te ao Māori and what to steer clear of are in `../../names.md`.
 
 ## The game
 

@@ -95,9 +95,3 @@ Early morning, white pumice, dark cliffs. Rough water is dark and flecked. Glass
 - **Glass must read at a glance,** without relying on colour. Test that first.
 - **The great glass may drag** for someone who can't skip yet.
 - **Not tested:** the whole level, bouncing off a buoy under the jetty, and the rat's dodges.
-
-## Questions for Dave
-
-1. Is it right that skipping glass beats even perfect flying, or should they be level?
-2. Do rising notes on each skip sound fun, or too much like a music game?
-3. Bright mooring buoys, or something sillier to bounce off?

@@ -128,9 +128,3 @@ The ferry is a few of these moving together, 56 long, its stern at `270 + 4 · c
 - **It may soar whenever you reach a crest.** If so, lengthen its rest and leave its speed.
 - **Seasickness:** the camera follows mean water, not her bobbing.
 - Nobody has played any of these numbers, and flat-water skipping isn't balanced yet. Settle that first.
-
-## Questions for Dave
-
-1. The sea rescues you here. Or should losing the rhythm hurt more by level 6?
-2. Wind keeps you from flying across. Should a master be able to anyway?
-3. Stormy and gray, or bright and windy?

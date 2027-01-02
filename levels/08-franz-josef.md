@@ -83,9 +83,3 @@ White snow and hard light at the top, deep blue in the crevasses and tunnel, dir
 - **Gliding over it all.** Falling ground makes a plain glide go further. The big drops are few, with seracs or the tunnel's roof after them. Look here first for shortcuts.
 - **Too fast to see.** At 25, a hole needs a flat of at least 25 blocks before it. The three great steps break this, and rely on being visible from above.
 - **Free speed.** On ice, any slope steeper than about 8° speeds her up for nothing. Keep the ice to ramps and flats, with no long gentle slopes.
-
-## Questions for Dave
-
-1. Should the kea give the egg up happily when caught, as if the game was the point? I'd say yes.
-2. The bare valley shows how far the ice has gone, without a word about it. Is that the right amount?
-3. Are you happy with her sliding on her feet, legs splayed, or would you like her on her belly at top speed?

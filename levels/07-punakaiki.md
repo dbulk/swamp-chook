@@ -97,9 +97,3 @@ Level 10 could use it. Shelves are ordinary boxes.
 - **Passing the kāhu.** Two skilled players in 12 reached the den first without touching it.
 - **An unheld throw lands hard** and nearly stops you. If that's mean, don't count it as flying until the wings open.
 - **Bots don't wait for a swell,** and people will, so these falls are only a guide.
-
-## Questions for Dave
-
-1. On screen: Punakaiki, which everyone knows, or Punangairi, which DOC says is right, or both?
-2. Should the last leap have a shelf under it, or is falling there the point? I've left it out.
-3. The den is a nest in a flax swamp, much like the aunt's own home. Is that a good joke, or confusing?
