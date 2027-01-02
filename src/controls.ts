@@ -12,7 +12,7 @@ export class Controls {
   private readonly held = new Set<string>();
   private readonly tapped = new Set<keyof Input>(); // so a tap shorter than a frame isn't lost
   private pad: Partial<Input> = {};
-  private padButtons = { pause: false, restart: false };
+  private padButtons = { pause: false, restart: false, jump: false };
 
   /** Whether the key is one that plays */
   down (code: string, repeat: boolean): boolean {
@@ -39,7 +39,7 @@ export class Controls {
   }
 
   /** Once a frame, as gamepads are only read by asking. Says which buttons for the game itself were just pressed. */
-  poll (): { pause: boolean, restart: boolean } {
+  poll (): { pause: boolean, restart: boolean, jump: boolean } {
     const pad = navigator.getGamepads?.().find(found => found?.connected);
     const on = (...buttons: number[]): boolean => buttons.some(i => pad?.buttons[i]?.pressed);
     const [x = 0, y = 0] = pad?.axes ?? [];
@@ -48,8 +48,9 @@ export class Controls {
       jump: on(0, 1)
     };
     const before = this.padButtons;
-    this.padButtons = { pause: on(PAUSE), restart: on(RESTART) };
-    return { pause: this.padButtons.pause && !before.pause, restart: this.padButtons.restart && !before.restart };
+    this.padButtons = { pause: on(PAUSE), restart: on(RESTART), jump: on(0, 1) };
+    const pressed = (button: keyof typeof before): boolean => this.padButtons[button] && !before[button];
+    return { pause: pressed('pause'), restart: pressed('restart'), jump: pressed('jump') };
   }
 
   read (): Input {

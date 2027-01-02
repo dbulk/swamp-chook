@@ -156,6 +156,11 @@ export class Model {
     gl.uniform1f(this.place('span'), SPAN);
   }
 
+  /** Gives its WebGL back, as a browser only allows so many at once. It can't draw after that. */
+  free (): void {
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+
   draw (pose: Pose, size: number, { sizes = {}, planted = 0, lift = 0, tint = [0, 0, 0, 0], colors, above = 14, ahead = 12 }: Look = {}): HTMLCanvasElement {
     const { gl, canvas, matrices, world, skeleton: { shape: { bones, heads, colors: own }, parent: parents, inOrder } } = this;
     if (canvas.width !== size) {

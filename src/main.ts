@@ -1,9 +1,10 @@
-import { choose, el, link } from '@dbulk/game-shell';
+import { choose, el, link, reducedMotion } from '@dbulk/game-shell';
 import { Shell, type Content } from '@dbulk/game-shell/shell';
 import { ripeness, skipNear, type Input } from './bird.ts';
 import { artFor, prepare } from './art.ts';
 import { Controls } from './controls.ts';
 import { Loop } from './loop.ts';
+import { Opening } from './opening.ts';
 import { showReport } from './report.ts';
 import { Run } from './run.ts';
 import { Sound } from './sound.ts';
@@ -42,12 +43,14 @@ export class GameElement extends Shell {
   private readonly meter = el('span', { className: 'meter' }, this.fill);
   private readonly words = el('span');
   private readonly loop = new Loop((dt) => { this.step(dt); }, (elapsed) => { this.frame(elapsed); });
+  private readonly field = el('div', { className: 'field' }, this.view.canvas, el('p', { className: 'status' }, this.meter, this.words));
+  private opening: Opening | undefined; // while it's being told
   private owed = 0; // part of a step, in slow motion
 
   constructor () {
     super({ name: 'Swamp Chook', prefix: 'swamp-chook:', styles, countIn: true });
     void prepare(this.chosen);
-    this.page.append(el('div', { className: 'field' }, this.view.canvas, el('p', { className: 'status' }, this.meter, this.words)));
+    this.page.append(this.field);
   }
 
   protected newGame (): void {
@@ -58,6 +61,30 @@ export class GameElement extends Shell {
     this.run.onBegin();
     this.view.settle(this.run);
     this.fetch();
+    this.tell();
+  }
+
+  /** The story so far, before the first level */
+  private tell (): void {
+    this.endOpening();
+    if (this.run.course !== COURSES[0]) {
+      return;
+    }
+    try {
+      this.opening = new Opening(reducedMotion());
+    } catch {
+      return; // no WebGL to draw it with
+    }
+    this.field.append(this.opening.canvas);
+    this.field.classList.add('telling');
+  }
+
+  private endOpening (): void {
+    this.opening?.canvas.remove();
+    this.opening?.free();
+    this.opening = undefined;
+    this.field.classList.remove('telling');
+    this.controls.read(); // or the tap that skipped it would be a jump
   }
 
   /** This level's art, and then the next one's while this one is played */
@@ -100,9 +127,22 @@ export class GameElement extends Shell {
     return this.helpContent();
   }
 
+  /** Nothing can hit her in the opening, so it needs no count */
+  protected override interrupt (...[title, content, action, options]: Parameters<Shell['interrupt']>): void {
+    super.interrupt(title, content, action, this.opening ? { countIn: false } : options);
+  }
+
   protected keyDown (event: KeyboardEvent): void {
-    if (this.controls.down(event.code, event.repeat)) {
+    const plays = this.controls.down(event.code, event.repeat);
+    if (plays) {
       event.preventDefault(); // no scrolling
+    }
+    if (this.opening && event.code !== 'KeyP') {
+      if (!event.repeat && !['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) {
+        this.opening.skip();
+      }
+    } else if (plays) {
+      return;
     } else if (event.code === 'KeyP') {
       this.pause();
     } else if (event.code === 'KeyR' && this.state === 'playing') {
@@ -121,7 +161,7 @@ export class GameElement extends Shell {
   }
 
   private step (dt: number): void {
-    if (!artFor(this.run.course)) {
+    if (this.opening || !artFor(this.run.course)) {
       return; // nobody starts until there's something to see
     }
     this.owed += this.tuning.gameSpeed;
@@ -159,11 +199,23 @@ export class GameElement extends Shell {
   }
 
   private frame (elapsed: number): void {
-    const { pause, restart } = this.controls.poll();
+    const { pause, restart, jump } = this.controls.poll();
     if (pause) {
       this.pause();
+    } else if (this.opening) {
+      if (jump || restart) {
+        this.opening.skip();
+      }
     } else if (restart) {
       this.restart();
+    }
+    if (this.opening) {
+      this.opening.play(elapsed).forEach((cue) => { this.sound.play(cue); });
+      if (!this.opening.done) {
+        this.opening.draw();
+        return;
+      }
+      this.endOpening();
     }
     this.draw(elapsed);
     const { bird, course } = this.run;
