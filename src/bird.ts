@@ -1,5 +1,5 @@
 import type { Tuning } from './tuning.ts';
-import { beatAt, BOUNCER, boxesAt, groundAt, lineAt, LOOP, moverAt, pitAt, poolAt, ventAt, waterAt, type Course, type Pool, type Surface } from './world.ts';
+import { beatAt, BOUNCER, boxesAt, groundAt, liftAt, lineAt, LOOP, moverAt, pitAt, poolAt, ventAt, waterAt, type Course, type Pool, type Surface } from './world.ts';
 
 export const HALF = 0.4; // half the bird's width
 export const TALL = 1.3;
@@ -14,7 +14,7 @@ export interface Input {
 
 export type Mode = 'ground' | 'air' | 'climb' | 'fly' | 'skim' | 'swim' | 'under';
 export type Happening = 'jump' | 'takeoff' | 'land' | 'clean' | 'sloppy' | 'boost' | 'mistimed' | 'bounce' | 'fell' | 'hit' | 'lap' |
-  'caught' | 'escaped' | 'jink' | 'again' | 'skim' | 'skip' | 'fluff' | 'splash' | 'dunk' | 'flap';
+  'caught' | 'escaped' | 'jink' | 'again' | 'skim' | 'skip' | 'fluff' | 'splash' | 'dunk' | 'flap' | 'shark' | 'outran' | 'bite';
 
 export interface Bird {
   x: number; // from 0 to course.length
@@ -51,6 +51,8 @@ export interface Bird {
   laps: number;
   time: number;
   clock: number; // since this lap began, which is what the enemies move by
+  streak: number; // good skips in a row
+  hunted: number; // how near the shark is, from 0 to 1, when it bites. At 0 it hasn't come yet, and below 0 it has gone
   dazed: number; // time left of being knocked about, when nothing else can hit it
   safeX: number;
   safeY: number;
@@ -60,7 +62,7 @@ export function newBird (): Bird {
   return {
     x: 5, y: 0, vx: 0, vy: 0, facing: 1, mode: 'ground', slope: 0, meter: 0, flight: false, climbLeft: 0, angle: 0,
     diveTop: 0, pulling: false, pullLeft: 0, off: 0, ripe: -1, stalled: false, rising: false, coyote: 0, buffer: 0, held: false,
-    press: 9, mash: false, wet: false, skim: 0, entry: 'none', under: 0, carry: 0, vent: -1, on: -1, stood: 0, laps: 0, time: 0, clock: 0, dazed: 0, safeX: 5, safeY: 0
+    press: 9, mash: false, wet: false, skim: 0, entry: 'none', under: 0, carry: 0, vent: -1, on: -1, stood: 0, laps: 0, time: 0, clock: 0, streak: 0, hunted: 0, dazed: 0, safeX: 5, safeY: 0
   };
 }
 
@@ -94,18 +96,20 @@ export function step (b: Bird, input: Input, t: Tuning, dt: number, course: Cour
 
   vents(b, t, events, course);
   enemies(b, input, t, events, course);
+  shark(b, events.find((event) => event === 'skip'), t, dt, events, course);
 
   if (b.y < pitAt(course, b.x)) {
-    const { laps, time, clock } = b;
+    const { laps, time, clock, hunted } = b;
     const edge = beforeHole(course, b);
     const { x, y } = runUp(course, edge.x, edge.y);
-    Object.assign(b, newBird(), { laps, time, clock, safeX: x, safeY: y, x, y, held: input.jump });
+    Object.assign(b, newBird(), { laps, time, clock, hunted, safeX: x, safeY: y, x, y, held: input.jump });
     events.push('fell');
   }
   if (b.x >= course.length) {
     b.x -= course.length;
     b.laps++;
     b.clock = 0;
+    b.hunted = 0;
     events.push('lap');
   } else if (b.x < 0) {
     b.x += course.length;
@@ -368,7 +372,7 @@ const SPLASH = 5; // how far above its foot a waterfall stops pushing down
 
 /** How the air it's in moves it */
 export function airAt (course: Course, x: number, y: number, clock: number): { up: number; along: number } {
-  const lift = course.lifts?.find((found) => x > found.x && x < found.x + found.w && y > found.y && y < found.y + found.h);
+  const lift = course.lifts?.find((found) => x > liftAt(found, clock) && x < liftAt(found, clock) + found.w && y > found.y && y < found.y + found.h);
   if (!lift) {
     return { up: 0, along: 0 };
   }
@@ -651,9 +655,10 @@ function walls (b: Bird, fromX: number, t: Tuning, course: Course): void {
     const inside = b.x + HALF > box.x && b.x - HALF < box.x + box.w && b.y < top - 0.001 && b.y + TALL > box.y;
     const wasBeside = fromX + HALF <= box.x + 0.001 || fromX - HALF >= box.x + box.w - 0.001;
     if (inside && wasBeside) {
-      if (top - b.y <= nudge && b.vy < 6) {
+      const aboard = box.hull === true && (b.wet || onWater(b));
+      if (aboard || top - b.y <= nudge && b.vy < 6) {
         b.y = top;
-        b.vy = Math.max(0, b.vy);
+        b.vy = aboard ? 0 : Math.max(0, b.vy);
       } else if (box.soft && b.mode !== 'ground' && b.y + TALL - box.y <= t.ledgeNudge) {
         b.y = box.y - TALL;
         b.vy = Math.min(0, b.vy);
@@ -722,6 +727,41 @@ function enemies (b: Bird, input: Input, t: Tuning, events: Happening[], course:
       b.wet = false;
       return;
     }
+  }
+}
+
+/**
+ * There's one in a crossing, and it comes only for a bird that's skipping well: it's a race, and a bird to be proud of catching.
+ * Each good skip gets her further from it, and each poor one lets it nearer. Out-skip it and its lunge throws up a wave that carries her on.
+ */
+function shark (b: Bird, last: Happening | undefined, t: Tuning, dt: number, events: Happening[], course: Course): void {
+  const good = last === 'skip' && Math.abs(b.off) <= t.sharkGood;
+  b.streak = last === 'skip' ? good ? b.streak + 1 : b.streak : b.mode === 'skim' || b.mode === 'air' && b.wet ? b.streak : 0;
+  if (!course.sharks || b.hunted < 0) {
+    return;
+  }
+  if (b.hunted === 0) {
+    if (b.streak >= t.sharkStreak && course.sharks.some(([from, to]) => b.x > from && b.x < to)) {
+      b.hunted = 0.5;
+      events.push('shark');
+    }
+    return;
+  }
+  if (!b.wet) { // she's out of its reach
+    b.hunted = -1;
+    return;
+  }
+  b.hunted += dt * (onWater(b) && b.mode !== 'skim' ? 0.7 : 0.06) + (last === 'skip' ? good ? -0.22 : 0.16 : 0);
+  if (b.hunted >= 1) {
+    hurt(b, b.x + 1, events);
+    b.vx = -t.sharkThrow;
+    b.vy = 16;
+    b.hunted = -1;
+    events.push('bite');
+  } else if (b.hunted <= 0) {
+    b.hunted = -1;
+    b.vx += Math.sign(b.vx) * t.sharkWave;
+    events.push('outran');
   }
 }
 

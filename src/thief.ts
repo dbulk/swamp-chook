@@ -1,7 +1,7 @@
 import { HALF, TALL, type Bird } from './bird.ts';
 import { seeded } from './random.ts';
 import type { Tuning } from './tuning.ts';
-import { groundAt, lineAt, poolAt, type Chase, type Course } from './world.ts';
+import { boxesAt, groundAt, lineAt, poolAt, type Chase, type Course } from './world.ts';
 
 export const THIEF = { half: 0.6, tall: 0.9 };
 const CLIMB = 22; // how fast it gets up and down between ways
@@ -104,7 +104,7 @@ function pace (thief: Thief, speed: number, slope: number, hills: number, lead: 
 }
 
 /** The height of the way along the ground, over water, logs and gaps */
-function floor (course: Course, x: number, dry = false): number {
+function floor (course: Course, x: number, clock: number, dry = false): number {
   const ground = groundAt(course, x) ?? (dry ? undefined : poolAt(course, x));
   let y = ground?.y ?? 0;
   if (ground === undefined) { // hop it
@@ -114,7 +114,7 @@ function floor (course: Course, x: number, dry = false): number {
     const along = (x - x0) / (x1 - x0);
     y = y0 + (y1 - y0) * along + Math.min(4, (x1 - x0) * 0.25) * 4 * along * (1 - along);
   }
-  for (const box of [...course.boxes, ...course.spikes ?? []]) {
+  for (const box of [...boxesAt(course, clock), ...course.spikes ?? []]) {
     if (box.y <= y + 0.5 && box.y + box.h > y && box.h < 20 && x > box.x - 2 && x < box.x + box.w + 1.5) {
       y = box.y + box.h; // over the top
     }
@@ -166,7 +166,7 @@ export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: 
     thief.settled = t.settle;
   }
   const raised = forked && thief.way > 0;
-  const low = path?.y ?? floor(course, thief.x, kind.dry);
+  const low = path?.y ?? floor(course, thief.x, bird.clock, kind.dry);
   const target = (raised ? fork.ways[thief.way] : low) + kind.hover(thief.x) * (raised ? 0.4 : 1);
   thief.base += Math.max(-CLIMB * dt, Math.min(CLIMB * dt, target - thief.base));
 

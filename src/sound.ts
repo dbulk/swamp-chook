@@ -24,6 +24,9 @@ const SOUNDS: Partial<Record<Happening, { tones?: Tone[], hiss?: Hiss }>> = {
   mistimed: { tones: [SQUAWK] },
   sloppy: { tones: [THUD, SQUAWK] },
   hit: { tones: [THUD, SQUAWK] },
+  shark: { tones: [{ type: 'sawtooth', from: 62, to: 40, seconds: 1.4, loud: 0.3 }, { type: 'sine', from: 58, to: 37, seconds: 1.4, loud: 0.6 }] },
+  outran: { tones: [{ type: 'triangle', from: 330, to: 990, seconds: 0.25, loud: 0.25 }], hiss: { pitch: 1400, seconds: 0.5, loud: 0.5 } },
+  bite: { tones: [{ type: 'sine', from: 160, to: 30, seconds: 0.4, loud: 0.8 }, SQUAWK], hiss: { pitch: 500, seconds: 0.5, loud: 0.6 } },
   fell: { tones: [THUD, SQUAWK] }
 };
 

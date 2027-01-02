@@ -4,7 +4,7 @@ import { groundAt, poolAt } from './world.ts';
 
 const SHOW = 8; // seconds the replay lasts
 const POPS: Partial<Record<string, readonly [text: string, color: string]>> = {
-  hit: ['BONK!', '#ff6b5e'], fell: ['SPLAT!', '#ff6b5e'], dunk: ['PLOP!', '#67c7f0'], boost: ['WHOOSH!', '#ffd23f'],
+  hit: ['BONK!', '#ff6b5e'], bite: ['CHOMP!', '#ff6b5e'], outran: ['PHEW!', '#ffd23f'], fell: ['SPLAT!', '#ff6b5e'], dunk: ['PLOP!', '#67c7f0'], boost: ['WHOOSH!', '#ffd23f'],
   skip: ['SKIP!', '#8df0d2'], jink: ['HA HA!', '#ff9a4d'], caught: ['GOTCHA!', '#ffd23f'], escaped: ['BYE BYE!', '#ff9a4d']
 };
 const FAST = 26; // where the trail is hottest

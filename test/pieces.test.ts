@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { newBird, step, TALL, type Bird, type Input } from '../src/bird.ts';
+import { airAt, newBird, step, TALL, type Bird, type Input } from '../src/bird.ts';
 import { CHASES } from '../src/levels.ts';
 import { chase, newThief } from '../src/thief.ts';
 import { defaults } from '../src/tuning.ts';
@@ -90,4 +90,38 @@ test('every thief gets home if nobody chases it, and starts and ends on solid gr
     const den = groundAt(level, rules.den);
     assert.ok(den && den.y > pitAt(level, rules.den) && groundAt(level, 5), level.name);
   }
+});
+
+test('one shark comes for someone skipping well, and good skips get away from it', () => {
+  const sea = course({ length: 900, ground: [[[-30, 0], [20, 0]], [[820, 0], [930, 0]]], pools: [{ x: 20, w: 800, y: -0.1 }], sharks: [[20, 820]] });
+  const seen = (stopAfter: number): string => {
+    const b = running({ x: 30, y: -0.1, vx: 15, mode: 'skim', wet: true });
+    const found: string[] = [];
+    let skips = 0;
+    for (let i = 0; i < 20 / DT; i++) {
+      const happened = step(b, { ...none, right: true, jump: skips < stopAfter && b.mode === 'skim' && !b.held }, t, DT, sea);
+      skips += Number(happened.includes('skip'));
+      found.push(...happened.filter((event) => event === 'shark' || event === 'bite' || event === 'outran'));
+    }
+    return found.join(' ');
+  };
+  assert.equal(seen(0), '', 'not for someone slow');
+  assert.equal(seen(t.sharkStreak), 'shark bite');
+  assert.equal(seen(99), 'shark outran');
+});
+
+test('a boat always takes her aboard from the water', () => {
+  const sea = course({ ground: [[[-30, 0], [20, 0]], [[420, 0], [430, 0]]], pools: [{ x: 20, w: 400, y: -0.1 }], boxes: [{ x: 60, y: -1.6, w: 30, h: 1.9, hull: true }] });
+  for (const [y, vy] of [[-0.1, 8], [-1.1, 0], [-0.5, -3]]) {
+    const b = go(running({ x: 59, y, vx: 14, vy, mode: 'air', wet: true }), sea, 0.5);
+    assert.ok(b.vx > 12 && b.x > 62, `${y} ${vy} ${b.x}`);
+  }
+});
+
+test('a squall moves, and blows back only what is up in it', () => {
+  const windy = course({ lifts: [{ x: 60, y: 5.5, w: 28, h: 80, up: 0, along: -16, travels: { speed: -3, until: 90 } }] });
+  assert.equal(airAt(windy, 70, 8, 0).along, -16);
+  assert.equal(airAt(windy, 70, 3, 0).along, 0);
+  assert.equal(airAt(windy, 87, 8, 10).along, 0);
+  assert.equal(airAt(windy, 40, 8, 10).along, -16);
 });

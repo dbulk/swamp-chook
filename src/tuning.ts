@@ -115,7 +115,11 @@ export const SLIDERS = {
     glassKeep: [0.06, 0, 0.3, 0.01, 'how much more of its speed a skip keeps on smooth water'],
     glassTop: [26, 5, 40, 0.5, 'the fastest that skips can make you there'],
     surf: [24, 0, 80, 1, 'how hard the front of a swell pushes a paddling bird'],
-    flapHeight: [1.1, 0, 5, 0.05, 'the feeble flap out of the water']
+    flapHeight: [1.1, 0, 5, 0.05, 'the feeble flap out of the water'],
+    sharkStreak: [4, 1, 20, 1, 'good skips in a row that bring the shark'],
+    sharkGood: [0.045, 0.005, 0.1, 0.005, 'how close to the moment a skip has to be to get away from it'],
+    sharkWave: [6, 0, 20, 0.5, 'speed its wave gives you once you have out-skipped it'],
+    sharkThrow: [12, 0, 30, 0.5, 'how hard it throws you back']
   },
   Look: {
     size: [1.4, 0.6, 4, 0.05, 'how many blocks long she is drawn. What she bumps into stays the same'],

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Cook Strait starts on the Wellington docks, and has yachts, a fishing boat, squalls and a shark
 - Loads much faster. Each level's art and thief come while you play the one before
 - The Waikato River has its art: blue-green water under a pink sky, through the gates and the gorge, over Huka Falls and down the rapids. Fast water is dark and streaked, and slow water is pale
 - The river's thief is a catfish now, and a vain one, with your egg in his smile

@@ -1,5 +1,5 @@
 import { brambles, duck, ends, fence, flat, pads, rocks, slabs } from './pieces.ts';
-import type { Box, Course, Point, Vent } from './world.ts';
+import type { Box, Course, Lift, Mover, Point, Vent } from './world.ts';
 
 /** How high the floor is once you've gone down the shaft */
 export const WAITOMO_LOW = -40;
@@ -236,39 +236,53 @@ export const WAIKATO: Course = {
   }
 };
 
-const ferry = { speed: 4, until: 55 };
-/** The sea moves, and a ferry crosses it. `levels/06-cook-strait.md` */
+const ferry = { speed: 2, until: 60 };
+const sailing = { speed: 1.5, until: 40 };
+/** Low enough to skip onto, with room to run under the sail */
+const yacht = (x: number): Box[] => [
+  { x, y: -1.6, w: 8, h: 1.9, hull: true, travels: sailing },
+  { x: x + 2.5, y: 3.4, w: 4, h: 8, sail: true, travels: sailing }
+];
+/** Rain that sweeps back over the strait. Under it is safe, and in it you're blown back. */
+const squalls = (...at: number[]): Lift[] => at.map((x) => ({ x, y: 5.5, w: 28, h: 80, up: 0, along: -16, travels: { speed: -3, until: 90 } }));
+const gull = (x: number, y: number, phase: number): Mover => ({ x, y, w: 1.6, h: 0.9, dx: 2, dy: 1.6, period: 2.8, phase });
+/** Out of Wellington, over a sea that moves, past boats and a shark. `levels/06-cook-strait.md` */
 export const STRAIT: Course = {
   name: 'Cook Strait',
-  length: 910,
+  length: 945,
   pit: -14,
   ground: [
-    flat(-30, 40),
-    flat(560, 575),
-    [[635, 0], [685, 5], [705, 5]],
-    flat(750, 940)
+    flat(-30, 44), // the wharves
+    flat(52, 112),
+    [[720, 0], [745, 5], [765, 5], [772, 2]],
+    flat(812, 975)
   ],
   pools: [
-    { x: 40, w: 30, y: -0.1 },
-    { x: 70, w: 130, y: -0.1, swell: { high: 1.2, long: 36, speed: 11 } },
-    { x: 200, w: 220, y: -0.1, swell: { high: 0.7, long: 36, speed: 11 } },
-    { x: 420, w: 140, y: -0.1, swell: { high: 1.8, long: 36, speed: 11 } },
-    { x: 575, w: 60, y: -0.1, flow: 3, swell: { high: 1, long: 60, speed: -6 } },
-    { x: 705, w: 45, y: -0.1 } // flat calm, in the Sounds
+    { x: 44, w: 8, y: -0.1 },
+    { x: 112, w: 123, y: -0.1 }, // the harbor
+    { x: 235, w: 165, y: -0.1, swell: { high: 1.2, long: 36, speed: 11 } },
+    { x: 400, w: 190, y: -0.1, swell: { high: 0.7, long: 36, speed: 11 } },
+    { x: 590, w: 130, y: -0.1, swell: { high: 1.8, long: 36, speed: 11 } },
+    { x: 772, w: 40, y: -0.1 } // flat calm, in the Sounds
   ],
   boxes: [
-    ...ends(850),
-    { x: 134, y: -1.6, w: 62, h: 1.9, travels: ferry }, // the car deck, low enough to skip onto
-    { x: 154, y: 4.4, w: 36, h: 0.6, travels: ferry }, // the top deck
-    { x: 144, y: 2.6, w: 4, h: 0.5, travels: ferry } // and the way up to it
+    ...ends(830),
+    { x: 24, y: 0, w: 2.5, h: 1.6 }, // crates
+    { x: 34, y: 0, w: 2.5, h: 1.6 },
+    { x: 66, y: 0, w: 14, h: 2.8 }, // shipping containers, in steps
+    { x: 78, y: 2.8, w: 10, h: 2.8 },
+    { x: 95, y: 3.4, w: 9, h: 2.8 }, // and one hanging from a crane, to go over or under
+    ...yacht(132), ...yacht(158), ...yacht(188),
+    { x: 322, y: -1.6, w: 26, h: 1.9, hull: true }, // a fishing boat
+    { x: 340, y: 0.3, w: 5, h: 2.6 },
+    { x: 410, y: -1.6, w: 62, h: 1.9, hull: true, travels: ferry }, // the ferry's car deck, low enough to skip onto
+    { x: 430, y: 4.4, w: 36, h: 0.6, travels: ferry }, // its top deck
+    { x: 420, y: 2.6, w: 4, h: 0.5, travels: ferry } // and the way up to it
   ],
-  spikes: brambles(0, 653, 800),
-  lifts: [
-    { x: 75, y: 6, w: 195, h: 80, up: 0, along: -9 },
-    { x: 270, y: 6, w: 200, h: 80, up: 0, along: 4 },
-    { x: 470, y: 6, w: 90, h: 80, up: 0, along: -9 }
-  ],
+  spikes: brambles(0, 820),
+  lifts: squalls(420, 560, 700, 840),
+  sharks: [[240, 320], [480, 720]],
   bouncers: [],
-  movers: [],
-  chase: { kind: 'gull', speed: 11.3, lead: 60, den: 850, forks: [{ from: 200, to: 420, ways: [0, 5] }] }
+  movers: [gull(326, 2.6, 0), gull(333, 4.6, 0.4), gull(352, 2.8, 0.7)],
+  chase: { kind: 'gull', speed: 9.8, lead: 100, den: 830, forks: [{ from: 430, to: 590, ways: [0, 5] }] }
 };
