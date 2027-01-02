@@ -30,7 +30,7 @@ What to do next on Swamp Chook, in order. This is the game's only task list unti
 - Before release, have someone from Te Ātiawa or another iwi of Te Tauihu or Wellington look at Cook Strait (Raukawa Moana), and ask what the credits should say about it. The Brothers (Ngā Whatu), Kupe and the octopus are left out on purpose
 - Before release, have someone from Ngāti Waewae look at Punakaiki and the kāhu, and ask what the credits should say, and whether the level should be called Punangairi. Poutini, pounamu and faces in the rocks are left out on purpose
 - Before release, have someone from Ngāi Tahu look at the glacier level and Aoraki, and ask what the credits should say. The story behind the name Kā Roimata o Hine Hukatere is left out of the level on purpose
-- Before the cutscenes, give the gull and the kāhu proper toes and talons, and poses with their wings folded. They were only made to fly
+- Before the cutscenes, give the gull, the kāhu and the kārearea proper toes and talons, and poses with their wings folded. They were only made to fly
 - Replace the temporary level buttons with a map that suits a story, and work out how to show the places' full names there, without shortening them
 - `screenshot.webp` is a gray box. Take a new cover once there's art
 - The start screen has no logo or backdrop of its own yet

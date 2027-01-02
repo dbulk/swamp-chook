@@ -112,6 +112,39 @@ export function hill (c: CanvasRenderingContext2D, x: number, foot: number, wide
   });
 }
 
+/** A rocky peak with snow on it, lit from the left */
+export function peak (c: CanvasRenderingContext2D, x: number, foot: number, wide: number, tall: number, [light, dark, snow, shade]: readonly [string, string, string, string], random: () => number): void {
+  const bumps = Array.from({ length: 12 }, () => random() - 0.5);
+  const side = (way: number, t: number): [number, number] => [x + way * wide * (t + 0.05 * bumps[Math.round(t * 5) + (way > 0 ? 6 : 0)]), foot - tall * (1 - t) ** 1.15];
+  around(c, () => {
+    const face = (way: number, color: string, upTo: number, ragged: boolean): void => {
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(x, foot - tall);
+      for (let i = 1; i <= 5; i++) {
+        if (i / 5 <= upTo) {
+          c.lineTo(...side(way, i / 5));
+        }
+      }
+      const [ex, ey] = side(way, Math.min(upTo, 1));
+      if (ragged) { // snow lying down the gullies
+        for (let i = 1; i <= 4; i++) {
+          c.lineTo(ex + (x - ex) * (i - 0.5) / 4, ey + tall * (i % 2 ? 0.14 : -0.06) * (0.7 + bumps[i] * 0.8));
+          c.lineTo(ex + (x - ex) * i / 4, ey - tall * 0.03 * i);
+        }
+      } else {
+        c.lineTo(x + wide * 0.08, foot);
+        c.quadraticCurveTo(x - wide * 0.07, foot - tall * 0.45, x, foot - tall);
+      }
+      c.fill();
+    };
+    face(-1, light, 1, false);
+    face(1, dark, 1, false);
+    face(-1, snow, 0.4, true);
+    face(1, shade, 0.4, true);
+  });
+}
+
 /** Bush seen from far off: a row of rounded tops */
 export function bush (c: CanvasRenderingContext2D, x: number, foot: number, wide: number, tall: number, color: Color, random: () => number): void {
   const tops = Array.from({ length: Math.ceil(wide / (tall * 0.45)) }, () => tall * (0.38 + random() * 0.3));
@@ -458,4 +491,28 @@ export function papango ({ c, sx, sy, scale, left, right, time }: Place, course:
     wing('#453a4a', 0);
     c.restore();
   }
+}
+
+const luck = (x: number): number => Math.abs(Math.sin(x * 127.1) * 43758.5) % 1;
+
+/** Snow on the wind, in a patch of sky that repeats, so it stays put as she runs by
+ * @param share how hard it's snowing, up to 1 */
+export function snowfall ({ c, sx, sy, scale, left, right, camera, time }: Place, share: number): void {
+  if (share <= 0) {
+    return;
+  }
+  const wrap = (at: number, from: number, size: number): number => from + (((at - from) % size) + size) % size;
+  c.fillStyle = `rgb(255 255 255 / ${0.85 * share})`;
+  c.beginPath();
+  for (let i = 0; i < 180; i++) {
+    const x = wrap(luck(i) * 80 + time * (3 + luck(i * 3) * 4), left - 2, 80);
+    const y = wrap(luck(i * 5) * 44 - time * (1.4 + luck(i * 7)), camera.y - 20, 44);
+    if (x > right + 1) {
+      continue;
+    }
+    const r = (0.04 + luck(i * 9) * 0.06) * scale;
+    c.moveTo(sx(x) + r, sy(y));
+    c.arc(sx(x), sy(y), r, 0, Math.PI * 2);
+  }
+  c.fill();
 }

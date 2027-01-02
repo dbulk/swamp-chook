@@ -1,10 +1,11 @@
 // Every pose on one page, drawn as the game draws them.
-// ?who= aunt, stoat, old, possum, hedgehog, rat, catfish, gull, kahu or kea, ?sky= a color to see them against, such as dcecf2, ?bold=0 for real proportions, ?above= and ?ahead= to move the camera, in degrees, and ?big=1 for fewer, larger pictures
+// ?who= aunt, stoat, old, possum, hedgehog, rat, catfish, gull, kahu, kea or falcon, ?sky= a color to see them against, such as dcecf2, ?bold=0 for real proportions, ?above= and ?ahead= to move the camera, in degrees, and ?big=1 for fewer, larger pictures
 import { Model } from '../src/model.ts';
 import { AUNT, auntSizes, legAt, OPEN, POSES } from '../src/poses.ts';
 import { THE_CATFISH } from '../src/catfish-poses.ts';
 import { THE_GULL } from '../src/gull-poses.ts';
 import { THE_KAHU } from '../src/kahu-poses.ts';
+import { THE_FALCON } from '../src/falcon-poses.ts';
 import { THE_KEA } from '../src/kea-poses.ts';
 import { THE_HEDGEHOG } from '../src/hedgehog-poses.ts';
 import { THE_POSSUM } from '../src/possum-poses.ts';
@@ -30,10 +31,11 @@ function aunt () {
   for (const n of ['leap', 'glide', 'dive', 'pull', 'stall', 'land', 'crash', 'swim']) add(n, POSES[n], { sizes: auntSizes(bold, OPEN.has(n) ? 1 : 0) }, TILT[n]);
   return new Model(AUNT);
 }
-const THIEVES = { stoat: THE_STOAT, old: THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG, rat: THE_RAT, catfish: THE_CATFISH, gull: THE_GULL, kahu: THE_KAHU, kea: THE_KEA }, who = q.get('who') ?? 'aunt';
+const THIEVES = { stoat: THE_STOAT, old: THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG, rat: THE_RAT, catfish: THE_CATFISH, gull: THE_GULL, kahu: THE_KAHU, kea: THE_KEA, falcon: THE_FALCON }, who = q.get('who') ?? 'aunt';
 function thief ({ skeleton, cycle, moves, sizes, colors, ball, swim }) {
   const look = { sizes: sizes(bold, { egg: true, mouth: true }), planted: 1, colors };
-  for (let i = 0; i < 8; i++) add(`hop ${i + 1}`, cycleAt(cycle, i / 8), { ...look, lift: .05 * Math.max(0, Math.cos(i / 4 * Math.PI)) });
+  const n = Math.max(8, cycle.length);
+  for (let i = 0; i < n; i++) add(`hop ${i + 1}`, cycleAt(cycle, i / n), { ...look, lift: .05 * Math.max(0, Math.cos(i / n * 2 * Math.PI)) });
   for (const [n, pose] of Object.entries(/stoat|old/.test(who) ? { ...moves, rear: REAR } : moves)) add(n, n !== 'glance' ? pose : cycleAt(cycle, .5).map((x, i) => (/^(neck|head|lip|lid|brow|jaw)/.test(skeleton.shape.bones[Math.floor(i / 3)]) ? pose[i] : x)), n === 'caught' ? { ...look, sizes: sizes(bold, { egg: false, mouth: false }) } : look);
   swim?.cycle.forEach((pose, i) => { add(`swim ${i + 1}`, pose, { sizes: sizes(bold, { egg: true, mouth: true }), colors }); });
   if (ball) for (let i = 0; i < 4; i++) { const pose = moves.stand.slice(); pose[skeleton.shape.bones.indexOf('ball') * 3] = -i * 90; add(`roll ${i + 1}`, pose, { sizes: sizes(bold, { egg: true, mouth: true, curled: 1 }), colors }); }

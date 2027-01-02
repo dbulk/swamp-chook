@@ -11,7 +11,7 @@ export interface Cast {
   skeleton: Skeleton;
   long: number; // metres that the size slider sets in blocks
   stride: number; // blocks from one of its hops to the next, as in KINDS
-  cycle: readonly Pose[]; // that hop in four, from its highest
+  cycle: readonly Pose[]; // that hop in four or more, from its highest
   moves: Readonly<Record<Exclude<MoveName, 'cling' | 'dive'>, Pose> & { cling?: Pose, dive?: Pose }>;
   sizes: (bold: number, shown: { egg: boolean, mouth: boolean, curled?: number }) => Record<string, number>;
   colors?: Readonly<Record<string, string>>;
@@ -20,14 +20,15 @@ export interface Cast {
   ball?: number; // it can curl up and roll, in a `ball` this far across from its middle, in metres
 }
 
-/** Partway through a hop, smoothly through all four */
+/** Partway through a hop, smoothly through them all */
 export function cycleAt (cycle: readonly Pose[], phase: number): Pose {
-  const at = (phase - Math.floor(phase)) * 4;
+  const many = cycle.length;
+  const at = (phase - Math.floor(phase)) * many;
   const i = Math.floor(at);
   const t = at - i;
   const share = [-0.5 * t + t * t - 0.5 * t ** 3, 1 - 2.5 * t * t + 1.5 * t ** 3, 0.5 * t + 2 * t * t - 1.5 * t ** 3, -0.5 * t * t + 0.5 * t ** 3];
   const pose = new Float32Array(cycle[0].length);
-  [3, 0, 1, 2].forEach((k, n) => { cycle[(i + k) % 4].forEach((turn, b) => { pose[b] += turn * share[n]; }); });
+  [many - 1, 0, 1, 2].forEach((k, n) => { cycle[(i + k) % many].forEach((turn, b) => { pose[b] += turn * share[n]; }); });
   return pose;
 }
 
