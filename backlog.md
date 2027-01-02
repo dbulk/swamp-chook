@@ -10,7 +10,7 @@ What to do next on Swamp Chook, in order. This is the game's only task list unti
 
 ## Next, in order
 
-1. **The other chapter cards and the map,** instead of the temporary level buttons. Chapter 1's card is the pattern, and [story.md](story.md#the-chapters) has the rules. Draft the other nine in words first. The map shows places' names in full, opens levels as they're won, and saves how far you've got. The gull, the kāhu and the kārearea were only made to fly, so they may need proper toes and talons, and poses with their wings folded.
+1. **The other chapter cards and the map,** instead of the temporary level buttons. The first three are made, and [story.md](story.md#the-chapters) has the rules and the words for the rest. Each is a file of its own, listed in `src/cards.ts`. Once all are made, fetch and paint each one while the level before it is played. The map shows places' names in full, opens levels as they're won, and saves how far you've got. The gull, the kāhu and the kārearea were only made to fly, so they may need proper toes and talons, and poses with their wings folded.
 2. **The ending,** once it's decided.
 3. **Music and better sounds,** the opening's too. Still missing: swell, geysers, glass, rain, thunder, waterfalls and a warning before avalanches.
 4. **The finish.**

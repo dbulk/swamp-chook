@@ -165,10 +165,10 @@ export class Opening {
     this.still = still;
     this.story = still ? STILLS.length * STILL : STORY;
     import('./stoat-poses.ts').then(({ REAR }) => { this.rear = REAR; }).catch(() => { });
-    import('./card.ts').then(({ Card }) => {
+    import('./stoat-card.ts').then(({ StoatCard }) => {
       if (!this.freed) {
-        this.card = new Card(this.swamp.grass);
-        this.canvas.ariaLabel += `. ${Card.words}`;
+        this.card = new StoatCard(this.swamp.grass);
+        this.canvas.ariaLabel += `. ${this.card.words}`;
       }
     }).catch(() => { });
     for (const [kind] of THIEVES) {

@@ -2,7 +2,9 @@ import { choose, el, link, reducedMotion } from '@dbulk/game-shell';
 import { Shell, type Content } from '@dbulk/game-shell/shell';
 import { ripeness, skipNear, type Input } from './bird.ts';
 import { artFor, prepare } from './art.ts';
+import { CARDS } from './cards.ts';
 import { Controls } from './controls.ts';
+import { Interlude } from './interlude.ts';
 import { Loop } from './loop.ts';
 import { Opening } from './opening.ts';
 import { showReport } from './report.ts';
@@ -44,7 +46,7 @@ export class GameElement extends Shell {
   private readonly words = el('span');
   private readonly loop = new Loop((dt) => { this.step(dt); }, (elapsed) => { this.frame(elapsed); });
   private readonly field = el('div', { className: 'field' }, this.view.canvas, el('p', { className: 'status' }, this.meter, this.words));
-  private opening: Opening | undefined; // while it's being told
+  private opening: Opening | Interlude | undefined; // while it's being told
   private owed = 0; // part of a step, in slow motion
 
   constructor () {
@@ -64,14 +66,19 @@ export class GameElement extends Shell {
     this.tell();
   }
 
-  /** The story so far, before the first level */
+  /** The story so far, before the first level, and the chapter's card before each of the others */
   private tell (): void {
     this.endOpening();
-    if (this.run.course !== COURSES[0]) {
-      return;
-    }
+    const { course } = this.run;
+    const kind = course.chase?.kind;
     try {
-      this.opening = new Opening(reducedMotion());
+      if (course === COURSES[0]) {
+        this.opening = new Opening(reducedMotion());
+      } else if (kind && CARDS[kind]) {
+        this.opening = new Interlude(kind, reducedMotion());
+      } else {
+        return;
+      }
     } catch {
       return; // no WebGL to draw it with
     }

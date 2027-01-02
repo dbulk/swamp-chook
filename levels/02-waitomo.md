@@ -15,6 +15,7 @@ The cave goes down and down, so diving is the quick way through it and running i
 - Glowworms live on cave ceilings, walls and stalactites ([Te Ara, 1966](https://teara.govt.nz/en/1966/glow-worm)). They glow blue-green, and their sticky lines reach half a metre in still air ([Te Ara](https://teara.govt.nz/mi/glow-worms/print)).
 - Cave wētā stay near entrances ([Te Ara](https://teara.govt.nz/mi/photograph/12402/cave-weta)), so they mean a way out is close.
 - **The possum fits.** It eats birds' eggs ([DOC](https://www.doc.govt.nz/nature/pests-and-threats/animal-pests-and-threats/possums/)), and one was filmed eating kōkako eggs from an abandoned nest ([Notornis](https://birdsnz.org.nz/wp-content/uploads/2021/12/Notornis_40_3_169.pdf)). It dens in tree holes, so ours is outside. Living in caves is our invention.
+- **His card:** he eats [leaves, flowers, fruit, wētā and eggs](https://www.doc.govt.nz/nature/pests-and-threats/animal-pests-and-threats/possums/), and [bark](https://www.nzpcn.org.nz/threats/pest-animals/mammals/possums/).
 
 **Care:** the original entrance of nearby Ruakuri Cave was a burial place and is wāhi tapu ([the operator](https://waitomo.com/discover/magic/the-history-of-ruakuri-cave)). Don't use that cave, its name or its story, and show no bones or carvings. The Glowworm Cave went back to its owners, including descendants of Tāne Tinorau and Huti, in 1989. Ours is an invented cave, and belongs in the te ao Māori review.
 

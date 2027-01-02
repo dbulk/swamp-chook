@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Cards for chapters 2 and 3: the possum, who will eat anything, and the hedgehog, who would like to be left alone
 - The pūkeko have their feathers in the opening, and the stoat his fur
 - A card for chapter 1 that introduces the stoat, who is very pleased with himself
 - An opening, in a swamp from evening to morning, where she nods off and the thieves take the eggs. Any key skips ahead
