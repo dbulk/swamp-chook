@@ -73,7 +73,7 @@ const NEAR = [-0.9, 0.9]; // and in front
 /** The swamp the nest is in. What's drawn depends only on the spot, as the opening can go to any moment. */
 export class Swamp {
   private readonly distance = new Backdrop(DISTANCE);
-  private readonly grass = new Grass();
+  readonly grass = new Grass();
 
   /** All that's behind them */
   back (spot: Spot): void {

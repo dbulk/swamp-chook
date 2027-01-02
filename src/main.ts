@@ -120,7 +120,8 @@ export class GameElement extends Shell {
 
   protected creditsContent (): Content {
     return [el('p', {}, 'Made by ', link('Dave Bulkin', 'https://dave.bulkin.net'),
-      '\nCode on ', link('GitHub', REPO), ', under the ', link('MIT license', `${REPO}/blob/main/LICENSE`))];
+      '\nCode on ', link('GitHub', REPO), ', under the ', link('MIT license', `${REPO}/blob/main/LICENSE`),
+      '\nLettering in ', link('Jost', 'https://github.com/indestructible-type/Jost'), ', under the ', link('Open Font License', 'https://openfontlicense.org'))];
   }
 
   protected pauseContent (): Content {

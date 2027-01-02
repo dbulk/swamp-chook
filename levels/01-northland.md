@@ -69,6 +69,8 @@ The stoat as it is: skids and doubles back if you come from above, leaps if you'
 
 **Speed: start at 14.4.** He gets home in about 56 seconds, the same as in the current level **(run)**. But this level suits a flier better. Two bots, neither a beginner, drew level with him 25 to 40% of the way in. That isn't a catch, and four runs are too few to set a speed by. If it's too easy, try 14.6.
 
+**His card:** he was [brought here to control rabbits](https://www.doc.govt.nz/nature/pests-and-threats/animal-pests-and-threats/stoats/), and [spread to where there were none, and ate birds and their eggs](https://teara.govt.nz/en/photograph/10128/stoat-with-rabbit-kill). Sources differ on when, from the 1870s to 1884, so the card doesn't say.
+
 ## New pieces
 
 **None in the rules.** The shed, hills and dunes are ordinary `ground`, with the shed drawn on top. So you go over it, not through: a sloped roof with a floor beneath would need a new kind of surface.

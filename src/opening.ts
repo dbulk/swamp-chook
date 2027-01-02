@@ -1,5 +1,7 @@
 import { el } from '@dbulk/game-shell';
 import { CASTS } from './art.ts';
+import type { Card } from './card.ts';
+import { drawEgg } from './egg.ts';
 import { blend, MIDDLE, Model, SPAN, type Look, type Pose, type Turns } from './model.ts';
 import { Nest } from './nest.ts';
 import { AUNT, auntSizes, legAt, POSES } from './poses.ts';
@@ -29,7 +31,7 @@ export const TIMES = {
   wake: { lasts: 5.1, take: 0.45, away: 0.65, crunch: 1.6, back: 1.75, smirk: 2.2, close: 2.75, open: 3, down: 3.25, slide: 4.05, up: 4.4, alarm: 4.55 }, // nothing moves from looking down until `slide`, when her eye goes to him, and then her head
   takeoff: { lasts: 3.3, bolt: 0.1, burst: 0.5, fade: 2.3, black: 3.1 } // just the nest until `fade`
 } as const;
-export const CARD = 2.5;
+export const CARD = 6; // which is time to read it
 const STILL = 1.5; // each, with reduced motion
 const STILLS: readonly (readonly [Shot, number])[] = [['handover', 7.1], ['dozing', 4], ['theft', 2.4], ['wake', 2.6], ['wake', 3.8], ['takeoff', 0.9], ['takeoff', 2.2]];
 
@@ -143,7 +145,7 @@ const HOP = 1.2; // metres in one bound of the stoat's
 
 /** The story up to the first chase, and then the chapter's card. What's drawn depends only on `time`, so it can go to any moment. */
 export class Opening {
-  readonly canvas = el('canvas', { role: 'img', ariaLabel: 'A swamp hen nods off on a nest of eggs, and wakes as a stoat tiptoes away with the last one' });
+  readonly canvas = el('canvas', { role: 'img', ariaLabel: 'A swamp hen nods off on a nest of eggs, and wakes as a stoat tiptoes away with the last one' }); // and then the card's words
   time = 0;
   private readonly still: boolean;
   private readonly story: number; // seconds until the card
@@ -152,6 +154,7 @@ export class Opening {
   private readonly swamp = new Swamp();
   private readonly nest = new Nest();
   private readonly thieves = new Map<KindName, { model: Model, cast: Cast }>(); // each once it's here
+  private card: Card | undefined; // once it's here
   private rear: Pose | undefined; // the stoat on his back legs
   private freed = false;
 
@@ -161,6 +164,12 @@ export class Opening {
     this.still = still;
     this.story = still ? STILLS.length * STILL : STORY;
     import('./stoat-poses.ts').then(({ REAR }) => { this.rear = REAR; }).catch(() => { });
+    import('./card.ts').then(({ Card }) => {
+      if (!this.freed) {
+        this.card = new Card(this.swamp.grass);
+        this.canvas.ariaLabel += `. ${Card.words}`;
+      }
+    }).catch(() => { });
     for (const [kind] of THIEVES) {
       CASTS[kind]?.().then((cast) => {
         if (!this.freed) {
@@ -182,6 +191,7 @@ export class Opening {
   free (): void {
     this.freed = true;
     this.bird.free();
+    this.card?.free();
     this.thieves.forEach(({ model }) => { model.free(); });
   }
 
@@ -221,13 +231,18 @@ export class Opening {
     }
     if (now) {
       this.drawShot(now.shot, now.t, wide, high);
+      if (now.shot === 'takeoff' && now.t > TIMES.takeoff.black) {
+        this.card?.prepare(wide, high); // while there's nothing to see
+      }
+    } else if (this.card) {
+      this.card.draw(c, wide, high, this.still ? CARD : this.time - this.story);
     } else {
       c.fillStyle = '#f6e3bd';
       c.fillRect(0, 0, wide, high);
       c.fillStyle = '#14172b';
       c.textAlign = 'center';
       const size = Math.min(wide / 9, high / 6);
-      for (const [text, much, down] of [['Chapter 1', 0.45, -1], ['The Stoat', 1, 0.1], ['Northland', 0.55, 1]] as const) {
+      for (const [text, much, down] of [['Chapter 1', 0.45, -0.7], ['The Stoat', 1, 0.5]] as const) {
         c.font = `bold ${size * much}px sans-serif`;
         c.fillText(text, wide / 2, high / 2 + size * down);
       }
@@ -271,7 +286,7 @@ export class Opening {
     for (const row of [HIGH, LOW]) {
       EGGS.forEach(([ex, ey], i) => {
         if (i >= gone && ey === row) {
-          this.drawEgg(sx(ex), sy(ey), scale, i);
+          drawEgg(c, sx(ex), sy(ey), EGG * scale, Math.sin(i * 5) * 0.3);
         }
       });
     }
@@ -473,27 +488,6 @@ export class Opening {
     const has = shot === 'takeoff' || t >= take;
     const up = since > 0 ? 0.05 * Math.max(0, Math.cos(x / HOP * Math.PI * 2)) : 0.02 * Math.abs(Math.sin(tiptoe));
     put(model.draw(pose, sharp, { sizes: sizes(1, { egg: has, mouth: has }), planted: 1, lift: up }), x, 0, grown(cast), shot === 'wake' && t < away ? -1 : 1);
-  }
-
-  private drawEgg (x: number, y: number, scale: number, turn: number): void {
-    const { context: c } = this;
-    c.save();
-    c.translate(x, y);
-    c.scale(EGG * scale, EGG * scale);
-    c.rotate(Math.sin(turn * 5) * 0.3);
-    for (const [color, left, size] of [['#b8976a', 0, 1], ['#dcc192', -0.07, 0.9], ['#eedcb4', -0.25, 0.42]] as const) {
-      c.fillStyle = color;
-      c.beginPath();
-      c.ellipse(left, left, 0.8 * size, size, 0, 0, Math.PI * 2);
-      c.fill();
-    }
-    c.fillStyle = '#5a3820';
-    for (const [sx, sy, r] of [[-0.3, -0.5, 0.07], [0.2, -0.65, 0.06], [0.4, -0.1, 0.09], [-0.1, 0.05, 0.06], [-0.5, 0.2, 0.07], [0.15, 0.45, 0.08], [-0.2, 0.7, 0.06], [0.05, -0.3, 0.05]]) {
-      c.beginPath();
-      c.arc(sx, sy, r, 0, Math.PI * 2);
-      c.fill();
-    }
-    c.restore();
   }
 
   private drawFeathers (since: number, sx: (x: number) => number, sy: (y: number) => number, scale: number): void {
