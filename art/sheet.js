@@ -1,9 +1,10 @@
 // Every pose on one page, drawn as the game draws them.
-// ?who= aunt, stoat, old, possum, hedgehog, rat, catfish or gull, ?sky= a color to see them against, such as dcecf2, ?bold=0 for real proportions, ?above= and ?ahead= to move the camera, in degrees, and ?big=1 for fewer, larger pictures
+// ?who= aunt, stoat, old, possum, hedgehog, rat, catfish, gull or kahu, ?sky= a color to see them against, such as dcecf2, ?bold=0 for real proportions, ?above= and ?ahead= to move the camera, in degrees, and ?big=1 for fewer, larger pictures
 import { Model } from '../src/model.ts';
 import { AUNT, auntSizes, legAt, OPEN, POSES } from '../src/poses.ts';
 import { THE_CATFISH } from '../src/catfish-poses.ts';
 import { THE_GULL } from '../src/gull-poses.ts';
+import { THE_KAHU } from '../src/kahu-poses.ts';
 import { THE_HEDGEHOG } from '../src/hedgehog-poses.ts';
 import { THE_POSSUM } from '../src/possum-poses.ts';
 import { THE_RAT } from '../src/rat-poses.ts';
@@ -28,7 +29,7 @@ function aunt () {
   for (const n of ['leap', 'glide', 'dive', 'pull', 'stall', 'land', 'crash', 'swim']) add(n, POSES[n], { sizes: auntSizes(bold, OPEN.has(n) ? 1 : 0) }, TILT[n]);
   return new Model(AUNT);
 }
-const THIEVES = { stoat: THE_STOAT, old: THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG, rat: THE_RAT, catfish: THE_CATFISH, gull: THE_GULL }, who = q.get('who') ?? 'aunt';
+const THIEVES = { stoat: THE_STOAT, old: THE_OLD_STOAT, possum: THE_POSSUM, hedgehog: THE_HEDGEHOG, rat: THE_RAT, catfish: THE_CATFISH, gull: THE_GULL, kahu: THE_KAHU }, who = q.get('who') ?? 'aunt';
 function thief ({ skeleton, cycle, moves, sizes, colors, ball, swim }) {
   const look = { sizes: sizes(bold, { egg: true, mouth: true }), planted: 1, colors };
   for (let i = 0; i < 8; i++) add(`hop ${i + 1}`, cycleAt(cycle, i / 8), { ...look, lift: .05 * Math.max(0, Math.cos(i / 4 * Math.PI)) });
