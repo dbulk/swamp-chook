@@ -26,7 +26,8 @@ const SCENES: Record<string, (() => Promise<new () => Scene>) | undefined> = {
   'Cook Strait': async () => (await import('./strait-scene.ts')).StraitScene,
   Punakaiki: async () => (await import('./punakaiki-scene.ts')).PunakaikiScene,
   'Franz Josef': async () => (await import('./glacier-scene.ts')).GlacierScene,
-  Aoraki: async () => (await import('./aoraki-scene.ts')).AorakiScene
+  Aoraki: async () => (await import('./aoraki-scene.ts')).AorakiScene,
+  'Milford Sound': async () => (await import('./milford-scene.ts')).MilfordScene
 };
 
 /** What a level is drawn with. Without one or the other, it's boxes. */

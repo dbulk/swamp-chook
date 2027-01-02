@@ -84,9 +84,9 @@ test('every thief gets home if nobody chases it, and starts and ends on solid gr
     let seconds = 0;
     while (chase(thief, nobody, t, DT, level, rules) !== 'escaped') {
       seconds += DT;
-      assert.ok(seconds < 75, level.name);
+      assert.ok(seconds < level.length / 12, level.name);
     }
-    assert.ok(seconds > 35, `${level.name} ${seconds}`);
+    assert.ok(seconds > level.length / 26, `${level.name} ${seconds}`);
     const den = groundAt(level, rules.den);
     assert.ok(den && den.y > pitAt(level, rules.den) && groundAt(level, 5), level.name);
   }

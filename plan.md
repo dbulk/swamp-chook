@@ -81,11 +81,13 @@ A first draft to argue with, going from north to south. The shape is above. The 
 | 7 | Punakaiki | Gaps | Kāhu | Sea cliffs, rock stacks, blowholes that throw you up |
 | 8 | Franz Josef Glacier | Gaps | Kea | Ice to slide on, crevasses, ledges that break |
 | 9 | Aoraki / Mount Cook | Gaps, and the big climb | Kārearea (falcon) | Ridges, updrafts, avalanches, always going up |
-| 10 | Milford Sound / Piopiotahi | Water and gaps | The stoat again, much better | Waterfalls, sheer cliffs, the fiord below |
+| 10 | Milford Sound / Piopiotahi | Water and gaps | The stoat again, much better | Waterfalls, sheer cliffs, the fiord below, then up Mitre Peak |
 
 - 3, 4 and 5 are next to each other: the hot ground, then the lake, then the river that runs out of it.
 - **Be tactful about anything Māori: neither conspicuously ignore it nor make fun of it.** Dave, January 1, 2027. How Claude is reading that, for Dave to change: springs, geysers, mountains and lakes are shown as beautiful, and the silliness belongs to the animals. Names are spelled right. The credits say plainly whose home a place is. No carvings, marae or sacred places as scenery, and nothing invented that looks like them, so Rotorua's valley and the mountains at its end are made up.
 - **The level buttons on the start screen are temporary.** This is a story, not an app, so levels will be reached from a map. Dave, January 1, 2027. How to fit long names on it is still to be worked out.
+- **Milford Sound / Piopiotahi is in a storm,** with rain, lightning, mist and splashes. Dave, January 2, 2027, who wasn't sure about sun at the end, as she may catch him sooner. Claude's answer is that the storm breaks when she gets the egg back, wherever that is, and keeps on if he gets away. Dave hasn't commented on that yet. Lightning is one soft flash at a time, seconds apart, and there's none with reduced motion.
+- **Milford Sound is twice as long as the others, and its second half climbs Mitre Peak.** Dave, January 2, 2027: it's the last level, and the peak is famous. What's on the climb is Claude's first try: gorges, a hanging lake, a cleft behind a waterfall, forest sliding down as she runs up it, bare rock, and a ridge above the cloud. It ends on the shoulder, not the summit, as on Aoraki.
 - **Places go by their right names, in full.** Dave, January 1, 2027, about Franz Josef Glacier / Kā Roimata o Hine Hukatere. (Waiau is the village's name, not the glacier's.) So Milford Sound / Piopiotahi has both too. Claude left Aoraki as it is, as its Māori name already comes first.
 - Some of these places matter a great deal to Māori, Aoraki above all, so the climb shouldn't end on the summit. Check names, spelling and what's appropriate, and include them in the review by someone who knows te ao Māori.
 - Each level has a full design in `levels/`, written by Claude's agents from `levels/brief.md`. Hardly any of it has been played.
