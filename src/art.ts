@@ -10,7 +10,8 @@ const CASTS: Partial<Record<KindName, () => Promise<Cast>>> = {
   possum: async () => (await import('./possum-poses.ts')).THE_POSSUM,
   hedgehog: async () => (await import('./hedgehog-poses.ts')).THE_HEDGEHOG,
   rat: async () => (await import('./rat-poses.ts')).THE_RAT,
-  catfish: async () => (await import('./catfish-poses.ts')).THE_CATFISH
+  catfish: async () => (await import('./catfish-poses.ts')).THE_CATFISH,
+  gull: async () => (await import('./gull-poses.ts')).THE_GULL
 };
 /** The levels that have their art. The rest are gray boxes. */
 const SCENES: Record<string, (() => Promise<new () => Scene>) | undefined> = {
@@ -18,7 +19,8 @@ const SCENES: Record<string, (() => Promise<new () => Scene>) | undefined> = {
   'Waitomo Caves': async () => (await import('./waitomo-scene.ts')).WaitomoScene,
   Rotorua: async () => (await import('./rotorua-scene.ts')).RotoruaScene,
   'Lake Taupō': async () => (await import('./taupo-scene.ts')).TaupoScene,
-  'Waikato River': async () => (await import('./waikato-scene.ts')).WaikatoScene
+  'Waikato River': async () => (await import('./waikato-scene.ts')).WaikatoScene,
+  'Cook Strait': async () => (await import('./strait-scene.ts')).StraitScene
 };
 
 /** What a level is drawn with. Without one or the other, it's boxes. */

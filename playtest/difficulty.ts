@@ -1,38 +1,49 @@
 // Scores how hard each level is, on the same scale as how good ten simulated people are.
-// Run with node: `npm run difficulty [races for each bot and speed]`
+// Run with node: `npm run difficulty [races for each bot and speed] [set]`
+// With `set`, it changes src/paces.ts to the speeds that meet the targets. Do that after `npm run paces`, which only gets near them.
 //
 // The model (Rasch's, as used for exams):   log odds of winning = skill of the player - difficulty of the level
 // so a player whose skill equals a level's difficulty wins half the time, one point more is 73%, two 88% and three 95%.
 // A level's difficulty depends on its thief:   difficulty = D + S * (how much quicker than now, as a share)
 // Skills, D and S are fitted together, to the races of every bot on every level at several speeds.
+// How fast each thief goes where comes from `npm run paces`. This checks the result, and that few people win early.
+import { readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import { CHASES } from '../src/levels.ts';
+import { PACES } from '../src/paces.ts';
 import { defaults } from '../src/tuning.ts';
 import type { Chase } from '../src/world.ts';
 import { allAt, attempt, TEN, type Mastery } from './people.ts';
+import { TARGET } from './targets.ts';
 
 interface Job { level: number; who: Mastery; faster: number; races: number; from: number; bot: number; skill: string }
-interface Tally extends Job { won: number; far: number }
+interface Tally extends Job { won: number; far: number; early: number }
 const LEVELS = 11; // the ten, and Stoat to compare them with
 const FASTER = [-0.15, -0.05, 0.05, 0.15, 0.3];
 const SKILLS = ['swoop', 'land', 'skip', 'dodge', 'ride', 'grab'] as const;
-/** What each level should score. With the worst bot at 0, the middle is about 4 and the best 7.9, so a middle player wins the first 88% of the time, the seventh 20% and the last 10%. */
-const TARGET = [2, 2.65, 3.25, 3.85, 4.4, 4.9, 5.4, 5.7, 6, 6.2];
 const logit = (p: number): number => Math.log(p / (1 - p));
 const chance = (x: number): number => 1 / (1 + Math.exp(-x));
-const speedOf = (level: number): number => (CHASES[level].chase as Chase).speed;
+const EARLY = 0.4; // of the way
+const pacesOf = (level: number): readonly number[] => PACES[CHASES[level].name] ?? [];
+const speedOf = (level: number): number => pacesOf(level).length > 0 // on average, over the time it takes
+  ? pacesOf(level).length / pacesOf(level).reduce((sum, v) => sum + 1 / v, 0)
+  : (CHASES[level].chase as Chase).speed;
 
 function race (job: Job): Tally {
   const t = defaults();
   let won = 0;
   let far = 0;
+  let early = 0;
+  const faster = 1 + job.faster;
+  const paces = PACES[CHASES[job.level].name]?.map((v) => v * faster);
   for (let i = 0; i < job.races; i++) {
-    const outcome = attempt(job.who, t, CHASES[job.level], job.from + i, speedOf(job.level) * (1 + job.faster));
+    const outcome = attempt(job.who, t, CHASES[job.level], job.from + i, speedOf(job.level) * faster, undefined, paces);
     won += Number(outcome.won);
     far += outcome.won ? outcome.far : 0;
+    early += Number(outcome.won && outcome.far < EARLY);
   }
-  return { ...job, won, far };
+  return { ...job, won, far, early };
 }
 
 async function raceAll (jobs: Job[]): Promise<Tally[]> {
@@ -121,12 +132,20 @@ if (!isMainThread) {
     console.log(name(level), `${base[level].toFixed(1)} ± ${error[level].toFixed(1)}`.padStart(12), level > 9 ? '' : TARGET[level].toFixed(1).padStart(10), speedOf(level).toFixed(1).padStart(10), level > 9 ? '' : (speedOf(level) * (1 + want[level])).toFixed(2).padStart(14));
   }
 
-  console.log('\nRaced again at those speeds: wins for each bot, worst to best, and where the middle ones catch it');
+  if (process.argv[3] === 'set') {
+    const file = new URL('../src/paces.ts', import.meta.url);
+    writeFileSync(file, readFileSync(file, 'utf8').split('\n').map((line) => {
+      const level = levels.slice(0, 10).find((at) => line.startsWith(`  ${CHASES[at].name}:`) || line.startsWith(`  '${CHASES[at].name}':`));
+      return level === undefined ? line : line.replace(/\[.*\]/, `[${pacesOf(level).map((v) => Math.round(v * (1 + want[level]) * 10) / 10).join(', ')}]`);
+    }).join('\n'));
+  }
+
+  console.log('\nRaced again at those speeds: wins for each bot, worst to best, where the middle ones catch it, and how many of them and of the best three do before 40% of the way');
   const again = await raceAll(levels.slice(0, 10).flatMap((level) => TEN.map((who, bot) => ({ level, who, faster: want[level], races: races * 2, from: 5001, bot, skill: '' }))));
   for (const level of levels.slice(0, 10)) {
     const mine = again.filter((r) => r.level === level).sort((a, b) => a.bot - b.bot);
     const middle = mine.slice(3, 7);
-    console.log(name(level), mine.map((r) => percent(r.won / r.races)).join(''), '  ', percent(middle.reduce((s, r) => s + r.far, 0) / Math.max(1, middle.reduce((s, r) => s + r.won, 0))));
+    console.log(name(level), mine.map((r) => percent(r.won / r.races)).join(''), '  ', percent(middle.reduce((s, r) => s + r.far, 0) / Math.max(1, middle.reduce((s, r) => s + r.won, 0))), '  ', ...[middle, mine.slice(7)].map((some) => percent(some.reduce((s, r) => s + r.early, 0) / some.reduce((s, r) => s + r.races, 0))));
   }
 
   console.log('\nWhat each skill is worth there: points of difficulty it takes off, for someone in the middle who masters only that');

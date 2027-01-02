@@ -1,5 +1,6 @@
 import { HALF, TALL, type Bird } from './bird.ts';
 import { seeded } from './random.ts';
+import { PACES, STRIDE } from './paces.ts';
 import type { Tuning } from './tuning.ts';
 import { boxesAt, groundAt, lineAt, poolAt, type Chase, type Course } from './world.ts';
 
@@ -130,7 +131,7 @@ function choose (thief: Thief, ways: readonly number[], from: number, on: number
 }
 
 /** Moves it on by one step. Says whether it was caught, got away or dodged. */
-export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: Course, { kind: name, forks, den, speed, plays, line, lead, leadFor }: Chase): 'caught' | 'escaped' | 'jink' | undefined {
+export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: Course, { kind: name, forks, den, speed, plays, line, lead, leadFor }: Chase, paces = PACES[course.name]): 'caught' | 'escaped' | 'jink' | undefined {
   const kind: Kind = KINDS[name];
   thief.watched += (bird.y - thief.watched) * Math.min(1, dt / 1.2);
   thief.since += dt;
@@ -152,7 +153,10 @@ export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: 
   const path = line && lineAt(line, thief.x);
   const slope = path ? Math.atan(path.rise) : ground?.slope ?? 0;
   const play = plays?.some((at) => thief.x >= at && thief.x < at + 6) ? 0.55 : 1;
-  const want = pace(thief, speed, forked && thief.way > 0 ? 0 : slope, kind.hills ?? t.hills, lead ?? t.bolt, leadFor ?? t.boltFor, t, dt) * on * play;
+  // Paces were worked out for the course, so hills, water and the bolt are in them already
+  const want = play * (paces
+    ? pace(thief, paces[Math.max(0, Math.min(paces.length - 1, Math.floor(thief.x / STRIDE)))], 0, 0, 0, 1, t, dt)
+    : pace(thief, speed, forked && thief.way > 0 ? 0 : slope, kind.hills ?? t.hills, lead ?? t.bolt, leadFor ?? t.boltFor, t, dt) * on);
   thief.speed += Math.max(-QUICK * dt, Math.min(QUICK * dt, want - thief.speed));
   thief.x += thief.speed * (dodging && into > 0 ? dodge.speed(into, slope) : 1) * dt;
 

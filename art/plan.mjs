@@ -50,6 +50,6 @@ export function write ({ url, name, title, ref, note, colors, rig, soles }) {
   writeFileSync(new URL(`${name}.args.json`, url), JSON.stringify({ as: 'creature', title, spec: { plan } }));
   const both = [['R', 1], ['L', -1]].flatMap(([S, m]) => soles.filter(([, p]) => m > 0 || p[0] !== 0) // one on its middle is there only once
     .map(([bone, p]) => [p[0] === 0 ? bone : bone + S, round([p[0] * m, p[1], p[2]])]));
-  writeFileSync(new URL('rig.json', url), JSON.stringify({ ref, far: '^(arm|fore|paw|thigh|shin|foot)L$', colors, codes, soles: both }));
+  writeFileSync(new URL('rig.json', url), JSON.stringify({ ref, far: '^(arm|fore|hand|paw|thigh|shin|foot)L$', colors, codes, soles: both }));
   console.log('segments', segments.length);
 }

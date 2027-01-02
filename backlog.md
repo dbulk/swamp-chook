@@ -27,6 +27,7 @@ What to do next on Swamp Chook, in order. This is the game's only task list unti
 - Before release, have someone from Te Arawa look at Rotorua, its words in the credits, and how its springs are shown
 - Before release, have someone from Ngāti Tūwharetoa look at Lake Taupō, and ask what the credits should say about it. The island, the real mountains and the carvings are left out on purpose
 - Before release, have someone from Ngāti Tūwharetoa or Waikato-Tainui look at the Waikato River, and ask what the credits should say. It's an ancestor, so it's never the enemy or the joke
+- Before release, have someone from Te Ātiawa or another iwi of Te Tauihu or Wellington look at Cook Strait (Raukawa Moana), and ask what the credits should say about it. The Brothers (Ngā Whatu), Kupe and the octopus are left out on purpose
 - `screenshot.webp` is a gray box. Take a new cover once there's art
 - The start screen has no logo or backdrop of its own yet
 - A gamepad hasn't been tried

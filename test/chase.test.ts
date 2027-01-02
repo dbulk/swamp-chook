@@ -7,6 +7,7 @@ import { catchMedal, Run } from '../src/run.ts';
 import { chase, newThief, type Thief } from '../src/thief.ts';
 import { defaults } from '../src/tuning.ts';
 import { CHASES, MAGPIE, RIVER, STOAT } from '../src/levels.ts';
+import { PACES, STRIDE } from '../src/paces.ts';
 import type { Chase } from '../src/world.ts';
 
 const DT = 1 / 240;
@@ -117,6 +118,12 @@ test('each kind has its own ways of dodging', () => {
   assert.equal(dodges(STOAT, 30, 3), 'double skid');
   assert.equal(dodges(RIVER, 125, 0), 'sink');
   assert.equal(dodges(MAGPIE, 30, 0), 'drop soar');
+});
+
+test('every level has a pace for its thief all the way to the den', () => {
+  for (const course of CHASES.slice(0, 10)) {
+    assert.equal(PACES[course.name]?.length, Math.ceil((course.chase as Chase).den / STRIDE), course.name);
+  }
 });
 
 test('the forks of every level come before the den', () => {

@@ -46,6 +46,7 @@ document.querySelector('swamp-chook').setAttribute('effects-volume', '0.5');
 - `npm run runs` plays the saved runs again and says how they went
 - `npm run players` has simulated players of different skill try the test stretch
 - `npm run chase` has them chase the thief, and says where it's caught
+- `npm run paces` works out how fast each thief goes along its course, and `npm run difficulty 5 set` adjusts that to how hard each level should be. Run both after changing a course
 - `npm run tricks` shows what swoops and clean landings are worth in a chase
 - `npm run expert` searches for a near-perfect run, for the ghost
 

@@ -11,6 +11,7 @@
     "players": "node playtest/players.ts",
     "chase": "node playtest/chase.ts",
     "difficulty": "node playtest/difficulty.ts",
+    "paces": "node playtest/paces.ts",
     "tricks": "node playtest/tricks.ts",
     "expert": "node playtest/expert.ts",
     "runs": "node playtest/compare.ts"

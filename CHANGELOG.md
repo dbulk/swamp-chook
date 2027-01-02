@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Every thief starts too fast to catch and tires along the way, so catching one early is very hard
+- Cook Strait has its art, from the docks through a storm to the Marlborough Sounds, and its thief, the gull
 - Cook Strait starts on the Wellington docks, and has yachts, a fishing boat, squalls and a shark
 - Loads much faster. Each level's art and thief come while you play the one before
 - The Waikato River has its art: blue-green water under a pink sky, through the gates and the gorge, over Huka Falls and down the rapids. Fast water is dark and streaked, and slow water is pale
