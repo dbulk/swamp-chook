@@ -43,7 +43,7 @@ The thieves and their characters are in [plan.md](plan.md#the-journey). Each car
 |---|---|---|
 | 1. The Stoat, smug | Strolls along with the egg, nose in the air. Admires himself in a puddle. His face, with the sun for a halo and the egg like a trophy | Brought to New Zealand to catch rabbits. Also likes eggs. |
 | 2. The Possum, greedy and a bit dim | Eats a leaf. Eats a flower. His face, cheeks bulging, about to bite the egg, which he hasn't realized isn't lunch | Eats leaves, flowers, fruit, bark, insects and eggs. Then has dinner. |
-| 3. The Hedgehog, grumpy | A prickly ball with the egg stuck on top. His face, uncurled just enough to glare at you | Brought to New Zealand by homesick Brits. Nobody asked the hedgehog. |
+| 3. The Hedgehog, grumpy | A prickly ball with the egg stuck on top. His face, uncurled just enough to glare at you | Homesick Brits had hedgehogs shipped to New Zealand. Nobody asked the hedgehog. |
 | 4. The Rat, nervy and fussy | Polishes the egg. Checks behind him. His face, all eyes, hugging the egg | Afraid of anything new. This is all new. |
 | 5. The Catfish, vain | Poses among the weeds, side on. His face, a long slow smile with the egg in it, lit like a film star | Has taste buds all over its body. Thinks it's delicious. |
 | 6. The Gull, a loudmouth | Only one: all open beak, with the egg balanced on his head and other birds leaving | Follows fishing boats for scraps. Never shuts up about it. |
