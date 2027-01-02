@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CATFISH } from '../src/catfish.ts';
+import { FEATHERS } from '../src/coats.ts';
 import { HEDGEHOG } from '../src/hedgehog.ts';
 import { pack, unpack } from '../src/pack.ts';
 import { POSSUM } from '../src/possum.ts';
@@ -28,3 +29,16 @@ for (const [name, shape] of Object.entries({ PUKEKO, STOAT, POSSUM, HEDGEHOG, RA
     }
   });
 }
+
+test('her feathers are where her plumage is', () => { // or they were made for an older model of her
+  const bytes = unpack(Uint8Array.from(Buffer.from(PUKEKO.data, 'base64')), PUKEKO.vertices);
+  const skin = FEATHERS.corners(PUKEKO, bytes);
+  const names = Object.keys(PUKEKO.colors);
+  const many: Record<string, number> = {};
+  for (let i = 0; i < PUKEKO.vertices; i++) {
+    const name = names[bytes[i * 16 + 6]];
+    many[name] = (many[name] ?? 0) + (skin[i * 3 + 2] > 0 ? 1 : 0);
+  }
+  assert.ok(many.Blue > 600 && many.Ink > 1700);
+  assert.equal(many.Beak + many.Leg + many.Iris + many.Shield, 0);
+});

@@ -57,5 +57,6 @@ The rest are still to be written.
 - **The times** are one list at the top of `src/opening.ts`, with her poses under it. With `npm start`, `?opening` after the address plays it over and over, with a bar to drag. `?opening&still` is the one for reduced motion.
 - **The swamp** is in `src/swamp-scene.ts`. What's far is flat, as in the game, and what's near has depth: the grass and raupō in `src/reeds.ts`. **The nest** is in `src/nest.ts`: straw in three dimensions, drawn once from the characters' angle, in a far and a near part with the birds between.
 - **The thieves** are their models from the levels, fetched as the opening starts. One that isn't here in time is left out, and its egg goes by itself.
+- **Feathers and fur** are in `src/coats.ts`, for her, the other pūkeko and the stoat. The other thieves are gone too quickly to need any, and the levels do without.
 - **The card** is in `src/card.ts`, and `?card` holds it still. His fur is painted over the model by `src/fur.ts`, which is only quick enough for stills. What the model is too plain for, such as his eye, is painted by hand.
-- **Still rough:** the sounds, and there's no music. The birds have no feathers, and the stoat no fur.
+- **Still rough:** the sounds, and there's no music.

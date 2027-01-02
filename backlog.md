@@ -10,18 +10,17 @@ What to do next on Swamp Chook, in order. This is the game's only task list unti
 
 ## Next, in order
 
-1. **Feathers and fur in the opening,** in one PR. The aunt and the other pūkeko get the feathers that she has on Dave's site, in `../../dave-bulkin-net/splash`: save the feather map that `art/pukeko/build-plan.mjs` still works out, and adapt the shader. The stoat gets light fur that works as he moves. The levels stay flat.
-2. **The other chapter cards and the map,** instead of the temporary level buttons. Chapter 1's card is the pattern, and [story.md](story.md#the-chapters) has the rules. Draft the other nine in words first. The map shows places' names in full, opens levels as they're won, and saves how far you've got. The gull, the kāhu and the kārearea were only made to fly, so they may need proper toes and talons, and poses with their wings folded.
-3. **The ending,** once it's decided.
-4. **Music and better sounds,** the opening's too. Still missing: swell, geysers, glass, rain, thunder, waterfalls and a warning before avalanches.
-5. **The finish.**
+1. **The other chapter cards and the map,** instead of the temporary level buttons. Chapter 1's card is the pattern, and [story.md](story.md#the-chapters) has the rules. Draft the other nine in words first. The map shows places' names in full, opens levels as they're won, and saves how far you've got. The gull, the kāhu and the kārearea were only made to fly, so they may need proper toes and talons, and poses with their wings folded.
+2. **The ending,** once it's decided.
+3. **Music and better sounds,** the opening's too. Still missing: swell, geysers, glass, rain, thunder, waterfalls and a warning before avalanches.
+4. **The finish.**
    - A logo and backdrop for the start screen, which also says that it needs a keyboard or gamepad
    - The credits: who made the software and the assets, such as any music that isn't ours. Nothing else goes there
    - The README, which still says it's all gray boxes
    - Take out what's for testing, such as the trail line behind her and the old test courses
    - Try a gamepad
-6. **Go over all the art,** to make it more detailed and nicer. Dave says probably.
-7. **Release,** with a new `screenshot.webp`, and put it on the site. Check there that the game's several files load.
+5. **Go over all the art,** to make it more detailed and nicer. Dave says probably.
+6. **Release,** with a new `screenshot.webp`, and put it on the site. Check there that the game's several files load.
 
 ## After the release
 
