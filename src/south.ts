@@ -53,6 +53,7 @@ const ledges = (y: number, seconds: number, wide: number, ...at: number[]): Box[
 /** Ice keeps whatever speed you bring to it. `levels/08-franz-josef.md` */
 export const FRANZ: Course = {
   name: 'Franz Josef',
+  title: 'Franz Josef Glacier\nKā Roimata o Hine Hukatere',
   length: 905,
   pit: [[0, -15], [100, -22], [170, -33], [270, -34], [340, -48], [420, -60], [520, -66], [612, -70], [640, -84], [940, -84]],
   ground: [
@@ -153,6 +154,7 @@ const shelfAt = (from: number, to: number, y: number): Box => ({ x: from, y: -7,
 /** Shelves in the cliffs and the fiord below, joined by waterfalls that the wind turns upwards. `levels/10-milford-sound.md` */
 export const MILFORD: Course = {
   name: 'Milford Sound',
+  title: 'Milford Sound\nPiopiotahi',
   length: 905,
   pit: -40,
   ground: [flat(-30, 50), flat(760, 935, FIORD)],

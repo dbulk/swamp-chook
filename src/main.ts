@@ -30,7 +30,7 @@ export class GameElement extends Shell {
   playtest: Playtest | undefined;
   protected readonly sound = new Sound(this.volume);
   private chosen: Course = COURSES[0];
-  protected readonly choices = choose('Course', COURSES.map(({ name }) => [name, name] as const), this.chosen.name,
+  protected readonly choices = choose('Course', COURSES.map(({ name, title }) => [name, title ?? name] as const), this.chosen.name,
     (name) => {
       this.chosen = COURSES.find((course) => course.name === name) ?? COURSES[0];
       void prepare(this.chosen);

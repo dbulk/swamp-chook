@@ -83,6 +83,8 @@ A first draft to argue with, going from north to south. The shape is above. The 
 
 - 3, 4 and 5 are next to each other: the hot ground, then the lake, then the river that runs out of it.
 - **Be tactful about anything Māori: neither conspicuously ignore it nor make fun of it.** Dave, January 1, 2027. How Claude is reading that, for Dave to change: springs, geysers, mountains and lakes are shown as beautiful, and the silliness belongs to the animals. Names are spelled right. The credits say plainly whose home a place is. No carvings, marae or sacred places as scenery, and nothing invented that looks like them, so Rotorua's valley and the mountains at its end are made up.
+- **The level buttons on the start screen are temporary.** This is a story, not an app, so levels will be reached from a map. Dave, January 1, 2027. How to fit long names on it is still to be worked out.
+- **Places go by their right names, in full.** Dave, January 1, 2027, about Franz Josef Glacier / Kā Roimata o Hine Hukatere. (Waiau is the village's name, not the glacier's.) So Milford Sound / Piopiotahi has both too. Claude left Aoraki as it is, as its Māori name already comes first.
 - Some of these places matter a great deal to Māori, Aoraki above all, so the climb shouldn't end on the summit. Check names, spelling and what's appropriate, and include them in the review by someone who knows te ao Māori.
 - Each level has a full design in `levels/`, written by Claude's agents from `levels/brief.md`. Hardly any of it has been played.
 - Working guesses, which Dave has no strong feelings about yet. Look at each again when its level is built:

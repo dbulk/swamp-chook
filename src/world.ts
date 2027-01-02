@@ -51,6 +51,7 @@ export interface Chase {
 
 export interface Course {
   name: string;
+  title?: string; // the place's full name, to show, if it's longer than that
   length: number;
   pit: number | readonly Point[]; // fall below this and you're put back. Points are for a level that climbs or drops
   ground: readonly (readonly Point[])[]; // stretches solid all the way down, with gaps between
