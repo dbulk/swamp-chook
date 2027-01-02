@@ -88,9 +88,3 @@ The stoat as it is: skids and doubles back if you come from above, leaps if you'
 - **Holding jump overflies the valley** and beats running, but you can't catch him from up there.
 - **A dive held to the end** from full height goes past the shed slope and stops you dead on the flat. A fair lesson, but not as everyone's first.
 - **Fences stop you dead** on foot. The first may need to be lower.
-
-## Questions for Dave
-
-1. Are the swallows a nice touch, or too much of a hint?
-2. Over the woolshed only, or do you want to run through it too, among the sheep? That needs a new kind of surface.
-3. He's catchable a quarter of the way in, if you're brilliant. Is that a treat, or too soon for level 1?

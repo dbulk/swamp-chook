@@ -92,9 +92,3 @@ Only one.
 - **Small steps.** Today every drop of 1 to 5 blocks adds the flow to `vx`, clears `wet`, and pays the first-skip bonus again. Don't build any.
 - **Experts miss the fall** by catching the thief first. The slow water before it delays that, but not enough yet for the best.
 - **Rocks hidden** by the look-ahead at 30 a second. Each needs foam well before it.
-
-## 9. Questions for Dave
-
-1. Catfish instead of the eel?
-2. May the first trip over the falls slow down for a moment, or does nothing ever break the pace?
-3. End at the Aratiatia dam and its siren, or keep it all wild river?

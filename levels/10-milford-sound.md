@@ -82,7 +82,7 @@ The egg shows how far the stoat has got: tapping at a quarter, cracked at half, 
 
 **Caught:** one touch, and it hatches between them. The chick looks at the stoat, then at her, and chooses.
 
-**Then the nest:** the other nine are hatching. Everyone falls asleep in a heap, and her eyes close, just as at the very start. One chick gets up and wanders towards the edge of the picture. This time, one of her eyes opens.
+**Then the nest:** the other nine are hatching. Everyone falls asleep in a heap, and her eyes close, just as at the very start.
 
 **Lost:** an indignant cheep from inside the driftwood. Never show an egg or chick harmed.
 
@@ -105,9 +105,3 @@ Black rock, wet green, white water. Rain slants with the wind, and swings half a
 - **Flying over it all.** The falls must hang from far above the screen. Check with the flying bot.
 - **Someone brilliant catches it before Stirling Falls** and misses the best part. If that's common, raise the speed.
 - **Rising air ignores roofs** when the bird is falling inside it, so no fall may have a slab above it.
-
-## Questions for Dave
-
-1. The gusts keep the same clock every try, so you can learn them by heart. Or should it vary?
-2. In the last picture, should her eye open, or should she sleep through it?
-3. Can level 1 end with the stoat leaving with her feather?

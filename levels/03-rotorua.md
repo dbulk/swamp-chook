@@ -94,9 +94,3 @@ Mud needs no rule: it's a gap, with mud drawn over the fall.
 - **A ride at the wrong time** takes you over the hedgehog's head. That's why it needs a press.
 - **Downhill may look like it's fleeing you.** It must visibly curl at the top, every time.
 - **The mud** is the likeliest place to get stuck. Widen the pads first.
-
-## Questions for Dave
-
-1. Should a curled hedgehog still be caught by a touch, or be too prickly for that half second? I've kept one touch.
-2. Is the squashed journey fine, from Rotorua to a view of Lake Taupō in a minute?
-3. How silly may the mud be: rude noises and a brown bird, or more restrained?

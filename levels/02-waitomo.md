@@ -87,9 +87,3 @@ The tension comes from the space closing in, not from hiding things.
 - **Gliding over the drop.** A plain glide would carry far past it. The wall at 510 stops that. Light the arch so it shows from the lip.
 - **A blind landing.** The camera shows little below a falling bird, so keep 390–450 bare.
 - **The teeth fit one rhythm.** 36 apart was far worse than 42 in the bot's hands. Set it again whenever flying changes.
-
-## Questions for Dave
-
-1. The cave teaches a faster way to fly that works in every later level. Keep that, or should it only pay under a roof?
-2. How dark: moody but clear, as here, or a few seconds where you really only see glowworms and the egg?
-3. Do you want the possum funny, clinging on with a startled face, or a bit menacing, as two eyes in the dark?

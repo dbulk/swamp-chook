@@ -89,9 +89,3 @@ Tussock gold, then gray rock, then blue-white snow. Aoraki pale and still behind
 - **Ramps play themselves.** Keep each under 30 blocks, with speargrass on the landings.
 - **Rising air is too kind.** Holding jump against a cliff always gets you up. That's meant, but it must stay clearly slower than flying.
 - **Not tested:** avalanches, ledges, her waves, and any human hands. The times are from a rough layout with bots.
-
-## Questions for Dave
-
-1. Falcon who thinks the egg is hers, or a real egg thief that lives here, such as a black-backed gull (already level 6's)?
-2. Is climbing the range opposite, with Aoraki always ahead, right for a level with his name? Or call it Sealy Range?
-3. Should a fall here always carry you on forwards, unlike the other levels?
