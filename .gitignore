@@ -4,3 +4,4 @@ node_modules/
 /playtest/runs/
 /art/reference/
 /art/*/*.args.json
+/art/pukeko/feathers.json

@@ -11,6 +11,7 @@ For all of them:
 
 - `plan.mjs`: the shapes the thieves' sources are built with.
 - `./rebuild.sh <name>`: makes the two files that come from the source, the `.glb` and the game's copy in `src/<name>.ts`. It needs Mojulo, and works on a computer that has never made the model before.
+- `feathers.mjs`: where the pūkeko's feathers go, which `rebuild.sh` puts in `src/plumage.ts`. They're drawn by `src/coats.ts`, only in the opening.
 - `index.html` and `sheet.js`: every pose on one page, drawn as the game draws them. `npx vite art`
 
 The poses are in `src/poses.ts`, `src/stoat-poses.ts`, `src/possum-poses.ts`, `src/hedgehog-poses.ts`, `src/rat-poses.ts`, `src/catfish-poses.ts`, `src/gull-poses.ts`, `src/kahu-poses.ts`, `src/kea-poses.ts` and `src/falcon-poses.ts`, as the game plays them. Poses for cutscenes can use the same joints.

@@ -10,3 +10,4 @@ mojulo () { node "$CLI" call "$1" --json @$2 > $TMP/log 2>&1; }
 mojulo update_character $TMP/update.json || mojulo create_character $TMP/create.json || { cat $TMP/log; exit 1; }
 mojulo export_model $TMP/export.json || { cat $TMP/log; exit 1; }
 node bake.mjs $NAME "$STORE/data/outcomes/$REF/model.glb"
+if [ "$NAME" = pukeko ]; then node feathers.mjs; fi

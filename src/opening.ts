@@ -1,6 +1,7 @@
 import { el } from '@dbulk/game-shell';
 import { CASTS } from './art.ts';
 import type { Card } from './card.ts';
+import { FEATHERS, FUR } from './coats.ts';
 import { drawEgg } from './egg.ts';
 import { blend, MIDDLE, Model, SPAN, type Look, type Pose, type Turns } from './model.ts';
 import { Nest } from './nest.ts';
@@ -150,7 +151,7 @@ export class Opening {
   private readonly still: boolean;
   private readonly story: number; // seconds until the card
   private readonly context = this.canvas.getContext('2d') as CanvasRenderingContext2D;
-  private readonly bird = new Model(AUNT); // her, and the parents
+  private readonly bird = new Model(AUNT, FEATHERS); // her, and the parents
   private readonly swamp = new Swamp();
   private readonly nest = new Nest();
   private readonly thieves = new Map<KindName, { model: Model, cast: Cast }>(); // each once it's here
@@ -173,7 +174,7 @@ export class Opening {
     for (const [kind] of THIEVES) {
       CASTS[kind]?.().then((cast) => {
         if (!this.freed) {
-          this.thieves.set(kind, { model: new Model(cast.skeleton), cast });
+          this.thieves.set(kind, { model: new Model(cast.skeleton, kind === 'stoat' ? FUR : undefined), cast });
         }
       }).catch(() => { }); // its egg goes by itself
     }
@@ -279,7 +280,7 @@ export class Opening {
       c.drawImage(picture, -s / 2, -MIDDLE * size * scale - s / 2, s, s);
       c.restore();
     };
-    const sharp = Math.max(64, Math.min(1024, Math.ceil(SPAN * scale / 64) * 64));
+    const sharp = Math.max(64, Math.min(2048, Math.ceil(SPAN * scale / 64) * 64));
 
     const gone = shot === 'handover' || shot === 'dozing' ? 0 : shot === 'theft' ? TIMES.theft.eggs.filter(at => at <= t).length : shot === 'wake' && t < TIMES.wake.take ? 9 : 10;
     this.nest.draw(c, 'far', sx(0), sy(0), scale);

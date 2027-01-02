@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The pūkeko have their feathers in the opening, and the stoat his fur
 - A card for chapter 1 that introduces the stoat, who is very pleased with himself
 - An opening, in a swamp from evening to morning, where she nods off and the thieves take the eggs. Any key skips ahead
 - Milford Sound / Piopiotahi has its art, in a storm: rain, lightning, mist, waterfalls that blow back up, and splashes. The storm breaks when you catch the stoat

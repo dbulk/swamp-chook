@@ -71,9 +71,39 @@ export function blend (pose: Pose, to: Pose, share: number): void {
   }
 }
 
-const vertexShader = ({ bones, colors, unit }: Shape): string => `#version 300 es
+/** What's painted over a model's plain colors for a close look, such as feathers. They're in coats.ts. */
+export interface Coat {
+  /** Three numbers for each corner, which its `paint` gets as `skin`, smoothly mixed in between */
+  corners: (shape: Shape, bytes: Uint8Array) => Float32Array;
+  /** GLSL with a function `vec3 paint (vec3 color)`. It can also use `rest`, where a spot is on the model before it's posed, and `facing` and `seen`, which way it faces and where it is, as the camera sees it. */
+  paint: string;
+}
+
+/** Which way each corner faces, smoothed over its faces of the same color */
+function facings ({ vertices }: Shape, bytes: Uint8Array<ArrayBuffer>): Float32Array {
+  const view = new DataView(bytes.buffer);
+  const spots = Array.from({ length: vertices }, (_, i) => [0, 2, 4].map(k => view.getInt16(i * 16 + k, true)));
+  const names = spots.map((spot, i) => `${spot.join()},${bytes[i * 16 + 6]}`);
+  const sums = new Map<string, number[]>();
+  for (let at = vertices * 16; at < bytes.length; at += 6) {
+    const [i, j, k] = [0, 2, 4].map(next => view.getUint16(at + next, true));
+    const [a, b] = [j, k].map(corner => spots[corner].map((x, n) => x - spots[i][n]));
+    const face = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    for (const corner of [i, j, k]) {
+      const sum = sums.get(names[corner]) ?? [0, 0, 0];
+      sums.set(names[corner], sum.map((x, n) => x + face[n]));
+    }
+  }
+  return Float32Array.from(names.flatMap((name) => {
+    const sum = sums.get(name) ?? [0, 0, 1];
+    const long = Math.hypot(...sum) || 1;
+    return sum.map(x => x / long);
+  }));
+}
+
+const vertexShader = ({ bones, colors, unit }: Shape, coat: Coat | undefined): string => `#version 300 es
 uniform mat4 bones[${bones.length}]; uniform vec3 colors[${Object.keys(colors).length}]; uniform vec3 right, up, back, middle; uniform float span;
-layout(location = 0) in vec3 at; layout(location = 1) in uvec2 color; layout(location = 2) in uvec4 joint; layout(location = 3) in vec4 weight;
+layout(location = 0) in vec3 at; layout(location = 1) in uvec2 color; layout(location = 2) in uvec4 joint; layout(location = 3) in vec4 weight;${coat ? '\nlayout(location = 4) in vec3 normal; layout(location = 5) in vec3 corner; out vec3 skin, rest, facing;' : ''}
 flat out vec3 shade; out vec3 seen; out vec2 flow;
 void main () {
   vec4 p = vec4(at * ${unit}, 1.);
@@ -83,13 +113,18 @@ void main () {
   seen = vec3(dot(q, right), dot(q, up), dot(q, back));
   vec4 hair = vec4(0., -.94, -.34, 0.);
   vec3 lies = (bones[joint.x] * hair * weight.x + bones[joint.y] * hair * weight.y + bones[joint.z] * hair * weight.z + bones[joint.w] * hair * weight.w).xyz;
-  flow = vec2(dot(lies, right), dot(lies, up));
+  flow = vec2(dot(lies, right), dot(lies, up));${coat ? `
+  vec4 n = vec4(normal, 0.);
+  vec3 way = (bones[joint.x] * n * weight.x + bones[joint.y] * n * weight.y + bones[joint.z] * n * weight.z + bones[joint.w] * n * weight.w).xyz;
+  facing = vec3(dot(way, right), dot(way, up), dot(way, back));
+  skin = corner;
+  rest = p.xyz;` : ''}
 }`;
-const FRAGMENT = `#version 300 es
-precision highp float; uniform vec4 tint; uniform bool guide; flat in vec3 shade; in vec3 seen; in vec2 flow; out vec4 color;
+const fragmentShader = (coat: Coat | undefined): string => `#version 300 es
+precision highp float; uniform vec4 tint; uniform bool guide; flat in vec3 shade; in vec3 seen; in vec2 flow; out vec4 color;${coat ? `\nin vec3 skin, rest, facing;\n${coat.paint}` : ''}
 void main () {
   float light = dot(normalize(cross(dFdx(seen), dFdy(seen))), normalize(vec3(-.35, .8, .5)));
-  color = guide ? vec4(flow * .5 + .5, light * .5 + .5, 1.) : vec4(mix(shade, tint.rgb, tint.a), 1.);
+  color = guide ? vec4(flow * .5 + .5, light * .5 + .5, 1.) : vec4(mix(${coat ? 'paint(shade)' : 'shade'}, tint.rgb, tint.a), 1.);
 }`;
 
 export const SPAN = 1.5; // metres across the picture
@@ -118,7 +153,8 @@ export class Model {
   private readonly soles: { bone: number; at: readonly number[] }[];
   private readonly place: (name: string) => WebGLUniformLocation | null;
 
-  constructor (skeleton: Skeleton) {
+  /** @param coat for a close look. The levels do without. */
+  constructor (skeleton: Skeleton, coat?: Coat) {
     const { shape } = this.skeleton = skeleton;
     this.matrices = new Float32Array(shape.bones.length * 16);
     this.world = new Float32Array(shape.bones.length * 16);
@@ -129,7 +165,7 @@ export class Model {
     }
     this.gl = gl;
     const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertexShader(shape)], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
+    for (const [type, source] of [[gl.VERTEX_SHADER, vertexShader(shape, coat)], [gl.FRAGMENT_SHADER, fragmentShader(coat)]] as const) {
       const shader = gl.createShader(type) as WebGLShader;
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
@@ -152,6 +188,14 @@ export class Model {
     gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 16, 12);
     for (let i = 0; i < 4; i++) {
       gl.enableVertexAttribArray(i);
+    }
+    if (coat) {
+      [facings(shape, bytes), coat.corners(shape, bytes)].forEach((each, i) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+        gl.bufferData(gl.ARRAY_BUFFER, each, gl.STATIC_DRAW);
+        gl.vertexAttribPointer(4 + i, 3, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(4 + i);
+      });
     }
     gl.enable(gl.DEPTH_TEST);
     const places = new Map<string, WebGLUniformLocation | null>();

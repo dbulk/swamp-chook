@@ -64,7 +64,7 @@ rings('body', 20, bodyRings, { back: P(66, 676), tip: P(1268, 148) }, { group: '
     return r >= 4.5 && down < .82 ? 'Blue' : 'Ink'; },
   bind: { bone: 'torso', blend: { back: { tail: 1 }, tip: { head: 1 }, ...Object.fromEntries(at.map((t, i) => [`st${i}`, boneMix(t)])) } } });
 
-// Where each point is on the plumage, head to tail and back to belly, for the feather shader in the page.
+// Where each point is on the plumage, head to tail and back to belly, for the feathers in src/coats.ts.
 // Rows are as long as they are wide, so feathers get smaller up the neck by themselves.
 const feathers = []; const feather = (p, kind, u, v) => { for (const s of p[0] ? [1, -1] : [1]) feathers.push([p[0] * s, p[1], p[2], kind, u, v].map((x) => Math.round(x * 1e6) / 1e6)); };
 { let far = Array(11).fill(0); const dist = (a, b) => Math.hypot(...sub(a, b));
@@ -259,4 +259,5 @@ const plan = { schema: 'layered-plan-v1', frame: { up: '+z', front: '+y', note: 
 writeFileSync(new URL('pukeko.args.json', import.meta.url), JSON.stringify({ as: 'creature', title: 'The aunt (Swamp Chook)', spec: { plan } }));
 const soles = []; for (const [S, m] of [['R', 1], ['L', -1]]) for (const n of ['toeBase$S', 'toeInEnd$S', 'toeMidEnd$S', 'toeOutEnd$S']) { const { at } = joints[n] ?? toeJoints[n]; soles.push([`toes${S}`, [at[0] * m, at[1], at[2]].map((x) => Math.round(x * 1e5) / 1e5)]); }
 writeFileSync(new URL('rig.json', import.meta.url), JSON.stringify({ ref: 'sk_4doczf2imv', far: '^(arm|fore|hand|thigh|shin|tarsus|toes|toe.*Tip)L$', colors: COLORS, codes, soles }));
+writeFileSync(new URL('feathers.json', import.meta.url), JSON.stringify(feathers));
 console.log('segments', segments.length);
