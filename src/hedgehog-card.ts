@@ -15,7 +15,7 @@ const QUILL = [[0, 0.42, '#3a2820'], [0.38, 0.6, '#c9ac7c'], [0.56, 0.8, '#4b342
 export class HedgehogCard extends Card {
   readonly chapter = 3;
   readonly title = 'The Hedgehog';
-  readonly fact = ['Homesick Brits had hedgehogs shipped to New Zealand.', 'Nobody asked the hedgehog.'];
+  readonly fact = ['Homesick Brits shipped hedgehogs to New Zealand.', 'Nobody asked the hedgehog.'];
   protected readonly panels = [
     [BALL, (wide: number, high: number) => { this.ball(wide, high); }, [90, 560]],
     [FACE, (wide: number, high: number) => { this.face(wide, high); }]
