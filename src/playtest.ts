@@ -2,14 +2,19 @@ import type { Bird } from './bird.ts';
 import type { GameElement } from './main.ts';
 import { buildPanel } from './panel.ts';
 import { Recorder } from './recorder.ts';
+import { watch } from './watch.ts';
 
 /**
  * Sliders for everything that affects feel, and a recorder that saves each run to playtest/runs/ on this computer.
- * Only `npm start` has them. Add ?plain to the address to record someone without showing them any of it.
+ * Only `npm start` has them. Add ?plain to the address to record someone without showing them any of it, or ?opening to watch the opening.
  */
 export function playtest (): void {
   const game = document.querySelector<GameElement>('swamp-chook');
   if (game === null) {
+    return;
+  }
+  if (new URLSearchParams(location.search).has('opening')) {
+    watch();
     return;
   }
   const plain = new URLSearchParams(location.search).has('plain');

@@ -4,7 +4,7 @@ import type { KindName } from './thief.ts';
 import type { Course } from './world.ts';
 
 /** The thieves that have their models. The rest are boxes. Each is a file of its own, as they're most of the download. */
-const CASTS: Partial<Record<KindName, () => Promise<Cast>>> = {
+export const CASTS: Partial<Record<KindName, () => Promise<Cast>>> = {
   stoat: async () => (await import('./stoat-poses.ts')).THE_STOAT,
   'old stoat': async () => (await import('./stoat-poses.ts')).THE_OLD_STOAT,
   possum: async () => (await import('./possum-poses.ts')).THE_POSSUM,

@@ -10,11 +10,16 @@ await Promise.all(COURSES.map(prepare));
 
 type Chook = HTMLElement & { run: Run, state: string };
 
+const skip = (): void => { press('Enter'); };
+
 function play (): Chook {
   const element = document.createElement('swamp-chook') as Chook;
   document.body.replaceChildren(element);
   wait(1);
   look(element).click('Play');
+  skip();
+  skip();
+  wait(0.02); // past the opening and the card
   return element;
 }
 
@@ -56,6 +61,44 @@ test('a key held through the count works from the start', () => {
   wait(4);
   assert.ok(element.run.bird.vx > 1);
   key('keyup', 'KeyD');
+});
+
+test('the opening and its card play through to the level', () => {
+  const element = document.createElement('swamp-chook') as Chook;
+  document.body.replaceChildren(element);
+  look(element).click('Play');
+  const told = (): boolean => element.shadowRoot?.querySelector('.telling') === null;
+  wait(10);
+  assert.equal(element.run.time, 0);
+  assert.equal(told(), false);
+  wait(30);
+  assert.ok(told() && element.run.time > 0);
+});
+
+test('a key skips the opening to its card, and another to the level', () => {
+  const element = document.createElement('swamp-chook') as Chook;
+  document.body.replaceChildren(element);
+  look(element).click('Play');
+  wait(1);
+  skip();
+  wait(0.5);
+  assert.equal(element.run.time, 0);
+  skip();
+  wait(0.5);
+  assert.ok(element.run.time > 0);
+});
+
+test('the opening can be paused, and carries on without a count', () => {
+  const element = document.createElement('swamp-chook') as Chook;
+  document.body.replaceChildren(element);
+  look(element).click('Play');
+  wait(1);
+  press('Escape');
+  assert.equal(isRunning(), false);
+  wait(1);
+  look(element).click('Resume');
+  assert.equal(element.state, 'playing');
+  assert.ok(element.shadowRoot?.querySelector('.telling'));
 });
 
 test('R starts the run again', () => {

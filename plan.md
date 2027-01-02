@@ -46,7 +46,7 @@ Names are shown in full and spelled right. Nothing Māori is the joke, or is use
 
 ## The bird
 
-The aunt. Dignified, and not amused. She was meant to be minding the eggs.
+The aunt. Dignified, and not amused. She was minding the eggs, and nodded off. [story.md](story.md) has the rest.
 
 ## The look
 
@@ -54,6 +54,6 @@ Vintage New Zealand travel posters: flat shapes, few colors, a little mist, and 
 
 ## Still open
 
-- The story: how the eggs go, what happens between levels, and how it ends
+- How the story ends
 - The map, and how it opens up
 - What brings you back to a level you've finished

@@ -1,13 +1,14 @@
 import type { Volume } from '@dbulk/game-shell';
 import type { Happening } from './bird.ts';
+import type { Cue } from './opening.ts';
 
 interface Tone { type: OscillatorType, from: number, to: number, seconds: number, loud: number }
-interface Hiss { pitch: number, seconds: number, loud: number }
+interface Hiss { pitch: number, seconds: number, loud: number, swells?: boolean } // or it's loudest at once
 
 const SQUAWK: Tone = { type: 'sawtooth', from: 620, to: 300, seconds: 0.16, loud: 0.1 };
 const THUD: Tone = { type: 'sine', from: 120, to: 40, seconds: 0.2, loud: 0.5 };
 
-const SOUNDS: Partial<Record<Happening, { tones?: Tone[], hiss?: Hiss }>> = {
+const SOUNDS: Partial<Record<Happening | Cue, { tones?: Tone[], hiss?: Hiss }>> = {
   jump: { tones: [{ type: 'triangle', from: 260, to: 420, seconds: 0.09, loud: 0.12 }] },
   bounce: { tones: [{ type: 'triangle', from: 200, to: 620, seconds: 0.16, loud: 0.2 }] },
   takeoff: { hiss: { pitch: 700, seconds: 0.12, loud: 0.25 } },
@@ -27,17 +28,25 @@ const SOUNDS: Partial<Record<Happening, { tones?: Tone[], hiss?: Hiss }>> = {
   shark: { tones: [{ type: 'sawtooth', from: 62, to: 40, seconds: 1.4, loud: 0.3 }, { type: 'sine', from: 58, to: 37, seconds: 1.4, loud: 0.6 }] },
   outran: { tones: [{ type: 'triangle', from: 330, to: 990, seconds: 0.25, loud: 0.25 }], hiss: { pitch: 1400, seconds: 0.5, loud: 0.5 } },
   bite: { tones: [{ type: 'sine', from: 160, to: 30, seconds: 0.4, loud: 0.8 }, SQUAWK], hiss: { pitch: 500, seconds: 0.5, loud: 0.6 } },
-  fell: { tones: [THUD, SQUAWK] }
+  fell: { tones: [THUD, SQUAWK] },
+  // The opening
+  chirp: { tones: [{ type: 'sine', from: 4300, to: 4100, seconds: 0.14, loud: 0.025 }] },
+  reeds: { hiss: { pitch: 2600, seconds: 0.09, loud: 0.12 } },
+  'breathe in': { hiss: { pitch: 900, seconds: 0.85, loud: 0.16, swells: true } },
+  'breathe out': { hiss: { pitch: 480, seconds: 0.95, loud: 0.26, swells: true } },
+  pinch: { tones: [{ type: 'sine', from: 520, to: 940, seconds: 0.08, loud: 0.22 }] },
+  crunch: { hiss: { pitch: 3200, seconds: 0.16, loud: 0.9 }, tones: [{ type: 'square', from: 190, to: 70, seconds: 0.05, loud: 0.12 }] },
+  burst: { tones: [SQUAWK, THUD], hiss: { pitch: 1000, seconds: 0.5, loud: 0.7 } }
 };
 
 /** Rough sounds made in code: wind while flying and as water nears, and one for each thing that happens */
 export class Sound {
-  private readonly volume: Volume;
+  private readonly volume: Pick<Volume, 'of'>;
   private context: AudioContext | undefined;
   private noise: AudioBuffer | undefined;
   private wind: { gain: GainNode, filter: BiquadFilterNode } | undefined;
 
-  constructor (volume: Volume) {
+  constructor (volume: Pick<Volume, 'of'>) {
     this.volume = volume;
   }
 
@@ -68,7 +77,7 @@ export class Sound {
     this.wind.filter.frequency.setTargetAtTime(280 + speed * 400 + rush * rush * 1500, now, 0.02);
   }
 
-  play (event: Happening): void {
+  play (event: Happening | Cue): void {
     const sound = SOUNDS[event];
     const volume = this.volume.of('effects');
     if (this.context === undefined || sound === undefined || volume === 0) {
@@ -84,10 +93,10 @@ export class Sound {
       oscillator.stop(now + seconds);
     }
     if (sound.hiss !== undefined && this.noise !== undefined) {
-      const { pitch, seconds, loud } = sound.hiss;
+      const { pitch, seconds, loud, swells } = sound.hiss;
       const source = new AudioBufferSourceNode(this.context, { buffer: this.noise });
       source.connect(new BiquadFilterNode(this.context, { type: 'bandpass', frequency: pitch }))
-        .connect(this.fade(this.context, seconds, loud * volume));
+        .connect(this.fade(this.context, seconds, loud * volume, swells));
       source.start(0, Math.random());
       source.stop(now + seconds);
     }
@@ -108,9 +117,14 @@ export class Sound {
     this.wind = { gain, filter };
   }
 
-  private fade (context: AudioContext, seconds: number, loud: number): GainNode {
+  private fade (context: AudioContext, seconds: number, loud: number, swells = false): GainNode {
     const gain = new GainNode(context, { gain: loud });
-    gain.gain.setValueAtTime(loud, context.currentTime);
+    if (swells) {
+      gain.gain.setValueAtTime(0.001, context.currentTime);
+      gain.gain.linearRampToValueAtTime(loud, context.currentTime + seconds * 0.4);
+    } else {
+      gain.gain.setValueAtTime(loud, context.currentTime);
+    }
     gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + seconds);
     gain.connect(context.destination);
     return gain;

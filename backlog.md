@@ -10,18 +10,17 @@ What to do next on Swamp Chook, in order. This is the game's only task list unti
 
 ## Next, in order
 
-1. **The intro.** The story from start to end as a short list of scenes, agreed with Dave, and then the opening: she nods off, and the eggs go.
-2. **The map,** instead of the temporary level buttons. It shows the places' names in full, opens levels as they're won, and saves how far you've got.
-3. **The other cutscenes:** whatever the story has between levels, and the ending. They pose the same 3D models, from other views and maybe with more detail. `art/README.md` says what's kept for each character. The gull, the kāhu and the kārearea were only made to fly, so they need proper toes and talons, and poses with their wings folded.
-4. **Music and better sounds.** Still missing: swell, geysers, glass, rain, thunder, waterfalls and a warning before avalanches.
-5. **The finish.**
+1. **Chapter cards and the map,** instead of the temporary level buttons. The cards are stills that introduce each thief and place. The map shows places' names in full, opens levels as they're won, and saves how far you've got. The gull, the kāhu and the kārearea were only made to fly, so they may need proper toes and talons, and poses with their wings folded.
+2. **The ending,** once it's decided.
+3. **Music and better sounds,** the opening's too. Still missing: swell, geysers, glass, rain, thunder, waterfalls and a warning before avalanches.
+4. **The finish.**
    - A logo and backdrop for the start screen, which also says that it needs a keyboard or gamepad
    - The credits: who made the software and the assets, such as any music that isn't ours. Nothing else goes there
    - The README, which still says it's all gray boxes
    - Take out what's for testing, such as the trail line behind her and the old test courses
    - Try a gamepad
-6. **Go over all the art,** to make it more detailed and nicer. Dave says probably.
-7. **Release,** with a new `screenshot.webp`, and put it on the site. Check there that the game's several files load.
+5. **Go over all the art,** to make it more detailed and nicer. Dave says probably.
+6. **Release,** with a new `screenshot.webp`, and put it on the site. Check there that the game's several files load.
 
 ## After the release
 
