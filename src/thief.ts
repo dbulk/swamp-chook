@@ -4,6 +4,7 @@ import { PACES, STRIDE } from './paces.ts';
 import type { Tuning } from './tuning.ts';
 import { boxesAt, groundAt, lineAt, poolAt, type Chase, type Course } from './world.ts';
 
+export const PLAY = 6; // blocks that it stops to play for
 export const THIEF = { half: 0.6, tall: 0.9 };
 const CLIMB = 22; // how fast it gets up and down between ways
 const QUICK = 45; // how fast it changes speed
@@ -152,7 +153,7 @@ export function chase (thief: Thief, bird: Bird, t: Tuning, dt: number, course: 
   const on = wet && !(forked && thief.way > 0) ? kind.water : kind.land;
   const path = line && lineAt(line, thief.x);
   const slope = path ? Math.atan(path.rise) : ground?.slope ?? 0;
-  const play = plays?.some((at) => thief.x >= at && thief.x < at + 6) ? 0.55 : 1;
+  const play = plays?.some((at) => thief.x >= at && thief.x < at + PLAY) ? 0.55 : 1;
   // Paces were worked out for the course, so hills, water and the bolt are in them already
   const want = play * (paces
     ? pace(thief, paces[Math.max(0, Math.min(paces.length - 1, Math.floor(thief.x / STRIDE)))], 0, 0, 0, 1, t, dt)

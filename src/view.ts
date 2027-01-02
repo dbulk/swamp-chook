@@ -118,7 +118,7 @@ export class View {
     const right = camera.x + wide / 2 / scale;
     const { scene } = this.scene;
     if (scene) {
-      const place = { c, sx, sy, scale, left, right, wide, high, camera, time: bird.clock, thief: run.thief };
+      const place = { c, sx, sy, scale, left, right, wide, high, camera, time: bird.clock, thief: run.thief, bird };
       scene.back(place);
       scene.land(place, course, boxesAt(course, bird.clock));
     } else {
@@ -167,7 +167,7 @@ export class View {
       this.drawDark(course, sx, sy, scale, high);
     }
     this.drawThief(run, sx, sy, scale, wide, high, elapsed);
-    scene?.front?.({ c, sx, sy, scale, left, right, wide, high, camera, time: bird.clock, thief: run.thief }, course);
+    scene?.front?.({ c, sx, sy, scale, left, right, wide, high, camera, time: bird.clock, thief: run.thief, bird }, course);
     this.drawShark(run, sx, sy);
     this.drawWater(run, sx, sy, scale, high, elapsed);
   }
