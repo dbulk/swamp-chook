@@ -9,7 +9,9 @@ export function spline (rows, t) { // Catmull-Rom through a list of number array
 
 const CODES = ['#FF0000', '#FFFFFF', '#00FF00', '#0000FF', '#FFFF00', '#FF00FF', '#00FFFF', '#FF8000', '#FF0080', '#80FF00', '#00FF80', '#8000FF', '#0080FF', '#FF8080'];
 /** Each color goes through Mojulo as a pure one that can still be told apart once it's shaded, and bake.mjs puts the real ones in their place */
-export const codesFor = (colors) => Object.fromEntries(Object.keys(colors).map((n, i) => [n, CODES[i]]));
+export const codesFor = (colors) => {
+  if (Object.keys(colors).length > CODES.length) throw new Error(`at most ${CODES.length} colors`);
+  return Object.fromEntries(Object.keys(colors).map((n, i) => [n, CODES[i]])); };
 
 const RING = { 12: ['front', 'frontR', 'frontSideR', 'sideR', 'backSideR', 'backR', 'back', 'backL', 'backSideL', 'sideL', 'frontSideL', 'frontL'],
   20: ['front', 'a1R', 'a2R', 'a3R', 'a4R', 'sideR', 'b4R', 'b3R', 'b2R', 'b1R', 'back', 'b1L', 'b2L', 'b3L', 'b4L', 'sideL', 'a4L', 'a3L', 'a2L', 'a1L'] };

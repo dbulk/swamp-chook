@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Punakaiki has its art, the Pancake Rocks and their blowholes, and its thief, the kāhu
 - Every thief starts too fast to catch and tires along the way, so catching one early is very hard
 - Cook Strait has its art, from the docks through a storm to the Marlborough Sounds, and its thief, the gull
 - Cook Strait starts on the Wellington docks, and has yachts, a fishing boat, squalls and a shark
