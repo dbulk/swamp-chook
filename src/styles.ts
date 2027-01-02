@@ -10,6 +10,7 @@ header { padding: calc(8 * var(--px)) calc(10 * var(--px)); }
 .meter.full span { background: #c8452f; }
 dialog:has(.report) { width: min(calc(860 * var(--px)), calc(100% - calc(24 * var(--px)))); }
 .report canvas { display: block; width: 100%; height: min(calc(400 * var(--px)), 52cqh); border-radius: calc(14 * var(--px)); touch-action: none; }
+.choices button { white-space: pre-line; } /* for places with two names */
 .awards { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(8 * var(--px)); margin: calc(12 * var(--px)) 0 calc(16 * var(--px)); }
 .awards span { padding: calc(6 * var(--px)) calc(14 * var(--px)); border-radius: calc(20 * var(--px)); background: #ffd23f; color: #2a1d4a; font-weight: 800; }
 .awards span:nth-child(even) { background: #8df0d2; }
