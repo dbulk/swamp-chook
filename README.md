@@ -52,4 +52,4 @@ document.querySelector('swamp-chook').setAttribute('effects-volume', '0.5');
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The lettering is [Jost](https://github.com/indestructible-type/Jost), under the [Open Font License](src/public/jost-license.txt).

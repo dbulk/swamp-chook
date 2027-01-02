@@ -74,16 +74,23 @@ export function blend (pose: Pose, to: Pose, share: number): void {
 const vertexShader = ({ bones, colors, unit }: Shape): string => `#version 300 es
 uniform mat4 bones[${bones.length}]; uniform vec3 colors[${Object.keys(colors).length}]; uniform vec3 right, up, back, middle; uniform float span;
 layout(location = 0) in vec3 at; layout(location = 1) in uvec2 color; layout(location = 2) in uvec4 joint; layout(location = 3) in vec4 weight;
-flat out vec3 shade;
+flat out vec3 shade; out vec3 seen; out vec2 flow;
 void main () {
   vec4 p = vec4(at * ${unit}, 1.);
   vec3 q = (bones[joint.x] * p * weight.x + bones[joint.y] * p * weight.y + bones[joint.z] * p * weight.z + bones[joint.w] * p * weight.w).xyz - middle;
   gl_Position = vec4(dot(q, right) * 2. / span, dot(q, up) * 2. / span, -dot(q, back) * .5, 1.);
   shade = colors[color.x] * (color.y == 1u ? 0.74 : 1.);
+  seen = vec3(dot(q, right), dot(q, up), dot(q, back));
+  vec4 hair = vec4(0., -.94, -.34, 0.);
+  vec3 lies = (bones[joint.x] * hair * weight.x + bones[joint.y] * hair * weight.y + bones[joint.z] * hair * weight.z + bones[joint.w] * hair * weight.w).xyz;
+  flow = vec2(dot(lies, right), dot(lies, up));
 }`;
 const FRAGMENT = `#version 300 es
-precision mediump float; uniform vec4 tint; flat in vec3 shade; out vec4 color;
-void main () { color = vec4(mix(shade, tint.rgb, tint.a), 1.); }`;
+precision highp float; uniform vec4 tint; uniform bool guide; flat in vec3 shade; in vec3 seen; in vec2 flow; out vec4 color;
+void main () {
+  float light = dot(normalize(cross(dFdx(seen), dFdy(seen))), normalize(vec3(-.35, .8, .5)));
+  color = guide ? vec4(flow * .5 + .5, light * .5 + .5, 1.) : vec4(mix(shade, tint.rgb, tint.a), 1.);
+}`;
 
 export const SPAN = 1.5; // metres across the picture
 export const MIDDLE = 0.33; // metres up, at its center
@@ -96,6 +103,8 @@ export interface Look {
   colors?: Readonly<Record<string, string>>; // in place of its own
   above?: number; // how far over it the camera is, in degrees
   ahead?: number; // and how far round to its front
+  close?: readonly [forward: number, up: number, across: number]; // the middle of the picture, and how many metres across it is, for a close-up
+  guide?: boolean; // in place of its colors, which way its fur lies, in red and green, and how lit it is, in blue. See fur.ts
 }
 
 /** Draws a character in any pose, on a see-through square */
@@ -152,8 +161,6 @@ export class Model {
       }
       return places.get(name) ?? null;
     };
-    gl.uniform3f(this.place('middle'), 0, 0, MIDDLE);
-    gl.uniform1f(this.place('span'), SPAN);
   }
 
   /** Gives its WebGL back, as a browser only allows so many at once. It can't draw after that. */
@@ -161,7 +168,7 @@ export class Model {
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
-  draw (pose: Pose, size: number, { sizes = {}, planted = 0, lift = 0, tint = [0, 0, 0, 0], colors, above = 14, ahead = 12 }: Look = {}): HTMLCanvasElement {
+  draw (pose: Pose, size: number, { sizes = {}, planted = 0, lift = 0, tint = [0, 0, 0, 0], colors, above = 14, ahead = 12, close: [forward, height, across] = [0, MIDDLE, SPAN], guide = false }: Look = {}): HTMLCanvasElement {
     const { gl, canvas, matrices, world, skeleton: { shape: { bones, heads, colors: own }, parent: parents, inOrder } } = this;
     if (canvas.width !== size) {
       canvas.width = canvas.height = size;
@@ -212,9 +219,12 @@ export class Model {
     gl.uniform3f(this.place('right'), -sa, ca, 0);
     gl.uniform3f(this.place('up'), -se * ca, -se * sa, ce);
     gl.uniform3f(this.place('back'), ce * ca, ce * sa, se);
+    gl.uniform3f(this.place('middle'), 0, forward, height);
+    gl.uniform1f(this.place('span'), across);
     gl.uniformMatrix4fv(this.place('bones'), false, matrices);
     gl.uniform3fv(this.place('colors'), Object.entries(own).flatMap(([name, color]) => [1, 3, 5].map(at => parseInt((colors?.[name] ?? color).slice(at, at + 2), 16) / 255)));
     gl.uniform4fv(this.place('tint'), tint);
+    gl.uniform1i(this.place('guide'), guide ? 1 : 0);
     gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0);
     return canvas;
   }
