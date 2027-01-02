@@ -1,3 +1,5 @@
+import { unpack } from './pack.ts';
+
 /** Degrees about [x, y, z]. + x swings a part forward and up, + y drops a wing, + z brings it forward. */
 export type Turn = readonly [x: number, y: number, z: number];
 /** Turns by bone. `arm` turns both alike, as mirror images, and `armR` only the near one. */
@@ -129,7 +131,7 @@ export class Model {
       throw new Error(gl.getProgramInfoLog(program) ?? 'no shader');
     }
     gl.useProgram(program);
-    const bytes = Uint8Array.from(atob(shape.data), letter => letter.charCodeAt(0));
+    const bytes = unpack(Uint8Array.from(atob(shape.data), letter => letter.charCodeAt(0)), shape.vertices);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, bytes.subarray(0, shape.vertices * 16), gl.STATIC_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());

@@ -1,6 +1,7 @@
 import { choose, el, link } from '@dbulk/game-shell';
 import { Shell, type Content } from '@dbulk/game-shell/shell';
 import { ripeness, skipNear, type Input } from './bird.ts';
+import { artFor, prepare } from './art.ts';
 import { Controls } from './controls.ts';
 import { Loop } from './loop.ts';
 import { showReport } from './report.ts';
@@ -30,7 +31,10 @@ export class GameElement extends Shell {
   protected readonly sound = new Sound(this.volume);
   private chosen: Course = COURSES[0];
   protected readonly choices = choose('Course', COURSES.map(({ name }) => [name, name] as const), this.chosen.name,
-    (name) => { this.chosen = COURSES.find((course) => course.name === name) ?? COURSES[0]; });
+    (name) => {
+      this.chosen = COURSES.find((course) => course.name === name) ?? COURSES[0];
+      void prepare(this.chosen);
+    });
   private run = new Run(this.chosen, this.tuning);
   private readonly controls = new Controls();
   readonly view = new View(this.tuning);
@@ -42,6 +46,7 @@ export class GameElement extends Shell {
 
   constructor () {
     super({ name: 'Swamp Chook', prefix: 'swamp-chook:', styles, countIn: true });
+    void prepare(this.chosen);
     this.page.append(el('div', { className: 'field' }, this.view.canvas, el('p', { className: 'status' }, this.meter, this.words)));
   }
 
@@ -52,6 +57,19 @@ export class GameElement extends Shell {
     this.run.onEnd = (finished) => { this.playtest?.ended(this.run, finished); };
     this.run.onBegin();
     this.view.settle(this.run);
+    this.fetch();
+  }
+
+  /** This level's art, and then the next one's while this one is played */
+  private fetch (): void {
+    const { course } = this.run;
+    const next = COURSES[COURSES.indexOf(course) + 1];
+    void prepare(course).then(() => {
+      if (this.run.course === course) {
+        this.draw(0); // it may still be counting in
+      }
+      return next && prepare(next);
+    });
   }
 
   protected setPlaying (playing: boolean): void {
@@ -105,6 +123,9 @@ export class GameElement extends Shell {
   }
 
   private step (dt: number): void {
+    if (!artFor(this.run.course)) {
+      return; // nobody starts until there's something to see
+    }
     this.owed += this.tuning.gameSpeed;
     if (this.owed < 1) {
       return;
@@ -162,7 +183,7 @@ export class GameElement extends Shell {
     this.meter.classList.toggle('full', run.bird.meter >= 1);
     const { finished, best, course: { medals } } = run;
     this.words.textContent = [
-      seconds(run.time),
+      artFor(run.course) ? seconds(run.time) : 'Loading…',
       medals && `Gold ${medals.gold}, silver ${medals.silver}, bronze ${medals.bronze}`,
       best && `Best ${seconds(best.time)}`,
       run.over > 0 && finished && (finished.caught ? 'Got it!' : 'It got away'),
