@@ -8,7 +8,7 @@ import { SAMPLE, type Dot, type Run, PERFECT } from './run.ts';
 import type { Scene } from './scene.ts';
 import { crouching, type KindName } from './thief.ts';
 import type { Tuning } from './tuning.ts';
-import { beatAt, BOUNCER, boxesAt, groundAt, lineAt, moverAt, poolAt, STRETCH, ventAt, waterAt, type Course } from './world.ts';
+import { beatAt, BOUNCER, boxesAt, groundAt, liftAt, lineAt, moverAt, poolAt, STRETCH, ventAt, waterAt, type Course } from './world.ts';
 
 const TRAILS: Record<Bird['mode'], string> = { ground: '#777', air: '#3c78b4', climb: '#c07800', fly: '#1d9a5b', skim: '#00a5b8', swim: '#2f6f9f', under: '#1b3f66' };
 const SPRAY: Partial<Record<Happening, number>> = { skim: 4, skip: 8, fluff: 5, splash: 4, dunk: 14, flap: 4 }; // drops
@@ -168,7 +168,35 @@ export class View {
     }
     this.drawThief(run, sx, sy, scale, wide, high, elapsed);
     scene?.front?.({ c, sx, sy, scale, left, right, wide, high, camera, time: bird.clock, thief: run.thief }, course);
+    this.drawShark(run, sx, sy);
     this.drawWater(run, sx, sy, scale, high, elapsed);
+  }
+
+  /** It comes up behind her, mostly under the water */
+  private drawShark ({ bird, course }: Run, sx: (x: number) => number, sy: (y: number) => number): void {
+    const x = bird.x - bird.facing * (1.5 + 12 * (1 - bird.hunted));
+    const pool = poolAt(course, x);
+    if (bird.hunted <= 0 || !pool) {
+      return;
+    }
+    const { context: c } = this;
+    const y = waterAt(pool, x, bird.clock).y;
+    const way = bird.facing;
+    c.fillStyle = '#2c3640';
+    c.beginPath();
+    c.moveTo(sx(x + way * 2.2), sy(y - 1));
+    c.quadraticCurveTo(sx(x), sy(y + 0.5), sx(x - way * 3.6), sy(y - 0.9)); // its back, and its tail
+    c.lineTo(sx(x - way * 4.6), sy(y));
+    c.lineTo(sx(x - way * 4.2), sy(y - 1.1));
+    c.lineTo(sx(x - way * 4.6), sy(y - 1.9));
+    c.lineTo(sx(x - way * 3.6), sy(y - 1.2));
+    c.quadraticCurveTo(sx(x), sy(y - 2.2), sx(x + way * 2.2), sy(y - 1));
+    c.fill();
+    c.beginPath();
+    c.moveTo(sx(x - way * 0.9), sy(y - 0.3));
+    c.quadraticCurveTo(sx(x - way * 0.5), sy(y + 1.2), sx(x - way * 0.4), sy(y + 1.3));
+    c.quadraticCurveTo(sx(x - way * 0.2), sy(y + 0.5), sx(x + way * 0.5), sy(y - 0.3));
+    c.fill();
   }
 
   private follow ({ bird, course, thief }: Run, elapsed: number): void {
@@ -279,7 +307,23 @@ export class View {
         c.fill();
       }
     }
-    for (const { x, y, w, h, up: push, along = 0, beat, rest = 0 } of course.lifts ?? []) {
+    for (const lift of course.lifts ?? []) {
+      const { y, w, h, up: push, along = 0, beat, rest = 0, travels } = lift;
+      const x = liftAt(lift, bird.clock);
+      if (travels) { // a squall, with its rain reaching down to where it's safe
+        c.fillStyle = '#3d4c5c70';
+        c.fillRect(sx(x), sy(y + h), w * scale, h * scale);
+        c.strokeStyle = '#e6eef4a0';
+        c.lineWidth = 0.06 * scale;
+        c.beginPath();
+        for (let i = 0; i < w * 2; i++) {
+          const fall = y + 28 - (i * 7.3 + bird.time * 30) % 26;
+          c.moveTo(sx(x + i / 2), sy(fall));
+          c.lineTo(sx(x + i / 2 - 1), sy(fall - 1.4));
+        }
+        c.stroke();
+        continue;
+      }
       const up = beat && beatAt(beat, bird.clock) === undefined ? rest : push;
       if (along !== 0) { // wind
         c.fillStyle = '#ffffff80';
@@ -301,10 +345,10 @@ export class View {
         c.fillRect(sx(x + i + 0.4), sy(y + high * h), 0.08 * scale, 1.6 * scale);
       }
     }
-    for (const { x, y, w, h, sinks } of boxesAt(course, bird.clock)) {
+    for (const { x, y, w, h, sinks, sail } of boxesAt(course, bird.clock)) {
       const under = sinks !== undefined && bird.mode === 'ground' && bird.x + HALF > x && bird.x - HALF < x + w && Math.abs(bird.y - y - h) < 0.1;
       const give = under ? Math.min(1, bird.stood / sinks) * 0.35 : 0;
-      c.fillStyle = sinks === undefined ? '#6d757b' : '#5d8a4f';
+      c.fillStyle = sail ? '#f3f1e8' : sinks === undefined ? '#6d757b' : '#5d8a4f';
       c.fillRect(sx(x), sy(y + h - give), w * scale, h * scale);
     }
     c.fillStyle = '#59616a';

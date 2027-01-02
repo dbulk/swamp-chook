@@ -1,6 +1,17 @@
 # 6. Cook Strait
 
-**As built, the order is different:** the sea and the ferry come first and the rocky coast and a long run ashore last, with a bigger head start and a slower gull. In the order below, she was caught in the first fifth or not at all. The ferry has one low deck and a top deck, and a well-timed skip loses nothing on the back of a swell.
+**As built, this has changed.** Dave found the big sea dull, and easy to get back into after a mistake. Recordings showed why: being slow was never dangerous, and swooping could skip the sea altogether. Dave asked for more of interest, with winds, predators and boats as examples, and to start on the Wellington docks. In order:
+
+- **Docks:** crates, a gap, stacked containers, and one hanging from a crane to go over or under.
+- **Harbor:** calm, with three yachts to skip onto and run under the sail, or fly over.
+- **Open sea:** one shark in a crossing, and it comes only for someone skipping well. Good skips get away from it, and its lunge throws up a wave that carries you on. Poor ones let it catch you. At first it came for anyone slow, again and again. Dave: "an obstacle is fun if it's scary, not if it's repeated every 5 seconds", and "don't attack losers attack winners".
+- **Fishing boat** with gulls around it, then the **ferry**, slower than before so that nobody misses it.
+- **Squalls:** bands of rain that move towards you over the whole sea. Low down is safe, and up in one you're blown back. They replace the steady winds below.
+- **A headland, calm water and the nest.** The rip is gone.
+
+Dave worried about a cliff after the Waikato, and recordings showed one: boats stopped you dead if a swell dropped you at their side. Now they always take you aboard from the water. There are fewer squalls, and the gull is slower. Simulated players in the middle now win 24 to 59%, against 40 to 59% on the Waikato.
+
+The rest of this page is the first design.
 
 ## The idea
 

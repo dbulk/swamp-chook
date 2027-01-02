@@ -4,6 +4,8 @@ import type { KindName } from './thief.ts';
 /** Courses wrap, so running right brings you round again. Heights go up. */
 export type Point = readonly [x: number, y: number];
 export interface Box {
+  sail?: boolean; // only drawn differently
+  hull?: boolean; // a boat's, low enough that coming at it from the water always gets her aboard
   x: number;
   y: number; // the bottom
   w: number;
@@ -29,7 +31,7 @@ export interface Pool {
 /** Goes on and off by the run's clock, so it can be learned. `phase` is when it first comes on, in seconds. */
 export interface Beat { period: number; on: number; phase: number }
 /** Air that carries anything flying or falling in it: up, or down if `up` is below 0, and sideways */
-export interface Lift extends Box { up: number; along?: number; beat?: Beat; rest?: number } // rest is its push while it's off
+export interface Lift extends Box { up: number; along?: number; beat?: Beat; rest?: number } // rest is its push while it's off. One that travels is a squall
 /** Throws the bird as it goes off. A blowhole throws anyone in it to the same height. A geyser sinks as it runs, throws as high as it stands, and only if jump is pressed. */
 export interface Vent extends Box { beat: Beat; press?: boolean; reach?: number } // h is how high it throws, and reach how high above its foot it still catches you
 /** Drawn over the bird and the thief, to hide them. Nothing else notices it. */
@@ -61,6 +63,7 @@ export interface Course {
   covers?: readonly Cover[];
   dark?: readonly (readonly [from: number, to: number, much: number])[]; // only drawn, from 0 to 1
   ducks?: readonly Mover[]; // to bounce off, and harmless
+  sharks?: readonly (readonly [from: number, to: number])[]; // water where being slow brings one
   chase?: Chase;
   boxes: readonly Box[];
   bouncers: readonly Point[]; // the middle of the bottom
@@ -213,6 +216,9 @@ export function waterAt ({ x: from, w, y, swell }: Pool, x: number, clock: numbe
   const high = swell.high * Math.max(0, Math.min(1, (x - from) / FADE, (from + w - x) / FADE));
   return { y: y + high * Math.sin(turn), steep: high * k * Math.cos(turn), rate: -high * k * swell.speed * Math.cos(turn) };
 }
+
+/** Where a lift is now */
+export const liftAt = (lift: Lift, clock: number): number => lift.x + (lift.travels ? lift.travels.speed * Math.min(clock, lift.travels.until) : 0);
 
 const moving = new WeakMap<Course, boolean>();
 
