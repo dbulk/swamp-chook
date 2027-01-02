@@ -4,6 +4,19 @@
 
 *Tested* means tried in the current bird code with a throwaway script, not played. Everything else about play is a guess.
 
+**The second half, from 760:** up the side of Mitre Peak, which makes it twice as long. The same gusts carry her, and the den is now under boulders on the shoulder, well short of the summit.
+
+| Blocks | What's there |
+|---|---|
+| 760–896 | The shore, then up into the bush, with trunks to run along |
+| 896–1010 | A gorge with a fall, and a bank to climb out by. Then steep bush |
+| 1010–1076 | A hanging lake, with one rock |
+| 1076–1235 | The climb's biggest fall. In a gust, up to the cliff top at 66. In a lull, through the cleft behind it |
+| 1235–1332 | Forest sliding down, in steps going up. Falling off it costs time and nothing else |
+| 1332–1424 | Bare rock, and three gaps with falls. A miss puts her back, as in levels 7 to 9 |
+| 1424–1600 | The ridge, above the cloud, with gusts that lift her along it, and a notch |
+| 1600–1690 | The shoulder, and the den |
+
 ## The idea
 
 The level has two storeys: green shelves in the cliffs, and the fiord 14 blocks below. Waterfalls join them, and when the wind gusts **the waterfalls run upwards** and carry you with them, so falling is only a mistake if you miss the water.

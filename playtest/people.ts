@@ -133,7 +133,7 @@ export function attempt (m: Mastery, t: Tuning, course: Course, seed: number, sp
   let stuck = 0;
   const done = (won: boolean): Outcome => ({ won, far: thief.x / rules.den, seconds: b.time, falls: count.fell, hits: count.hit, boosts: count.boost, skips: count.skip, clean: count.clean, sloppy: count.sloppy, x: b.x });
 
-  for (let i = 0; i < 100 / DT; i++) {
+  for (let i = 0; i < Math.max(100, course.length / 9.2) / DT; i++) {
     const boxes = boxesAt(course, b.clock);
     const look = i % 6 === 0;
     input.right = true;

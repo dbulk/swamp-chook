@@ -149,39 +149,66 @@ export const AORAKI: Course = {
 const FIORD = -14;
 /** Turned upwards by each gust, all on one clock */
 const fall = (x: number, w: number, h: number, up: number): Lift => ({ x, y: FIORD, w, h, up, rest: -10, beat: { period: 6, on: 3, phase: 0 } });
-const shelfAt = (from: number, to: number, y: number): Box => ({ x: from, y: -7, w: to - from, h: y + 7 });
+const shelfAt = (from: number, to: number, y: number, under = -7): Box => ({ x: from, y: under, w: to - from, h: y - under });
+/** The same falls up in the gorges, where a lull only slows you down */
+const spout = (x: number, y: number, w: number, h: number, up = 22): Lift => ({ ...fall(x, w, h, up), y, rest: -2 });
+const gust = (x: number, y: number, w: number, h: number, up: number, along: number): Lift => ({ x, y, w, h, up, along, beat: { period: 6, on: 3, phase: 0 } });
 
-/** Shelves in the cliffs and the fiord below, joined by waterfalls that the wind turns upwards. `levels/10-milford-sound.md` */
+/** Shelves in the cliffs and the fiord below, joined by waterfalls that the wind turns upwards, and then up the side of Mitre Peak by the same wind. `levels/10-milford-sound.md` */
 export const MILFORD: Course = {
   name: 'Milford Sound',
   title: 'Milford Sound\nPiopiotahi',
-  length: 905,
-  pit: -40,
-  ground: [flat(-30, 50), flat(760, 935, FIORD)],
-  pools: [{ x: 50, w: 710, y: FIORD - 0.1 }],
+  length: 1750,
+  pit: [[0, -40], [812, -40], [918, -20], [1000, 0], [1110, 10], [1235, 30], [1330, 45], [1450, 65], [1600, 80], [1780, 85]],
+  ground: [
+    flat(-30, 50),
+    [[760, FIORD], [815, FIORD], [872, 8], [896, 8]], // the shore, and up into the bush
+    [[908, 4], [922, 14], [946, 14], [985, 36], [1010, 36]],
+    flat(1050, 1076, 36), // past the hanging lake
+    [[1096, 30], [1112, 40], [1175, 44], [1212, 64], [1235, 64]], // the cleft behind the cliff
+    [[1235, 56], [1280, 60], [1300, 74], [1332, 74]], // under the slide
+    [[1343, 75], [1370, 84]],
+    [[1381, 85], [1412, 96]],
+    [[1424, 97], [1452, 108], [1474, 103], [1500, 115], [1520, 110], [1546, 122], [1560, 122]], // the ridge
+    [[1560, 108], [1572, 108], [1600, 122], [1780, 122]] // a notch in it, and the shoulder
+  ],
+  pools: [
+    { x: 50, w: 710, y: FIORD - 0.1 },
+    { x: 896, w: 12, y: 3.9 }, { x: 1010, w: 40, y: 35.9 }, { x: 1076, w: 20, y: 29.9 }
+  ],
   boxes: [
-    ...ends(845),
+    ...ends(1690),
     fence(35, 0),
     ...rocks(FIORD, 8, 84, 110, 136, 164, 250, 278, 306, 334, 372, 396, 450, 476, 520, 546, 572, 640, 666, 694, 730),
     { x: 65, y: -9, w: 85, h: 70 }, // the overhang
     shelfAt(232, 320, 16), // the cliff top, over the biggest fall
     ...slabs(-6, [366, 378], [384, 398]),
     ...Array.from({ length: 16 }, (_, i): Box => ({ x: 424 + i * 5, y: -i * 0.4 - 1, w: 5, h: 1, sinks: 0.45 })), // the forest slide
-    shelfAt(624, 712, 0) // the hanging valley
+    shelfAt(624, 712, 0), // the hanging valley
+    ...slabs(13, [874, 886]), ...slabs(20, [930, 944]), ...slabs(25, [948, 962]), // trunks, one above the other
+    ...rocks(35.9, 8, 1026),
+    shelfAt(1116, 1190, 66, 52), // the cliff top, over the cleft
+    ...Array.from({ length: 9 }, (_, i): Box => ({ x: 1235 + i * 5, y: 63.4 + i * 0.8, w: 5, h: 1, sinks: 0.45 })) // more forest, going the other way
   ],
-  spikes: [...brambles(16, 280), ...brambles(0, 666), ...brambles(FIORD, 800)],
-  lifts: [fall(200, 32, 36, 28), fall(345, 20, 32, 20), fall(400, 24, 32, 20), fall(600, 24, 18, 20)],
+  spikes: [...brambles(16, 280), ...brambles(0, 666), ...brambles(FIORD, 800), ...brambles(8, 884), ...brambles(66, 1160), ...brambles(74, 1318), ...brambles(122, 1636)],
+  lifts: [
+    fall(200, 32, 36, 28), fall(345, 20, 32, 20), fall(400, 24, 32, 20), fall(600, 24, 18, 20),
+    spout(896, 4, 12, 26), spout(1076, 30, 20, 48, 28), spout(1332, 54, 11, 38), spout(1370, 64, 11, 40), spout(1412, 75, 12, 42),
+    gust(1452, 104, 94, 40, 12, 5), gust(1560, 108, 30, 30, 22, 0)
+  ],
   bouncers: [],
   movers: [],
   chase: {
     kind: 'old stoat',
     speed: 13.1,
     lead: 45,
-    den: 845,
+    den: 1690,
     forks: [
       { from: 200, to: 320, ways: [FIORD, 16] },
       { from: 364, to: 500, ways: [FIORD, -4] },
-      { from: 600, to: 712, ways: [FIORD, 0] }
+      { from: 600, to: 712, ways: [FIORD, 0] },
+      { from: 1080, to: 1190, ways: [40, 66] },
+      { from: 1232, to: 1282, ways: [56, 68] }
     ]
   }
 };

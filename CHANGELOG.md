@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Milford Sound / Piopiotahi has its art, in a storm: rain, lightning, mist, waterfalls that blow back up, and splashes. The storm breaks when you catch the stoat
+- Milford Sound / Piopiotahi is twice as long, as the last level: after the fiord you climb the side of Mitre Peak, through the bush and up above the cloud
 - Aoraki has its art, from golden tussock up through the cliffs to the snow, with the mountain ahead all the way, and its thief, the kārearea
 - Franz Josef Glacier / Kā Roimata o Hine Hukatere has its art, from the snow down through the blue ice to the edge of the rainforest, and its thief, the kea
 - Punakaiki has its art, the Pancake Rocks and their blowholes, and its thief, the kāhu
