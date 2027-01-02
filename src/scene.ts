@@ -14,6 +14,7 @@ export interface Place {
   camera: { x: number, y: number };
   time: number; // on the clock that moves things
   thief: { x: number, y: number } | undefined;
+  bird: Readonly<Pick<Bird, 'x' | 'y' | 'on' | 'stood'>>; // what she's standing on, and for how long
 }
 
 /** How a level looks. Without one, it's gray boxes. */

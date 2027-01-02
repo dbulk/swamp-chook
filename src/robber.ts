@@ -1,6 +1,6 @@
 import type { Bird } from './bird.ts';
 import { blend, MIDDLE, Model, SPAN, type Pose, type Skeleton } from './model.ts';
-import { crouching, type Thief } from './thief.ts';
+import { crouching, PLAY, type Thief } from './thief.ts';
 import type { Tuning } from './tuning.ts';
 import { groundAt, poolAt, type Course } from './world.ts';
 
@@ -16,6 +16,7 @@ export interface Cast {
   sizes: (bold: number, shown: { egg: boolean, mouth: boolean, curled?: number }) => Record<string, number>;
   colors?: Readonly<Record<string, string>>;
   swim?: { cycle: readonly Pose[], low: number }; // how it goes in water, and how many metres deep
+  tumbles?: boolean; // it turns somersaults where it stops to play
   ball?: number; // it can curl up and roll, in a `ball` this far across from its middle, in metres
 }
 
@@ -67,6 +68,7 @@ export class Robber {
       case 'leap': return into < 0.65 ? 'leap' : 'bound';
       case 'feint': return into < 0.3 || into > 0.55 && into < 1.2 ? 'leap' : into < 0.55 ? 'crouch' : 'bound';
       case 'skid': case 'double': return into < 0.35 ? 'skid' : 'bound';
+      case 'vault': return into < 0.8 ? 'leap' : 'bound';
       case 'sink': return into < 0.8 ? 'dive' : 'bound';
       case 'soar': return into < 1.1 ? 'leap' : 'bound';
       case 'drop': return into < 0.6 ? 'dive' : 'bound';
@@ -76,7 +78,7 @@ export class Robber {
   }
 
   draw (c: CanvasRenderingContext2D, thief: Thief, bird: Bird, course: Course, tuning: Tuning, caught: boolean, x: number, y: number, scale: number, elapsed: number): void {
-    const { pose, cast: { skeleton, long, stride, cycle, moves, sizes, colors, ball, swim } } = this;
+    const { pose, cast: { skeleton, long, stride, cycle, moves, sizes, colors, ball, swim, tumbles } } = this;
     const name = this.choose(thief, caught, tuning);
     const pool = poolAt(course, thief.x);
     const afloat = swim && pool && Math.abs(thief.base - pool.y) < 0.8 ? swim : undefined;
@@ -110,6 +112,13 @@ export class Robber {
     c.save();
     c.translate(x, y + this.wet * (swim?.low ?? 0) * metre * scale);
     c.rotate(-this.tilt);
+    const play = tumbles && !caught ? course.chase?.plays?.find((at) => thief.x >= at && thief.x < at + PLAY) : undefined;
+    if (play !== undefined) { // head over heels backward, and up clear of the ground
+      const t = (thief.x - play) / PLAY;
+      c.translate(0, -(MIDDLE * metre + 0.9 * Math.sin(t * Math.PI)) * scale);
+      c.rotate(-Math.PI * 2 * t * t * (3 - 2 * t));
+      c.translate(0, MIDDLE * metre * scale);
+    }
     c.drawImage(picture, -size / 2, -MIDDLE * metre * scale - size / 2, size, size);
     c.restore();
   }

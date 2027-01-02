@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Franz Josef Glacier / Kā Roimata o Hine Hukatere has its art, from the snow down through the blue ice to the edge of the rainforest, and its thief, the kea
 - Punakaiki has its art, the Pancake Rocks and their blowholes, and its thief, the kāhu
 - Every thief starts too fast to catch and tires along the way, so catching one early is very hard
 - Cook Strait has its art, from the docks through a storm to the Marlborough Sounds, and its thief, the gull
